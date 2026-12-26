@@ -42,7 +42,7 @@ async function push() {
   if (lastW && lastW !== w) { const z = lastW; pastDoc(z).then((v) => v && D.emit("weekly/w" + z, v), () => {}); } lastW = w; // the week rolled over while the page was open: swap in the final numbers
   if (scrollY !== y) scrollTo(0, y); if (sel) { const e = document.querySelector(sel); if (e) e.focus({ preventScroll: true }); } mark();
 }
-const path = (e) => { for (const k of ["data-sub", "data-wk", "data-pop", "data-lgtab", "data-lgw", "data-lgm", "data-nfl"]) if (e.hasAttribute(k)) return `#${e.closest("#team,#lgview").id} [${k}="${CSS.escape(e.getAttribute(k))}"]`; return null; };
+const path = (e) => { for (const k of ["data-sub", "data-wk", "data-pop", "data-mg", "data-lgtab", "data-lgw", "data-lgm", "data-nfl"]) if (e.hasAttribute(k)) return `#${e.closest("#team,#lgview").id} [${k}="${CSS.escape(e.getAttribute(k))}"]`; return null; };
 // a finished week that ended after the site was last built
 async function pastDoc(w) { if (!base || !S.week || w < base.cur || w >= S.week || !sameSeason()) return undefined; const r = await client.pastWeek(w); await Promise.all([stats(w), proj(w), own(w)].map((x) => x.catch(() => 0))); return buildDoc({ w, raw: r.data, stats: X.stats[w], proj: X.proj[w], own: X.own[w], sc: S.base.league.scoring_settings, ids }); }
 D.onRead(async (p) => { const t = /^txns\/(\d{4})$/.exec(p); if (t && base && t[1] === String(base.season)) { for (let i = 0; i < 20 && !X.moves && !X.bad.moves; i++) await new Promise((r) => setTimeout(r, 250)); return X.moves ? moves(await D.file("txns." + t[1]), X.moves, ids) : undefined; } const m = /^weekly\/w(\d+)$/.exec(p); return m ? pastDoc(+m[1]) : undefined; });
@@ -50,7 +50,7 @@ D.onRead(async (p) => { const t = /^txns\/(\d{4})$/.exec(p); if (t && base && t[
 function mark() {
   if (Date.now() - hot.t > 14e3) return; const say = (d) => `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(2).replace(/0$/, "")}`;
   for (const [id, d] of Object.entries(hot.p)) document.querySelectorAll(`#team [data-nfl="p:${CSS.escape(id)}"] .mt-rv,#lgview [data-nfl="p:${CSS.escape(id)}"] .mt-rv`).forEach((e) => { e.classList.add("lv-hot", d > 0 ? "up" : "dn"); e.dataset.d = say(d); });
-  const now = new Set(S.teams.filter((t) => hot.r[t.rid] && t.total != null).map((t) => t.total.toFixed(2))); document.querySelectorAll("#team .mt-side2 strong").forEach((e) => now.has(e.textContent) && e.classList.add("lv-hot"));
+  const now = new Set(S.teams.filter((t) => hot.r[t.rid] && t.total != null).map((t) => t.total.toFixed(2))); document.querySelectorAll("#team .mt-side2 strong,#team .mg-t strong").forEach((e) => now.has(e.textContent) && e.classList.add("lv-hot"));
 }
 setInterval(() => { if (hot.t && Date.now() - hot.t > 14e3) { hot.t = 0; document.querySelectorAll(".lv-hot").forEach((e) => { e.classList.remove("lv-hot", "up", "dn"); delete e.dataset.d; }); } }, 1e3);
 // ---- the badge ----
