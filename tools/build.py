@@ -70,7 +70,7 @@ for f in ('site.js', 'site.css', 'live.js', 'live-data.js', 'live-league.js'): o
 pic = {f[:-5]: f for f in sorted(os.listdir(a.photos)) if f.endswith('.webp')} if a.photos and os.path.isdir(a.photos) else {}  # headshots the owner loaded himself
 out['photos.js'] = 'window.DDPHOTOS=' + dumps({k: f'photos/{f}?h=' + hashlib.sha256(open(f'{a.photos}/{f}', 'rb').read()).hexdigest()[:8] for k, f in pic.items()}) + ';'
 bgd = json.load(open(a.backgrounds + '/profiles.json')) if a.backgrounds and os.path.exists(a.backgrounds + '/profiles.json') else {'b': [], 't': {}}  # team backgrounds the owner loaded and picked
-out['backgrounds.js'] = 'window.DDBG=' + dumps({'b': {k: f'backgrounds/{k}.webp?h=' + hashlib.sha256(open(f'{a.backgrounds}/{k}.webp', 'rb').read()).hexdigest()[:8] for k in bgd['b']}, 'n': bgd.get('n', {}), 's': bgd.get('s', {}), 'y': bgd.get('y', {}), 't': bgd['t']}) + ';'
+out['backgrounds.js'] = 'window.DDBG=' + dumps({'b': {k: f'backgrounds/{k}.webp?h=' + hashlib.sha256(open(f'{a.backgrounds}/{k}.webp', 'rb').read()).hexdigest()[:8] for k in bgd['b']}, 'n': bgd.get('n', {}), 's': bgd.get('s', {}), 'y': bgd.get('y', {}), 'tm': bgd.get('tm', {}), 't': bgd['t']}) + ';'
 v = hashlib.sha256(''.join(out[k] for k in sorted(out)).encode() + s.encode()).hexdigest()[:10]; out['index.html'] = s.replace('@V', v)
 out['live-league.js'] = out['live-league.js'].replace('./live-data.js', './live-data.js?v=' + v); out['live.js'] = out['live.js'].replace('./live-data.js', './live-data.js?v=' + v).replace('./live-league.js', './live-league.js?v=' + v)
 # ---- checks: stop if anything private is still there ----

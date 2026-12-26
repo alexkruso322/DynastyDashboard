@@ -1,7 +1,7 @@
 // Keeps this week's scores live. Real numbers only: points come from Sleeper, game clocks from ESPN's public scoreboard.
 // If a source stops answering, the last real numbers stay up and the badge in the header says so.
 import { CONFIG } from "./live/js/config.js"; import { Store } from "./live/js/store.js"; import { Sleeper } from "./live/js/sleeper.js"; import { Engine } from "./live/js/engine.js";
-import { buildDoc, results, games, maker } from "./live-data.js?v=8188413c21"; import { leagueDocs, moves } from "./live-league.js?v=8188413c21";
+import { buildDoc, results, games, maker, touchdowns, venues } from "./live-data.js?v=d78612de2a"; import { leagueDocs, moves } from "./live-league.js?v=d78612de2a";
 const D = window.DDSITE, C = "https://api.sleeper.com", ESPN = "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard", POS = ["QB", "RB", "WR", "TE", "K", "DEF"].map((p) => "position%5B%5D=" + p).join("&");
 const store = new Store(), client = new Sleeper({ api: CONFIG.api, leagueId: CONFIG.leagueId, ttl: CONFIG.ttl, store });
 class E2 extends Engine { async loadPlayers() {} } // the dashboard already has the names it needs
@@ -12,12 +12,18 @@ const by = (a) => { if (!Array.isArray(a)) throw new Error("bad answer"); return
 async function every(k, ms, fn) { if (Date.now() - (X.at[k] || 0) < ms) return false; X.at[k] = Date.now(); try { await fn(); delete X.bad[k]; return true; } catch (e) { X.bad[k] = Date.now(); X.at[k] = Date.now() - ms + Math.min(ms, 30e3); return false; } }
 const sameSeason = () => base && String(S.season) === String(base.season);
 const stats = async (w) => (X.stats[w] = by(await json(`${C}/stats/nfl/${S.season}/${w}?season_type=regular`))), proj = async (w) => (X.proj[w] = by(await json(`${C}/projections/nfl/${S.season}/${w}?season_type=regular&${POS}`))), own = async (w) => (X.own[w] = await json(`${C}/players/nfl/research/regular/${S.season}/${w}?league_type=${S.base.league.settings.type ?? 0}`));
-const sched = async (w) => { const g = games(await json(`${ESPN}?seasontype=2&week=${w}&dates=${S.season}`)); if (g.length) X.sched[w] = g; };
+const sched = async (w) => { const j = await json(`${ESPN}?seasontype=2&week=${w}&dates=${S.season}`), g = games(j); if (g.length) X.sched[w] = g; X.venue = { ...X.venue, [w]: venues(j) }; };
+// ---- tell the page when a starter has scored a touchdown. The first look, or one after a long gap, only sets the count. ----
+let seen = null;
+function tds(w) {
+  if (!S.raw || !ids || !X.stats[w]) return; const now = Date.now(), ok = seen && seen.w === w && now - seen.t < 6 * 60e3, mk = maker(ids), l = [...new Set(S.raw.flatMap((m) => (m.starters || []).map(String)))].filter((i) => i !== "0"), r = touchdowns(seen && seen.w === w ? seen.m : {}, l, X.stats[w]); seen = { w, t: now, m: r.m };
+  if (ok && r.ev.length < 16) r.ev.forEach((e) => window.dispatchEvent(new CustomEvent("dd-td", { detail: { id: mk(e.i), kind: e.kind, yds: e.yds } })));
+}
 async function sides() { // everything except the points themselves
   if (!S.week || !sameSeason()) return; const w = S.week, on = eng.mode() === "active";
   const r = await Promise.all([every("sched" + w, on ? 30e3 : 5 * 60e3, () => sched(w)), every("stats" + w, on ? 60e3 : 10 * 60e3, () => stats(w)), every("proj" + w, 15 * 60e3, () => proj(w)), every("own" + w, 30 * 60e3, () => own(w)),
     every("br", 10 * 60e3, async () => { const [a, b] = await Promise.all([client.request(`/league/${CONFIG.leagueId}/winners_bracket`), client.request(`/league/${CONFIG.leagueId}/losers_bracket`)]); X.br = { w: a, l: b }; })]);
-  if (r.some(Boolean)) push(); await leaguePart().catch((e) => console.error("league", e));
+  if (r.some(Boolean)) push(); if (r[1]) tds(w); await leaguePart().catch((e) => console.error("league", e));
 }
 const menuOpen = () => document.querySelector("#team .mt-pop:not([hidden]),#lgview .mt-pop:not([hidden])") || (document.activeElement && document.activeElement.matches("#team input,#team textarea,#lgview input"));
 let later = 0, LB = null, lastLg = {};
@@ -35,7 +41,7 @@ async function push() {
   if (need && !wide) { wide = true; client.players().then((r) => { ids.p = { ...ids.p, ...Object.fromEntries(Object.entries(r.data).map(([k, v]) => [k, v.slice(0, 3)])) }; push(); }, () => { setTimeout(() => (wide = false), 5 * 60e3); }); }
   const old = first && first.w === w ? first : null, doc = buildDoc({ w, raw: S.raw, stats: X.stats[w], proj: X.proj[w], own: X.own[w], sc, ids, old });
   const res = { ...base.res, [w]: results(S.raw) }; for (const [k, v] of Object.entries(eng.weeks)) if (+k < w && v.raw) res[k] = results(v.raw);
-  const br = X.br || base.br, idx = { ...base, cur: w, res, br, sched: { ...base.sched, ...X.sched }, proster: [...new Set((br.w || []).flatMap((m) => [m.t1, m.t2]).filter(Number.isInteger))].sort((a, b) => a - b), updated: new Date(S.lastOk).toISOString() };
+  const br = X.br || base.br, idx = { ...base, cur: w, res, br, venue: (X.venue || {})[w], sched: { ...base.sched, ...X.sched }, proster: [...new Set((br.w || []).flatMap((m) => [m.t1, m.t2]).filter(Number.isInteger))].sort((a, b) => a - b), updated: new Date(S.lastOk).toISOString() };
   const a = JSON.stringify(doc), b = JSON.stringify({ ...idx, updated: 0 }), y = scrollY; D.put("weekly/w" + w, doc);
   const act = document.activeElement, sel = act && act.closest && act.closest("#team,#lgview") ? path(act) : null;
   if (a !== lastDoc) { lastDoc = a; D.emit("weekly/w" + w, doc); } if (b !== lastIdx) { lastIdx = b; D.emit("weekly/idx", idx); }
@@ -62,8 +68,8 @@ function badge() {
   if (!el.firstChild) { el.innerHTML = `<i></i><b></b><span></span><button type="button" aria-label="Refresh scores"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 4v7h-7"/></svg></button>`; el.querySelector("button").onclick = async (e) => { e.currentTarget.classList.add("spin"); X.at = {}; await eng.refresh(true); await sides(); window.dispatchEvent(new Event("dd-status")); const b = el.querySelector("button"); if (b) b.classList.remove("spin"); }; }
   if (el.className !== c) el.className = c; if (el.title !== tip) el.title = tip; const [b, s] = [el.children[1], el.children[2]]; if (b.textContent !== txt) b.textContent = txt; if (s.textContent !== sub) s.textContent = sub;
 }
-eng.addEventListener("update", () => { if (S.lastOk && S.changed.at === S.lastOk && S.changed.at !== hot.t && (Object.keys(S.changed.players).length || Object.keys(S.changed.teams).length)) { const mk = ids && maker(ids); hot = { t: S.changed.at, p: Object.fromEntries(Object.entries(S.changed.players).map(([k, v]) => [mk ? mk(k) : k, v])), r: S.changed.teams }; } push(); badge(); if (S.lastOk) D.live.scores = S.lastOk; });
+eng.addEventListener("update", () => { if (S.lastOk && S.changed.at === S.lastOk && S.changed.at !== hot.t && (Object.keys(S.changed.players).length || Object.keys(S.changed.teams).length)) { const mk = ids && maker(ids); hot = { t: S.changed.at, p: Object.fromEntries(Object.entries(S.changed.players).map(([k, v]) => [mk ? mk(k) : k, v])), r: S.changed.teams }; if (seen && Object.values(S.changed.players).some((d) => d >= 3.5) && Date.now() - (X.at["stats" + S.week] || 0) > 12e3) { X.at["stats" + S.week] = 0; setTimeout(sides, 1500); } } push(); badge(); if (S.lastOk) D.live.scores = S.lastOk; });
 const past = eng.week.bind(eng); eng.week = async (w) => { const v = await past(w); if (!v.raw && w !== S.week) { try { v.raw = (await client.pastWeek(w)).data; } catch { /* keep the saved result */ } } return v; }; eng.addEventListener("update", () => { if (eng.histDone && !eng.told) { eng.told = true; push(); } });
 setInterval(badge, 1e3); setInterval(() => { if (!document.hidden || eng.mode() === "active") sides(); }, 10e3);
 (async () => { badge(); try { [base, ids] = await Promise.all([D.file("weekly.idx"), D.file("_ids")]); first = await D.file("weekly.w" + base.cur); } catch (e) { console.error("live", e); } await eng.start(); await sides(); push(); })();
-window.ddLive = { eng, X, push };
+window.ddLive = { eng, X, push, tds };

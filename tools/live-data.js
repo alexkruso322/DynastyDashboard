@@ -35,3 +35,10 @@ const TM = { WSH: "WAS", LA: "LAR", JAC: "JAX" };
 export function games(j) {
   return (j.events || []).map((e) => { const c = Object.fromEntries(e.competitions[0].competitors.map((x) => [x.homeAway, x])), t = e.status.type, ab = (x) => TM[x.team.abbreviation] || x.team.abbreviation, s = { pre: 0, in: 1, post: 2 }[t.state] ?? 0; return [e.date, ab(c.away), ab(c.home), +(c.away.score || 0), +(c.home.score || 0), s, s === 1 ? t.shortDetail : t.name === "STATUS_TBD" ? "TBD" : ""]; }).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : 1));
 }
+// Which players have more touchdowns than last time. "seen" keeps the most each has had, so a stat that is corrected and comes back isn't announced twice.
+const TDS = ["rec_td", "rush_td", "st_td", "pass_td"], TDD = ["def_td", "def_st_td"];
+export function touchdowns(seen, list, stats) {
+  const m = { ...seen }, ev = []; for (const i of list) { const s = (stats[i] && stats[i].stats) || {}; for (const k of /^[A-Z]+$/.test(i) ? TDD : TDS) { const v = s[k] || 0, a = i + "." + k, l = s[k + "_lng"] || 0, was = m[a] || [0, 0]; if (v > was[0]) { ev.push({ i, kind: k, yds: v === 1 || l > was[1] ? Math.round(l) : 0 }); m[a] = [v, Math.max(l, was[1])]; } else if (l > was[1]) m[a] = [was[0], l]; } }
+  return { m, ev: ev.sort((x, y) => (x.kind === "pass_td") - (y.kind === "pass_td")) };
+}
+export const venues = (j) => Object.fromEntries((j.events || []).map((e) => { const c = e.competitions[0], h = c.competitors.find((x) => x.homeAway === "home").team.abbreviation; return [TM[h] || h, { name: (c.venue && c.venue.fullName) || "", neutral: !!c.neutralSite }]; }));
