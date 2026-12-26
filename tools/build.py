@@ -20,9 +20,14 @@ rex(r'<script src="photos-extra\.js"></script><script src="cpics\.js"></script>'
 # ---- 2. leave out the update button and everything that names a private task ----
 rex(r'const TRIGGER_ID = "[^"]*";\nconst REFRESH_SERVER = "[^"]*";\nconst CHAT_PROMPT = "[^\n]*";', '')
 rex(r'async function startRefresh\(scope\) \{.*?\n\}\n', 'async function startRefresh() {}\n', flags=re.S)
-rex(r'  const cp = \$\("#copyprompt"\);[^\n]*\n', ''); sub('  const hide = canWrite === false;\n', '  const hide = true;\n')
-rex(r'<span>Updates run on your computer[^<]*</span>', '<span>Scores update on their own from Sleeper while this page is open. Rosters, values, rankings and news change when the owner updates the site.</span>')
-rex(r'Updates run on your computer: make sure[^<]*Update again\.', ''); sub('Open the board from its claude.ai link while signed in.', 'Try reloading the page.'); sub("Ask Claude to pull your Sleeper rosters.", 'Try reloading the page.')
+rex(r'function renderRefresh\(\) \{.*?\n\}\n', '''function renderRefresh() {
+  const el = $("#refbar"); if (!el || !window.DDSITE) return; const dd = dataDates();
+  el.innerHTML = window.DDSITE.panel(dataOpen, { ktc: ((LG && LG.valuesSource) || "").replace(/.*\\((.*)\\).*/, "$1"), rank: dd.rankings.asOf || "" });
+  $("#databtn").onclick = (ev) => { ev.stopPropagation(); dataOpen = !dataOpen; renderRefresh(); }; const x = $("#dpx"); if (x) x.onclick = () => { dataOpen = false; renderRefresh(); };
+}
+window.addEventListener("dd-status", () => renderRefresh());
+''', flags=re.S)
+sub('Open the board from its claude.ai link while signed in.', 'Try reloading the page.'); sub("Ask Claude to pull your Sleeper rosters.", 'Try reloading the page.')
 sub("Reset to Claude's plan", 'Reset placements')
 rex(r'    <h2 class="sec" style="margin-top:26px">Add a source</h2>\n    <p class="lead">[^\n]*\n', ''); sub('id="addbox"', 'id="addbox" hidden')
 # ---- 3. leave out league money ----
@@ -35,13 +40,14 @@ rex(r'\$\{stat\("Net money".*?hsUp\(a\.net\)\)\}', ''); sub('["Lineup", "m0"], [
 def headlines(m):
     x = m[0]; return re.sub(r'(\["\d{4}-\d\d-\d\d","[^"]*",\d,"(?:[^"\\]|\\.)*"),"(?:[^"\\]|\\.)*"', r'\1,""', x)
 rex(r'const SHERO_NEWS = \{[^\n]*', headlines); rex(r'esc\(r\.m \? r\.x : r\.h\)', 'esc((r.m && r.x) || r.h)')
+s = s.replace(', photos via Sleeper', '').replace(' · photos via Sleeper', ''); s = re.sub(r'pulled \$\{esc\(fmtDate\(CSTATS_UPDATED\)\)\}', 'games through ${esc(fmtDate(statsThrough()))}', s)
 # ---- 5. names, scores and the live badge ----
 s = swap(s)
 sub('<div class="refbar" id="refbar"></div>', '<div id="livebar"></div><div class="refbar" id="refbar"></div>')
 rex(r'<p class="mt-fresh">Scores as of \$\{[^\n]*?\}\. Moves here are saved on this page only', '<p class="mt-fresh">Scores come straight from Sleeper. <a href="live/#matchup">See how this week\'s scores have moved</a>. Moves here are saved in your browser only')
 sub('</head>', re.search(r'<link rel="icon"[^\n]*?">', open(a.out + '/live/index.html').read())[0] + '\n<meta name="robots" content="noindex">\n<link rel="stylesheet" href="site.css?v=@V">\n</head>'); sub('<script src="logos.js"></script>', '<script src="site.js?v=@V"></script><script src="logos.js?v=@V"></script>')
 for f in ('cstats-extra', 'nflx', 'nfladv', 'ages'): sub(f'<script src="{f}.js"></script>', f'<script src="{f}.js?v=@V"></script>')
-sub('fetch("adv.json")', 'fetch("adv.json?v=@V")'); sub('fetch("rookie-hist.json")', 'fetch("rookie-hist.json?v=@V")')
+rex(r'const r = await fetch\("adv\.json"\); AAX = await r\.json\(\);', 'AAX = await window.DDSITE.adv();'); sub('fetch("rookie-hist.json")', 'fetch("rookie-hist.json?v=@V")')
 i = s.rindex('</body>'); s = s[:i] + '<script type="module" src="live.js?v=@V"></script>\n' + s[i:]
 # ---- data ----
 keep = lambda k, v: v.get('outlet') == 'NFL Mock Draft Database' or (v.get('kind') == 'mock' and v.get('outlet') in ('Dynasty League Football', 'Dynasty Nerds', 'RotoBaller')); D = {}
@@ -60,9 +66,9 @@ out = {f'data/{k}.json': swap(dumps(v)) for k, v in D.items()}; out['data/_index
 rd = lambda f: open(f'{a.page}/{f}', encoding='utf-8').read()
 x = rd('nflx.js'); x, c = re.subn(r'"pics":\[[^\]]*\]', '"pics":[]', x); assert c == 1; out['nflx.js'] = x
 for f in ('logos.js', 'cstats-extra.js', 'nfladv.js', 'ages.js', 'adv.json', 'rookie-hist.json'): out[f] = swap(rd(f))
-for f in ('site.js', 'site.css', 'live.js', 'live-data.js'): out[f] = open(f'{here}/{f}', encoding='utf-8').read()
+for f in ('site.js', 'site.css', 'live.js', 'live-data.js', 'live-league.js'): out[f] = open(f'{here}/{f}', encoding='utf-8').read()
 v = hashlib.sha256(''.join(out[k] for k in sorted(out)).encode() + s.encode()).hexdigest()[:10]; out['index.html'] = s.replace('@V', v)
-out['live.js'] = out['live.js'].replace('./live-data.js', './live-data.js?v=' + v)
+out['live-league.js'] = out['live-league.js'].replace('./live-data.js', './live-data.js?v=' + v); out['live.js'] = out['live.js'].replace('./live-data.js', './live-data.js?v=' + v).replace('./live-league.js', './live-league.js?v=' + v)
 # ---- checks: stop if anything private is still there ----
 bad = []; banned = [r'trig_\w', r'[\w.+-]+@(?:gmail|outlook|yahoo|icloud|hotmail)\.', r'\$\d+ extra', r'cpics/\d', r'nflpics/\d', r'Claude Code', r'"addedBy"', *PV['ban']]
 for f, t in out.items():

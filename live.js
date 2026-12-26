@@ -1,7 +1,7 @@
 // Keeps this week's scores live. Real numbers only: points come from Sleeper, game clocks from ESPN's public scoreboard.
 // If a source stops answering, the last real numbers stay up and the badge in the header says so.
 import { CONFIG } from "./live/js/config.js"; import { Store } from "./live/js/store.js"; import { Sleeper } from "./live/js/sleeper.js"; import { Engine } from "./live/js/engine.js";
-import { buildDoc, results, games, maker } from "./live-data.js?v=773e9f51db";
+import { buildDoc, results, games, maker } from "./live-data.js?v=7e24d4fa32"; import { leagueDocs, moves } from "./live-league.js?v=7e24d4fa32";
 const D = window.DDSITE, C = "https://api.sleeper.com", ESPN = "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard", POS = ["QB", "RB", "WR", "TE", "K", "DEF"].map((p) => "position%5B%5D=" + p).join("&");
 const store = new Store(), client = new Sleeper({ api: CONFIG.api, leagueId: CONFIG.leagueId, ttl: CONFIG.ttl, store });
 class E2 extends Engine { async loadPlayers() {} } // the dashboard already has the names it needs
@@ -17,10 +17,18 @@ async function sides() { // everything except the points themselves
   if (!S.week || !sameSeason()) return; const w = S.week, on = eng.mode() === "active";
   const r = await Promise.all([every("sched" + w, on ? 30e3 : 5 * 60e3, () => sched(w)), every("stats" + w, on ? 60e3 : 10 * 60e3, () => stats(w)), every("proj" + w, 15 * 60e3, () => proj(w)), every("own" + w, 30 * 60e3, () => own(w)),
     every("br", 10 * 60e3, async () => { const [a, b] = await Promise.all([client.request(`/league/${CONFIG.leagueId}/winners_bracket`), client.request(`/league/${CONFIG.leagueId}/losers_bracket`)]); X.br = { w: a, l: b }; })]);
-  if (r.some(Boolean)) push();
+  if (r.some(Boolean)) push(); await leaguePart().catch((e) => console.error("league", e));
 }
 const menuOpen = () => document.querySelector("#team .mt-pop:not([hidden]),#lgview .mt-pop:not([hidden])") || (document.activeElement && document.activeElement.matches("#team input,#team textarea,#lgview input"));
-let later = 0;
+let later = 0, LB = null, lastLg = {};
+async function leaguePart() { // rosters, records, picks and this week's moves
+  if (!S.base || !ids || !sameSeason()) return; if (!LB) LB = Object.fromEntries(await Promise.all(["rosters", "main", "lottery", "schedule"].map(async (k) => [k, await D.file("league." + k)])));
+  await every("traded", 10 * 60e3, async () => { X.traded = await client.request(`/league/${CONFIG.leagueId}/traded_picks`); }); await every("moves", 10 * 60e3, async () => { X.moves = await Promise.all([S.week - 1, S.week].filter((w) => w > 0).map((w) => client.request(`/league/${CONFIG.leagueId}/transactions/${w}`))); X.movesW = S.week; });
+  if (!X.traded) return; if (menuOpen()) { setTimeout(leaguePart, 2e3); return; }
+  const st = LB.schedule.playoffStart, weeks = Object.fromEntries(Object.entries(eng.weeks).filter(([w, v]) => +w >= st && +w < S.week && v.raw).map(([w, v]) => [w, v.raw])), at = S.lastOk, out = leagueDocs({ base: LB.rosters, main: LB.main, lottery: LB.lottery, schedule: LB.schedule, rosters: S.base.rosters, users: S.base.users, league: S.base.league, traded: X.traded, ids, winners: X.br && X.br.w, weeks, updated: LB.rosters.updated });
+  const y = scrollY; for (const [k, v] of Object.entries(out)) { const j = JSON.stringify(v); if (lastLg[k] === undefined) lastLg[k] = JSON.stringify(LB[k.slice(7)]); if (j !== lastLg[k]) { lastLg[k] = j; D.emit(k, v); } } if (scrollY !== y) scrollTo(0, y);
+  D.live.league = S.baseStale ? D.live.league : at; D.live.noValue = out["league/rosters"].teams.flatMap((t) => t.players.filter((p) => !p[7] && !["K", "DEF"].includes(p[3])).map((p) => p[2])); window.dispatchEvent(new Event("dd-status"));
+}
 async function push() {
   if (!S.raw || !S.week || S.fromCache || !sameSeason() || !ids) return; if (menuOpen()) { clearTimeout(later); later = setTimeout(push, 1500); return; } // never redraw under an open menu
   const w = S.week, sc = S.base.league.scoring_settings, need = S.raw.some((m) => (m.players || []).some((id) => !/^[A-Z]+$/.test(id) && !ids.p[id]));
@@ -37,7 +45,7 @@ async function push() {
 const path = (e) => { for (const k of ["data-sub", "data-wk", "data-pop", "data-lgtab", "data-lgw", "data-lgm", "data-nfl"]) if (e.hasAttribute(k)) return `#${e.closest("#team,#lgview").id} [${k}="${CSS.escape(e.getAttribute(k))}"]`; return null; };
 // a finished week that ended after the site was last built
 async function pastDoc(w) { if (!base || !S.week || w < base.cur || w >= S.week || !sameSeason()) return undefined; const r = await client.pastWeek(w); await Promise.all([stats(w), proj(w), own(w)].map((x) => x.catch(() => 0))); return buildDoc({ w, raw: r.data, stats: X.stats[w], proj: X.proj[w], own: X.own[w], sc: S.base.league.scoring_settings, ids }); }
-D.onRead((p) => { const m = /^weekly\/w(\d+)$/.exec(p); return m ? pastDoc(+m[1]) : undefined; });
+D.onRead(async (p) => { const t = /^txns\/(\d{4})$/.exec(p); if (t && base && t[1] === String(base.season)) { for (let i = 0; i < 20 && !X.moves && !X.bad.moves; i++) await new Promise((r) => setTimeout(r, 250)); return X.moves ? moves(await D.file("txns." + t[1]), X.moves, ids) : undefined; } const m = /^weekly\/w(\d+)$/.exec(p); return m ? pastDoc(+m[1]) : undefined; });
 // ---- the short highlight when a score moves ----
 function mark() {
   if (Date.now() - hot.t > 14e3) return; const say = (d) => `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(2).replace(/0$/, "")}`;
@@ -49,12 +57,12 @@ setInterval(() => { if (hot.t && Date.now() - hot.t > 14e3) { hot.t = 0; documen
 const at = (t) => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
 function badge() {
   const el = document.getElementById("livebar"); if (!el) return; const h = eng.health(), n = S.nextAt ? Math.max(0, Math.ceil((S.nextAt - Date.now()) / 1e3)) : null;
-  const extra = Object.keys(X.bad).length ? ` Not answering right now: ${[...new Set(Object.keys(X.bad).map((k) => (k.startsWith("sched") ? "game clocks" : k.startsWith("stats") ? "player stat lines" : k.startsWith("proj") ? "projections" : k.startsWith("own") ? "roster percentages" : "the bracket")))].join(", ")}.` : "";
+  const extra = Object.keys(X.bad).length ? ` Not answering right now: ${[...new Set(Object.keys(X.bad).map((k) => (k.startsWith("sched") ? "game clocks" : k.startsWith("stats") ? "player stat lines" : k.startsWith("proj") ? "projections" : k.startsWith("own") ? "roster percentages" : k === "traded" || k === "moves" ? "trades and pickups" : "the bracket")))].join(", ")}.` : "";
   const c = `lv-${h.id}`, txt = base && S.season && !sameSeason() ? "Season over" : h.text, sub = S.lastOk ? at(S.lastOk) : S.fromCache ? "Saved scores" : "", tip = `${S.lastOk ? `Scores from Sleeper at ${at(S.lastOk)}.` : "Scores haven't loaded yet."}${n != null ? ` Next check in ${n > 90 ? Math.round(n / 60) + " min" : n + "s"}.` : ""}${S.error ? ` ${S.error.message}.` : ""}${extra}`;
-  if (!el.firstChild) { el.innerHTML = `<i></i><b></b><span></span><button type="button" aria-label="Refresh scores"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 4v7h-7"/></svg></button>`; el.querySelector("button").onclick = async (e) => { e.currentTarget.classList.add("spin"); X.at = {}; await eng.refresh(true); await sides(); const b = el.querySelector("button"); if (b) b.classList.remove("spin"); }; }
+  if (!el.firstChild) { el.innerHTML = `<i></i><b></b><span></span><button type="button" aria-label="Refresh scores"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 4v7h-7"/></svg></button>`; el.querySelector("button").onclick = async (e) => { e.currentTarget.classList.add("spin"); X.at = {}; await eng.refresh(true); await sides(); window.dispatchEvent(new Event("dd-status")); const b = el.querySelector("button"); if (b) b.classList.remove("spin"); }; }
   if (el.className !== c) el.className = c; if (el.title !== tip) el.title = tip; const [b, s] = [el.children[1], el.children[2]]; if (b.textContent !== txt) b.textContent = txt; if (s.textContent !== sub) s.textContent = sub;
 }
-eng.addEventListener("update", () => { if (S.lastOk && S.changed.at === S.lastOk && S.changed.at !== hot.t && (Object.keys(S.changed.players).length || Object.keys(S.changed.teams).length)) { const mk = ids && maker(ids); hot = { t: S.changed.at, p: Object.fromEntries(Object.entries(S.changed.players).map(([k, v]) => [mk ? mk(k) : k, v])), r: S.changed.teams }; } push(); badge(); });
+eng.addEventListener("update", () => { if (S.lastOk && S.changed.at === S.lastOk && S.changed.at !== hot.t && (Object.keys(S.changed.players).length || Object.keys(S.changed.teams).length)) { const mk = ids && maker(ids); hot = { t: S.changed.at, p: Object.fromEntries(Object.entries(S.changed.players).map(([k, v]) => [mk ? mk(k) : k, v])), r: S.changed.teams }; } push(); badge(); if (S.lastOk) D.live.scores = S.lastOk; });
 const past = eng.week.bind(eng); eng.week = async (w) => { const v = await past(w); if (!v.raw && w !== S.week) { try { v.raw = (await client.pastWeek(w)).data; } catch { /* keep the saved result */ } } return v; }; eng.addEventListener("update", () => { if (eng.histDone && !eng.told) { eng.told = true; push(); } });
 setInterval(badge, 1e3); setInterval(() => { if (!document.hidden || eng.mode() === "active") sides(); }, 10e3);
 (async () => { badge(); try { [base, ids] = await Promise.all([D.file("weekly.idx"), D.file("_ids")]); first = await D.file("weekly.w" + base.cur); } catch (e) { console.error("live", e); } await eng.start(); await sides(); push(); })();

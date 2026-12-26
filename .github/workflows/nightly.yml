@@ -1,0 +1,36 @@
+# Refreshes stats, news and draft order every night. The results go to the "auto-data" branch, which the site reads.
+# Run it by hand any time from the Actions tab: Nightly update, then Run workflow.
+name: Nightly update
+on:
+  schedule:
+    - cron: "17 9 * * *"    # 3:17 AM Central (4:17 in summer)
+    - cron: "47 17 * * *"   # late morning: fresh headlines and play-by-play
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["index.html", "tools/nightly/**", ".github/workflows/nightly.yml"]
+permissions: { contents: write }
+concurrency: { group: nightly, cancel-in-progress: false }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install --quiet pandas numpy pyarrow
+      - name: Get last night's files
+        run: |
+          mkdir -p prev
+          if git ls-remote --exit-code origin auto-data; then git fetch --depth 1 origin auto-data; git archive FETCH_HEAD | tar -x -C prev; fi
+      - name: Rebuild
+        run: python3 tools/nightly/nightly.py --site . --prev prev --out out
+      - name: Save, keeping only the newest copy
+        run: |
+          cd out; git init -q -b auto-data
+          git config user.name "nightly-update"; git config user.email "actions@users.noreply.github.com"
+          git add -A; git commit -q -m "Data $(date -u +%FT%H:%MZ)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" auto-data
+      - name: Flag any part that failed
+        run: python3 -c "import json,sys; p=json.load(open('out/manifest.json'))['parts']; b={k:v['error'] for k,v in p.items() if not v['ok']}; print(b or 'All parts updated'); sys.exit(bool(b))"

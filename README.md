@@ -7,16 +7,26 @@ The public website for the Phi Psi Sports Guys dynasty league: https://alexkruso
 
 Trade ideas, rankings and mock drafts made on the site are saved only in that visitor's browser.
 
-## Where live numbers come from
+## Where the numbers come from
 
 | What | Source | How often |
 |---|---|---|
 | Fantasy points and lineups | Sleeper | 15 seconds during games, 5 minutes otherwise |
-| Stat lines | Sleeper | 1 minute during games |
-| Game clocks and NFL scores | ESPN | 30 seconds during games |
-| Projections | Sleeper | 15 minutes |
+| Stat lines, game clocks | Sleeper, ESPN | 30 to 60 seconds during games |
+| Rosters, records, trades, picks | Sleeper | 10 minutes |
+| NFL stats, league history | Sleeper | twice a day |
+| Advanced analytics | nflverse | twice a day |
+| College stats, news headlines | ESPN | twice a day |
+| NFL draft order | worked out from the standings | twice a day, approximate |
+| Trade values, rookie rankings | KeepTradeCut, NFL Mock Draft Database | by hand, through Claude |
 
-Nothing is made up. If a source stops answering, the last real numbers stay up and the badge in the header says so.
+Nothing is made up. If a source stops answering, the last real numbers stay up. The button at the top right of the page shows how current each one is.
+
+## The nightly update
+
+`.github/workflows/nightly.yml` runs `tools/nightly/nightly.py` and saves the results to the `auto-data` branch, which only ever holds the newest copy. The page reads that branch and falls back to the files in `data/` if it can't. To run it now: **Actions**, **Nightly update**, **Run workflow**. If a part fails it keeps its last good data and GitHub emails the owner.
+
+The numbers are built for the 2026 season. When a new season starts, the stats stop where they are until the dashboard is updated for it.
 
 ## Updating the site
 
@@ -37,7 +47,7 @@ Then commit and push to `main`. GitHub shows the new version in a minute or two.
 | File | Job |
 |---|---|
 | `site.js` | Loads `data/` for the dashboard and saves a visitor's own changes in their browser |
-| `live.js`, `live-data.js` | Live scores: when to ask, and turning answers into what the dashboard draws |
+| `live.js`, `live-data.js`, `live-league.js` | Live scores and rosters: when to ask, and turning answers into what the dashboard draws |
 | `site.css` | The live badge and score highlights |
 | `live/js/` | Shared Sleeper client and timing (settings in `config.js`), plus the live scoring page |
 | `optional-recorder/record.yml` | Optional: copy to `.github/workflows/record.yml` to record score history when nobody has the page open |
