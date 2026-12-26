@@ -3,7 +3,7 @@
 usage: python3 -I build.py --page <folder with the dashboard's index.html and its other files> --db <export of its database> --ids <players_min.json> --private <names to swap and words that must never appear> --out <this repository>
 The private copy holds things that must not go online. This script leaves them out and then checks; if any check fails nothing is written."""
 import argparse, hashlib, json, os, re, shutil, sys
-A = argparse.ArgumentParser(); [A.add_argument('--' + k, required=True) for k in ('page', 'db', 'ids', 'private', 'out')]; A.add_argument('--photos', default=''); a = A.parse_args(); here = os.path.dirname(os.path.abspath(__file__))
+A = argparse.ArgumentParser(); [A.add_argument('--' + k, required=True) for k in ('page', 'db', 'ids', 'private', 'out')]; A.add_argument('--photos', default=''); A.add_argument('--backgrounds', default=''); a = A.parse_args(); here = os.path.dirname(os.path.abspath(__file__))
 s = open(a.page + '/index.html', encoding='utf-8').read(); db = json.load(open(a.db, encoding='utf-8')); PV = json.load(open(a.private)); dumps = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':'))
 def swap(t):
     for x, y in PV['replace']: t = t.replace(x, y)
@@ -45,7 +45,7 @@ s = s.replace(', photos via Sleeper', '').replace(' · photos via Sleeper', '');
 s = swap(s)
 sub('<div class="refbar" id="refbar"></div>', '<div id="livebar"></div><div class="refbar" id="refbar"></div>')
 rex(r'<p class="mt-fresh">Scores as of \$\{[^\n]*?\}\. Moves here are saved on this page only', '<p class="mt-fresh">Scores come straight from Sleeper. <a href="live/#matchup">See how this week\'s scores have moved</a>. Moves here are saved in your browser only')
-sub('</head>', re.search(r'<link rel="icon"[^\n]*?">', open(a.out + '/live/index.html').read())[0] + '\n<meta name="robots" content="noindex">\n<link rel="stylesheet" href="site.css?v=@V">\n</head>'); sub('<script src="logos.js"></script>', '<script src="photos.js?v=@V"></script><script src="site.js?v=@V"></script><script src="logos.js?v=@V"></script>')
+sub('</head>', re.search(r'<link rel="icon"[^\n]*?">', open(a.out + '/live/index.html').read())[0] + '\n<meta name="robots" content="noindex">\n<link rel="stylesheet" href="site.css?v=@V">\n</head>'); sub('<script src="logos.js"></script>', '<script src="photos.js?v=@V"></script><script src="backgrounds.js?v=@V"></script><script src="site.js?v=@V"></script><script src="logos.js?v=@V"></script>')
 for f in ('cstats-extra', 'nflx', 'nfladv', 'ages'): sub(f'<script src="{f}.js"></script>', f'<script src="{f}.js?v=@V"></script>')
 rex(r'const r = await fetch\("adv\.json"\); AAX = await r\.json\(\);', 'AAX = await window.DDSITE.adv();'); sub('fetch("rookie-hist.json")', 'fetch("rookie-hist.json?v=@V")')
 i = s.rindex('</body>'); s = s[:i] + '<script type="module" src="live.js?v=@V"></script>\n' + s[i:]
@@ -69,6 +69,8 @@ for f in ('logos.js', 'photos-extra.js', 'cstats-extra.js', 'nfladv.js', 'ages.j
 for f in ('site.js', 'site.css', 'live.js', 'live-data.js', 'live-league.js'): out[f] = open(f'{here}/{f}', encoding='utf-8').read()
 pic = {f[:-5]: f for f in sorted(os.listdir(a.photos)) if f.endswith('.webp')} if a.photos and os.path.isdir(a.photos) else {}  # headshots the owner loaded himself
 out['photos.js'] = 'window.DDPHOTOS=' + dumps({k: f'photos/{f}?h=' + hashlib.sha256(open(f'{a.photos}/{f}', 'rb').read()).hexdigest()[:8] for k, f in pic.items()}) + ';'
+bgd = json.load(open(a.backgrounds + '/profiles.json')) if a.backgrounds and os.path.exists(a.backgrounds + '/profiles.json') else {'b': [], 't': {}}  # team backgrounds the owner loaded and picked
+out['backgrounds.js'] = 'window.DDBG=' + dumps({'b': {k: f'backgrounds/{k}.webp?h=' + hashlib.sha256(open(f'{a.backgrounds}/{k}.webp', 'rb').read()).hexdigest()[:8] for k in bgd['b']}, 't': bgd['t']}) + ';'
 v = hashlib.sha256(''.join(out[k] for k in sorted(out)).encode() + s.encode()).hexdigest()[:10]; out['index.html'] = s.replace('@V', v)
 out['live-league.js'] = out['live-league.js'].replace('./live-data.js', './live-data.js?v=' + v); out['live.js'] = out['live.js'].replace('./live-data.js', './live-data.js?v=' + v).replace('./live-league.js', './live-league.js?v=' + v)
 # ---- checks: stop if anything private is still there ----
@@ -82,6 +84,8 @@ if any(k.startswith(('data/sandbox', 'data/myboard', 'data/draftsim', 'data/anal
 if bad: print('STOPPED, nothing written:\n' + '\n'.join(bad)); sys.exit(1)
 shutil.rmtree(a.out + '/photos', ignore_errors=True)
 if pic: shutil.copytree(a.photos, a.out + '/photos')
+shutil.rmtree(a.out + '/backgrounds', ignore_errors=True)
+if bgd['b']: shutil.copytree(a.backgrounds, a.out + '/backgrounds', ignore=shutil.ignore_patterns('*.json'))
 shutil.rmtree(a.out + '/data', ignore_errors=True); os.makedirs(a.out + '/data')
 for f, t in out.items(): open(f'{a.out}/{f}', 'w', encoding='utf-8').write(t)
 pics = {m[:24] for m in re.findall(r'"([^"]{0,60})":\s*"data:image', out['index.html'])}

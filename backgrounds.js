@@ -1,0 +1,1 @@
+window.DDBG={"b":{"bg3":"backgrounds/bg3.webp?h=4be61baf"},"t":{"10":{"b":"bg3","x":50,"y":50}}};
