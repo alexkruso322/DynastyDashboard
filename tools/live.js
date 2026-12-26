@@ -63,7 +63,7 @@ D.onRead(async (p) => { const t = /^txns\/(\d{4})$/.exec(p); if (t && base && t[
 function mark() {
   if (Date.now() - hot.t > 14e3) return; const say = (d) => `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(2).replace(/0$/, "")}`;
   for (const [id, d] of Object.entries(hot.p)) document.querySelectorAll(`#team [data-nfl="p:${CSS.escape(id)}"] .mt-rv,#lgview [data-nfl="p:${CSS.escape(id)}"] .mt-rv`).forEach((e) => { e.classList.add("lv-hot", d > 0 ? "up" : "dn"); e.dataset.d = say(d); });
-  const now = new Set(S.teams.filter((t) => hot.r[t.rid] && t.total != null).map((t) => t.total.toFixed(2))); document.querySelectorAll("#team .mt-side2 strong,#team .mg-t strong").forEach((e) => now.has(e.textContent) && e.classList.add("lv-hot"));
+  const now = new Set(S.teams.filter((t) => hot.r[t.rid] && t.total != null).map((t) => t.total.toFixed(2))); document.querySelectorAll("#team .mt-side2 strong,#team .mg-t strong,#lgview .gm-b strong,#lgview .gm-off strong").forEach((e) => now.has(e.textContent) && e.classList.add("lv-hot"));
 }
 setInterval(() => { if (hot.t && Date.now() - hot.t > 14e3) { hot.t = 0; document.querySelectorAll(".lv-hot").forEach((e) => { e.classList.remove("lv-hot", "up", "dn"); delete e.dataset.d; }); } }, 1e3);
 // ---- the badge ----

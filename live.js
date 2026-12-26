@@ -1,7 +1,7 @@
 // Keeps this week's scores live. Real numbers only: points come from Sleeper, game clocks from ESPN's public scoreboard.
 // If a source stops answering, the last real numbers stay up and the badge in the header says so.
 import { CONFIG } from "./live/js/config.js"; import { Store } from "./live/js/store.js"; import { Sleeper } from "./live/js/sleeper.js"; import { Engine } from "./live/js/engine.js";
-import { buildDoc, results, games, maker, touchdowns, venues, scoring } from "./live-data.js?v=fe8f66b1c0"; import { leagueDocs, moves } from "./live-league.js?v=fe8f66b1c0";
+import { buildDoc, results, games, maker, touchdowns, venues, scoring } from "./live-data.js?v=88f2c5edc3"; import { leagueDocs, moves } from "./live-league.js?v=88f2c5edc3";
 const D = window.DDSITE, C = "https://api.sleeper.com", ESPN = "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard", POS = ["QB", "RB", "WR", "TE", "K", "DEF"].map((p) => "position%5B%5D=" + p).join("&");
 const store = new Store(), client = new Sleeper({ api: CONFIG.api, leagueId: CONFIG.leagueId, ttl: CONFIG.ttl, store });
 class E2 extends Engine { async loadPlayers() {} } // the dashboard already has the names it needs
@@ -63,7 +63,7 @@ D.onRead(async (p) => { const t = /^txns\/(\d{4})$/.exec(p); if (t && base && t[
 function mark() {
   if (Date.now() - hot.t > 14e3) return; const say = (d) => `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(2).replace(/0$/, "")}`;
   for (const [id, d] of Object.entries(hot.p)) document.querySelectorAll(`#team [data-nfl="p:${CSS.escape(id)}"] .mt-rv,#lgview [data-nfl="p:${CSS.escape(id)}"] .mt-rv`).forEach((e) => { e.classList.add("lv-hot", d > 0 ? "up" : "dn"); e.dataset.d = say(d); });
-  const now = new Set(S.teams.filter((t) => hot.r[t.rid] && t.total != null).map((t) => t.total.toFixed(2))); document.querySelectorAll("#team .mt-side2 strong,#team .mg-t strong").forEach((e) => now.has(e.textContent) && e.classList.add("lv-hot"));
+  const now = new Set(S.teams.filter((t) => hot.r[t.rid] && t.total != null).map((t) => t.total.toFixed(2))); document.querySelectorAll("#team .mt-side2 strong,#team .mg-t strong,#lgview .gm-b strong,#lgview .gm-off strong").forEach((e) => now.has(e.textContent) && e.classList.add("lv-hot"));
 }
 setInterval(() => { if (hot.t && Date.now() - hot.t > 14e3) { hot.t = 0; document.querySelectorAll(".lv-hot").forEach((e) => { e.classList.remove("lv-hot", "up", "dn"); delete e.dataset.d; }); } }, 1e3);
 // ---- the badge ----
