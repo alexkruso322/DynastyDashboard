@@ -1,1 +1,1 @@
-window.DDBG={"b":{"bg3":"backgrounds/bg3.webp?h=4be61baf"},"t":{"10":{"b":"bg3","x":50,"y":50}}};
+window.DDBG={"b":{},"n":{},"t":{"10":{"b":"stadium","x":50,"y":50,"at":"2026-12-26T20:40:02.909Z"}}};

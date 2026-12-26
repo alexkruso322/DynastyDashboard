@@ -1,7 +1,7 @@
 // Stands in for the data connection the dashboard has inside Claude. Shared data comes from files in data/.
 // Anything a visitor changes (trade ideas, their own rankings, mock drafts) is saved only in their own browser.
 (() => {
-  const V = (document.currentScript.src.split("?v=")[1] || ""), BUNDLED = { sources: 1, gweek: 1, gnew: 1 }, MINE = /^(sandbox|myboard|draftsim)\//;
+  const V = (document.currentScript.src.split("?v=")[1] || ""), BUNDLED = { sources: 1, gweek: 1, gnew: 1 }, MINE = /^(sandbox|myboard|draftsim|profiles)\//;
   const subs = {}, live = {}, files = {}; let hook = null;
   // the nightly job keeps newer copies on the "auto-data" branch; anything missing or unreadable falls back to the copy built into the site
   const gh = /^([^.]+)\.github\.io$/.exec(location.hostname), AUTO = gh ? `https://raw.githubusercontent.com/${gh[1]}/${location.pathname.split("/")[1] || gh[0]}/auto-data` : "auto";
@@ -26,7 +26,7 @@
   }
   const ref = (p) => ({ id: p.split("/").pop(), path: p, get: async () => doc(p.split("/").pop(), await read(p)),
     onSnapshot(cb, err) { let on = true; const f = (v) => on && cb(doc(p.split("/").pop(), v)); (subs[p] = subs[p] || new Set()).add(f); read(p).then(f, (e) => on && err && err(e)); return () => { on = false; subs[p].delete(f); }; },
-    async set(v) { if (!MINE.test(p)) throw Object.assign(new Error("read only"), { code: "invalid_argument" }); try { localStorage.setItem(lsKey(p), JSON.stringify(v)); } catch (e) {} },
+    async set(v) { if (!MINE.test(p)) throw Object.assign(new Error("read only"), { code: "invalid_argument" }); try { localStorage.setItem(lsKey(p), JSON.stringify(v)); } catch (e) { if (p.startsWith("profiles/")) throw new Error("This browser is blocking saved settings, so that didn't save."); } },
     async update() { throw Object.assign(new Error("read only"), { code: "invalid_argument" }); }, async delete() { throw Object.assign(new Error("read only"), { code: "invalid_argument" }); } });
   const db = { doc: ref, collection: (c) => ({ doc: (id) => ref(c + "/" + id), onSnapshot(cb, err) { (BUNDLED[c] ? file("_" + c) : Promise.resolve({})).then((m) => cb({ docs: Object.entries(m || {}).map(([id, v]) => doc(id, v)), metadata: { fromCache: false } }), (e) => err && err(e)); return () => {}; } }) };
   const downloads = { async save({ filename, data }) { const u = URL.createObjectURL(data instanceof Blob ? data : new Blob([data])), a = document.createElement("a"); a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 3e4); } };
