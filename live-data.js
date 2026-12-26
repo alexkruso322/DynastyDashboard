@@ -1,5 +1,6 @@
 // Turns Sleeper and ESPN answers into the shape the dashboard draws. No network here, so it can be tested on its own.
 const g0 = (s) => (k) => s[k] || 0, n = (v) => Math.round(v).toLocaleString("en-US"), r1 = (v) => Math.round(v * 10) / 10;
+const up = (v) => Math.min(100, Math.ceil(Math.round((v || 0) * 10) / 10)); // Sleeper's app rounds these up
 export const maker = (ids) => (i) => { i = String(i); return /^[A-Z]+$/.test(i) ? "def-" + i : ids.k[i] || i; }; // Sleeper id to dashboard id
 export const score = (s, sc) => Object.entries(sc).reduce((t, [k, v]) => t + (s[k] || 0) * v, 0);
 export function line(s, pos) {
@@ -25,7 +26,7 @@ export function buildDoc({ w, raw, stats, proj, own, sc, ids, old }) { // "old" 
       d.pts[k] = (m.players_points || {})[i] ?? 0; d.n[k] = [def && old && old.n[k] ? old.n[k][0] : def && ids.d[i] ? ids.d[i] : q[0], pos, def ? i : (z && z.team) || (x && x.team) || q[2] || ""];
       if (stats) { const L = s.off_snp || s.gp || pos === "K" || pos === "DEF" ? (Object.keys(s).length ? line(s, pos) : "") : ""; if (L) { d.ln[k] = L; d.c[k] = cells(s, pos); } } else if (old && old.ln[k]) { d.ln[k] = old.ln[k]; if (old.c[k]) d.c[k] = old.c[k]; }
       if (proj) { if (z && z.stats && Object.keys(z.stats).length) d.pj[k] = r1(score(z.stats, sc)); } else if (old && old.pj[k] != null) d.pj[k] = old.pj[k];
-      if (own) { if (own[i]) d.own[k] = [Math.round(own[i].owned || 0), Math.round(own[i].started || 0)]; } else if (old && old.own[k]) d.own[k] = old.own[k];
+      if (own) { if (own[i]) d.own[k] = [up(own[i].owned), up(own[i].started)]; } else if (old && old.own[k]) d.own[k] = old.own[k];
     }
   }
   return d;

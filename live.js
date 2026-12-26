@@ -1,7 +1,7 @@
 // Keeps this week's scores live. Real numbers only: points come from Sleeper, game clocks from ESPN's public scoreboard.
 // If a source stops answering, the last real numbers stay up and the badge in the header says so.
 import { CONFIG } from "./live/js/config.js"; import { Store } from "./live/js/store.js"; import { Sleeper } from "./live/js/sleeper.js"; import { Engine } from "./live/js/engine.js";
-import { buildDoc, results, games, maker } from "./live-data.js?v=041a8e6acc"; import { leagueDocs, moves } from "./live-league.js?v=041a8e6acc";
+import { buildDoc, results, games, maker } from "./live-data.js?v=6b31dec2d9"; import { leagueDocs, moves } from "./live-league.js?v=6b31dec2d9";
 const D = window.DDSITE, C = "https://api.sleeper.com", ESPN = "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard", POS = ["QB", "RB", "WR", "TE", "K", "DEF"].map((p) => "position%5B%5D=" + p).join("&");
 const store = new Store(), client = new Sleeper({ api: CONFIG.api, leagueId: CONFIG.leagueId, ttl: CONFIG.ttl, store });
 class E2 extends Engine { async loadPlayers() {} } // the dashboard already has the names it needs
@@ -11,7 +11,7 @@ const json = async (u) => { const c = new AbortController(), t = setTimeout(() =
 const by = (a) => { if (!Array.isArray(a)) throw new Error("bad answer"); return Object.fromEntries(a.map((x) => [x.player_id, x])); };
 async function every(k, ms, fn) { if (Date.now() - (X.at[k] || 0) < ms) return false; X.at[k] = Date.now(); try { await fn(); delete X.bad[k]; return true; } catch (e) { X.bad[k] = Date.now(); X.at[k] = Date.now() - ms + Math.min(ms, 30e3); return false; } }
 const sameSeason = () => base && String(S.season) === String(base.season);
-const stats = async (w) => (X.stats[w] = by(await json(`${C}/stats/nfl/${S.season}/${w}?season_type=regular`))), proj = async (w) => (X.proj[w] = by(await json(`${C}/projections/nfl/${S.season}/${w}?season_type=regular&${POS}`))), own = async (w) => (X.own[w] = await json(`${C}/players/nfl/research/regular/${S.season}/${w}`));
+const stats = async (w) => (X.stats[w] = by(await json(`${C}/stats/nfl/${S.season}/${w}?season_type=regular`))), proj = async (w) => (X.proj[w] = by(await json(`${C}/projections/nfl/${S.season}/${w}?season_type=regular&${POS}`))), own = async (w) => (X.own[w] = await json(`${C}/players/nfl/research/regular/${S.season}/${w}?league_type=${S.base.league.settings.type ?? 0}`));
 const sched = async (w) => { const g = games(await json(`${ESPN}?seasontype=2&week=${w}&dates=${S.season}`)); if (g.length) X.sched[w] = g; };
 async function sides() { // everything except the points themselves
   if (!S.week || !sameSeason()) return; const w = S.week, on = eng.mode() === "active";

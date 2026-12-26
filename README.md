@@ -30,7 +30,7 @@ The numbers are built for the 2026 season. When a new season starts, the stats s
 
 ## Updating the site
 
-The site is built from a private dashboard. `tools/build.py` copies it here, leaves out private things (player photos, personal plans and rankings, league money, some ranking lists, news text beyond headlines), checks that nothing private slipped through, and writes nothing if a check fails.
+The site is built from a private dashboard. `tools/build.py` copies it here, leaves out private things (player photos except ones the owner supplied, personal plans and rankings, league money, some ranking lists, news text beyond headlines), checks that nothing private slipped through, and writes nothing if a check fails.
 
     python3 -I tools/build.py --page <dashboard files> --db <database export> --ids <player list> --private <private.json> --out .
     npm test

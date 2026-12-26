@@ -16,7 +16,7 @@ def rex(p, new, n=1, flags=0):
     s, c = re.subn(p, new if callable(new) else (lambda m: new), s, flags=flags); assert c == n, f'expected {n}, changed {c}: {p[:90]}'
 # ---- 1. leave out player photos (the page falls back to initials) ----
 rex(r'const PHOTOS = \{"[^\n]*?\};', 'const PHOTOS = {};'); rex(r'const SHERO_PICS = \{ "[^\n]*?\};', 'const SHERO_PICS = {};')
-rex(r'<script src="photos-extra\.js"></script><script src="cpics\.js"></script>', '')
+rex(r'<script src="photos-extra\.js"></script><script src="cpics\.js"></script>', '<script src="photos-extra.js?v=@V"></script>')  # only pictures the owner attached himself
 # ---- 2. leave out the update button and everything that names a private task ----
 rex(r'const TRIGGER_ID = "[^"]*";\nconst REFRESH_SERVER = "[^"]*";\nconst CHAT_PROMPT = "[^\n]*";', '')
 rex(r'async function startRefresh\(scope\) \{.*?\n\}\n', 'async function startRefresh() {}\n', flags=re.S)
@@ -65,7 +65,7 @@ D['_ids'] = {'p': {**{k: v for k, v in own.items() if not (pl.get(k) or ['', '']
 out = {f'data/{k}.json': swap(dumps(v)) for k, v in D.items()}; out['data/_index.json'] = dumps(sorted(k for k in D if k[0] != '_'))
 rd = lambda f: open(f'{a.page}/{f}', encoding='utf-8').read()
 x = rd('nflx.js'); x, c = re.subn(r'"pics":\[[^\]]*\]', '"pics":[]', x); assert c == 1; out['nflx.js'] = x
-for f in ('logos.js', 'cstats-extra.js', 'nfladv.js', 'ages.js', 'adv.json', 'rookie-hist.json'): out[f] = swap(rd(f))
+for f in ('logos.js', 'photos-extra.js', 'cstats-extra.js', 'nfladv.js', 'ages.js', 'adv.json', 'rookie-hist.json'): out[f] = swap(rd(f))
 for f in ('site.js', 'site.css', 'live.js', 'live-data.js', 'live-league.js'): out[f] = open(f'{here}/{f}', encoding='utf-8').read()
 v = hashlib.sha256(''.join(out[k] for k in sorted(out)).encode() + s.encode()).hexdigest()[:10]; out['index.html'] = s.replace('@V', v)
 out['live-league.js'] = out['live-league.js'].replace('./live-data.js', './live-data.js?v=' + v); out['live.js'] = out['live.js'].replace('./live-data.js', './live-data.js?v=' + v).replace('./live-league.js', './live-league.js?v=' + v)
@@ -75,7 +75,7 @@ for f, t in out.items():
     for b in banned:
         m = re.search(b, t, re.I)
         if m: bad.append(f'{f}: {b}: {t[max(0, m.start() - 50):m.end() + 50]!r}')
-    if f != 'logos.js' and f != 'index.html' and 'data:image' in t: bad.append(f + ': picture inside')
+    if f not in ('logos.js', 'index.html', 'photos-extra.js') and 'data:image' in t: bad.append(f + ': picture inside')
 if any(k.startswith(('data/sandbox', 'data/myboard', 'data/draftsim', 'data/analysis')) for k in out): bad.append('private plans')
 if bad: print('STOPPED, nothing written:\n' + '\n'.join(bad)); sys.exit(1)
 shutil.rmtree(a.out + '/data', ignore_errors=True); os.makedirs(a.out + '/data')
