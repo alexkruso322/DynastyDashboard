@@ -1,0 +1,23 @@
+# Optional. Put this file in your repository at .github/workflows/record.yml
+# It saves real scores about every 10 minutes during games to a separate "live-data" branch.
+name: Record live scores
+on:
+  schedule: [{ cron: "*/10 * * 1,9-12 0,1,2,4,5,6" }]
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: record, cancel-in-progress: false }
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open the live-data branch
+        run: |
+          git config user.name "score-recorder"; git config user.email "actions@users.noreply.github.com"
+          if git ls-remote --exit-code origin live-data; then git fetch --depth 1 origin live-data; git worktree add data FETCH_HEAD; cd data; git switch -C live-data
+          else git worktree add --detach data; cd data; git switch --orphan live-data; fi
+      - run: node scripts/record.mjs data
+      - name: Save if something changed
+        run: |
+          cd data; git add -A; git diff --cached --quiet || { git commit -m "Scores $(date -u +%FT%H:%MZ)"; git push origin live-data; }
