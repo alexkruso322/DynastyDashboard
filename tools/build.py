@@ -52,7 +52,7 @@ i = s.rindex('</body>'); s = s[:i] + '<script type="module" src="live.js?v=@V"><
 # ---- data ----
 keep = lambda k, v: v.get('outlet') == 'NFL Mock Draft Database' or (v.get('kind') == 'mock' and v.get('outlet') in ('Dynasty League Football', 'Dynasty Nerds', 'RotoBaller')); D = {}
 D['_sources'] = {k: {x: y for x, y in v.items() if x != 'addedBy'} for k, v in db['sources'].items() if keep(k, v)}; D['_gweek'] = db['gweek']; D['_gnew'] = db['gnew']
-for c in ('weekly', 'txns', 'nprof', 'nfllog', 'nflstats', 'nfl', 'ncol', 'nadv', 'hist', 'league', 'cnews', 'nnews', 'meta'):
+for c in ('tds', 'weekly', 'txns', 'nprof', 'nfllog', 'nflstats', 'nfl', 'ncol', 'nadv', 'hist', 'league', 'cnews', 'nnews', 'meta'):
     for k, v in db[c].items(): D[f'{c}.{k}'] = json.loads(json.dumps(v))
 for k, v in D.items():
     if k.startswith('cnews.a'): v['items'] = [r[:4] + [''] + r[5:] for r in v.get('items', [])]

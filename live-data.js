@@ -42,3 +42,14 @@ export function touchdowns(seen, list, stats) {
   return { m, ev: ev.sort((x, y) => (x.kind === "pass_td") - (y.kind === "pass_td")) };
 }
 export const venues = (j) => Object.fromEntries((j.events || []).map((e) => { const c = e.competitions[0], h = c.competitors.find((x) => x.homeAway === "home").team.abbreviation; return [TM[h] || h, { name: (c.venue && c.venue.fullName) || "", neutral: !!c.neutralSite }]; }));
+// ---- every scoring play in one NFL game, small enough to keep: [away score, home score, quarter, clock, scoring team, kind, scorer, yards, passer] ----
+export function scoring(ev, sum) {
+  const c = ev.competitions[0], ab = (x) => TM[x] || x, side = (h) => ab(c.competitors.find((x) => x.homeAway === h).team.abbreviation), s = [];
+  for (const p of (sum && sum.scoringPlays) || []) {
+    const t = String(p.text || "").replace(/\s+/g, " ").trim(), ty = String((p.type && p.type.text) || ""), row = (k, who, yds, from = "") => s.push([p.awayScore, p.homeScore, p.period.number, p.clock.displayValue, ab(p.team.abbreviation), k, who, +yds || 0, from]); let m;
+    if ((m = /^(.+?) (\d+) (?:Yds?|Yards?) Field Goal/i.exec(t))) row("fg", m[1], m[2]); else if (/safety/i.test(ty) || /safety/i.test(t.split("(")[0])) row("sf", "", 0);
+    else if ((m = /^(.+?) (-?\d+) (?:Yds?|Yards?) pass from (.+?)(?: \(|$)/i.exec(t))) row("rec_td", m[1], m[2], m[3].trim()); else if ((m = /^(.+?) (\d+) (?:Yds?|Yards?) (?:Interception|Fumble) Re(?:turn|covery)/i.exec(t)) || (/interception|fumble/i.test(ty + t) && (m = /^(.+?) (\d+) (?:Yds?|Yards?)/i.exec(t)))) row("def_td", m[1], m[2]);
+    else if (/kick|punt|block|field goal/i.test(ty + " " + t.split("(")[0]) && (m = /^(.+?) (\d+) (?:Yds?|Yards?)/i.exec(t))) row("st_td", m[1], m[2]); else if ((m = /^(.+?) (-?\d+) (?:Yds?|Yards?) (?:Rush|Run)/i.exec(t))) row("rush_td", m[1], m[2]); else if ((m = /^(?:\(.*?\) )?([A-Z]\.[A-Z][\w'’-]+) .*?for (-?\d+) yards?, TOUCHDOWN/.exec(t)) && !/ pass /.test(t.split("TOUCHDOWN")[0])) row("rush_td", m[1], m[2]); else if (/interception|fumble/i.test(ty + t)) row("def_td", (/^(.+?) (?:Interception|Fumble)/i.exec(t) || ["", ""])[1], 0); else row("td", (/^(.+?) \d/.exec(t) || ["", ""])[1], 0);
+  }
+  return { id: ev.id, d: ev.date, a: side("away"), h: side("home"), v: (c.venue && c.venue.fullName) || "", ...(c.neutralSite ? { n: 1 } : {}), f: ev.status.type.state === "post" ? 1 : 0, s };
+}

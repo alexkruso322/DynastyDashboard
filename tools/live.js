@@ -1,7 +1,7 @@
 // Keeps this week's scores live. Real numbers only: points come from Sleeper, game clocks from ESPN's public scoreboard.
 // If a source stops answering, the last real numbers stay up and the badge in the header says so.
 import { CONFIG } from "./live/js/config.js"; import { Store } from "./live/js/store.js"; import { Sleeper } from "./live/js/sleeper.js"; import { Engine } from "./live/js/engine.js";
-import { buildDoc, results, games, maker, touchdowns, venues } from "./live-data.js"; import { leagueDocs, moves } from "./live-league.js";
+import { buildDoc, results, games, maker, touchdowns, venues, scoring } from "./live-data.js"; import { leagueDocs, moves } from "./live-league.js";
 const D = window.DDSITE, C = "https://api.sleeper.com", ESPN = "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard", POS = ["QB", "RB", "WR", "TE", "K", "DEF"].map((p) => "position%5B%5D=" + p).join("&");
 const store = new Store(), client = new Sleeper({ api: CONFIG.api, leagueId: CONFIG.leagueId, ttl: CONFIG.ttl, store });
 class E2 extends Engine { async loadPlayers() {} } // the dashboard already has the names it needs
@@ -13,6 +13,13 @@ async function every(k, ms, fn) { if (Date.now() - (X.at[k] || 0) < ms) return f
 const sameSeason = () => base && String(S.season) === String(base.season);
 const stats = async (w) => (X.stats[w] = by(await json(`${C}/stats/nfl/${S.season}/${w}?season_type=regular`))), proj = async (w) => (X.proj[w] = by(await json(`${C}/projections/nfl/${S.season}/${w}?season_type=regular&${POS}`))), own = async (w) => (X.own[w] = await json(`${C}/players/nfl/research/regular/${S.season}/${w}?league_type=${S.base.league.settings.type ?? 0}`));
 const sched = async (w) => { const j = await json(`${ESPN}?seasontype=2&week=${w}&dates=${S.season}`), g = games(j); if (g.length) X.sched[w] = g; X.venue = { ...X.venue, [w]: venues(j) }; };
+// ---- scoring plays for the Scores button. Finished games come saved with the site; only newer ones are asked for, when the button is pressed. ----
+const PL = {};
+D.plays = async (w, saved) => {
+  const have = new Map((saved || []).filter((g) => g.f).map((g) => [g.id, g])), j = await json(`${ESPN}?seasontype=2&week=${w}&dates=${base.season}`), out = [], todo = [];
+  for (const e of j.events || []) { if (have.has(e.id)) out.push(have.get(e.id)); else if (e.status.type.state !== "pre") { const c = PL[e.id]; if (c && (c.g.f || Date.now() - c.t < 25e3)) out.push(c.g); else todo.push(e); } }
+  const one = async () => { for (let e; (e = todo.shift()); ) { try { const g = scoring(e, await json(ESPN.replace("scoreboard", "summary?event=" + e.id))); PL[e.id] = { t: Date.now(), g }; out.push(g); } catch (x) { if (PL[e.id]) out.push(PL[e.id].g); } } }; await Promise.all([one(), one(), one(), one()]); return out;
+};
 // ---- tell the page when a starter has scored a touchdown. The first look, or one after a long gap, only sets the count. ----
 let seen = null;
 function tds(w) {
