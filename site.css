@@ -12,3 +12,4 @@
 #dpanel .cost{display:none}
 .dpanel.st-p{width:440px;max-width:calc(100vw - 24px)}.st-p h5{margin:14px 0 2px;text-align:center;font:700 13px Poppins;color:#00d3b8}.st-r{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center;min-height:48px;padding:6px 2px;border-top:1px solid rgba(255,255,255,.07)}.st-r>div{text-align:left}.st-r>div+div{text-align:center}.st-r b{display:block;font:700 13.5px Inter;color:#fff}.st-r span{display:block;font:500 12px/1.35 Inter;color:#9aa6ba}.st-r .live span{color:#00d3b8}.st-r .bad span{color:#ff9f8f}
 @media (max-width:760px){.dpanel.st-p{position:fixed;left:12px;right:12px;top:150px;width:auto;max-width:none;max-height:calc(100vh - 170px);overflow:auto}.st-r{grid-template-columns:minmax(0,1fr) 122px}}
+#team,#league{scroll-margin-top:600px}
