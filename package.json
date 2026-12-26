@@ -1,1 +1,1 @@
-{ "name": "dynasty-live", "private": true, "type": "module", "scripts": { "test": "node --test", "start": "python3 -m http.server 8080", "record": "node scripts/record.mjs data" } }
+{ "name": "dynasty-live", "private": true, "type": "module", "scripts": { "test": "node --test live/test/engine.test.js tools/live-data.test.mjs", "start": "python3 -m http.server 8080", "record": "node scripts/record.mjs data" } }

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.sleeper.app https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<title>Dynasty Dashboard · Live Scoring</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2300d3b8'/%3E%3Cpath d='M6 21h5l3-10 4 13 3-8h5' fill='none' stroke='%2304211d' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="hrow"><div class="ttl"><h1>Dynasty Dashboard</h1><div class="sub" id="sub">Live Scoring</div></div><div class="feed" id="feed"></div></div>
+<nav class="tabs" id="tabs"><a class="bk" href="../#matchup">Dashboard</a><a href="#matchup" data-v="matchup">Matchup</a><a href="#scores" data-v="scores">Scores</a><a href="#rankings" data-v="rankings">Rankings</a></nav></header>
+<main class="wrap"><div id="note" role="status"></div><div id="view"></div></main>
+<div class="sr" id="say" aria-live="polite"></div>
+<noscript>This page needs JavaScript to load live scores.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

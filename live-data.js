@@ -1,0 +1,36 @@
+// Turns Sleeper and ESPN answers into the shape the dashboard draws. No network here, so it can be tested on its own.
+const g0 = (s) => (k) => s[k] || 0, n = (v) => Math.round(v).toLocaleString("en-US"), r1 = (v) => Math.round(v * 10) / 10;
+export const maker = (ids) => (i) => { i = String(i); return /^[A-Z]+$/.test(i) ? "def-" + i : ids.k[i] || i; }; // Sleeper id to dashboard id
+export const score = (s, sc) => Object.entries(sc).reduce((t, [k, v]) => t + (s[k] || 0) * v, 0);
+export function line(s, pos) {
+  const g = g0(s), j = (a, d = ", ") => a.filter(Boolean).join(d);
+  if (pos === "K") return j([g("fga") && `${n(g("fgm"))}/${n(g("fga"))} FG`, g("xpa") && `${n(g("xpm"))}/${n(g("xpa"))} XP`]);
+  if (pos === "DEF") { const td = g("def_td") + g("def_st_td"); return j([`${n(g("pts_allow"))} pts allowed`, g("sack") && `${n(g("sack"))} sack${g("sack") !== 1 ? "s" : ""}`, g("int") && `${n(g("int"))} INT`, td && `${n(td)} TD`]); }
+  const td = (k) => (g(k) ? `, ${n(g(k))} TD` : ""), pa = g("pass_att") ? `${n(g("pass_cmp"))}/${n(g("pass_att"))}, ${n(g("pass_yd"))} yds${td("pass_td")}${g("pass_int") ? `, ${n(g("pass_int"))} INT` : ""}` : "";
+  const ru = g("rush_att") ? `${n(g("rush_att"))} car, ${n(g("rush_yd"))} yds${td("rush_td")}` : "", re = g("rec_tgt") || g("rec") ? `${n(g("rec"))} rec, ${n(g("rec_yd"))} yds${td("rec_td")}` : "";
+  return j([pa, ...(pos === "WR" || pos === "TE" ? [re, ru] : pos === "QB" ? [g("rush_att") ? `${n(g("rush_yd"))} rush yds${td("rush_td")}` : ""] : [ru, re])], " · ");
+}
+export function cells(s, pos) {
+  const g = g0(s), td = n(g("pass_td") + g("rush_td") + g("rec_td")); if (pos === "QB") return [n(g("pass_yd")), n(g("rush_yd")), `${td}/${n(g("pass_int"))}`]; if (pos === "K") return [`${n(g("fgm"))}/${n(g("fga"))}`, `${n(g("xpm"))}/${n(g("xpa"))}`];
+  if (pos === "DEF") return [n(g("pts_allow")), n(g("sack")), n(g("int") + g("fum_rec"))]; return [n(g("rec")), n(g("rec_yd") + g("rush_yd")), td];
+}
+const tot = (m) => (typeof m.custom_points === "number" ? m.custom_points : m.points), opp = (raw) => (m) => (m.matchup_id == null ? null : raw.find((q) => q.matchup_id === m.matchup_id && q.roster_id !== m.roster_id) || null);
+export const results = (raw) => Object.fromEntries(raw.map((m) => { const o = opp(raw)(m); return [String(m.roster_id), [tot(m), o ? o.roster_id : null, o ? tot(o) : null]]; }));
+export function buildDoc({ w, raw, stats, proj, own, sc, ids, old }) { // "old" fills in a stat line only while its source hasn't answered yet
+  const did = maker(ids), d = { w, t: {}, pts: {}, pj: {}, ln: {}, own: {}, n: {}, c: {} }, of = opp(raw);
+  for (const m of raw) {
+    const o = of(m), pl = (m.players || []).map(String); d.t[String(m.roster_id)] = { p: tot(m), o: o ? o.roster_id : null, st: (m.starters || []).map((x) => (String(x) !== "0" ? did(x) : "")), pl: pl.map(did) };
+    for (const i of pl) {
+      const k = did(i), def = /^[A-Z]+$/.test(i), q = ids.p[i] || (old && old.n[k]) || ["Player " + i, "", ""], pos = def ? "DEF" : q[1], x = stats && stats[i], z = proj && proj[i], s = (x && x.stats) || {};
+      d.pts[k] = (m.players_points || {})[i] ?? 0; d.n[k] = [def && old && old.n[k] ? old.n[k][0] : def && ids.d[i] ? ids.d[i] : q[0], pos, def ? i : (z && z.team) || (x && x.team) || q[2] || ""];
+      if (stats) { const L = s.off_snp || s.gp || pos === "K" || pos === "DEF" ? (Object.keys(s).length ? line(s, pos) : "") : ""; if (L) { d.ln[k] = L; d.c[k] = cells(s, pos); } } else if (old && old.ln[k]) { d.ln[k] = old.ln[k]; if (old.c[k]) d.c[k] = old.c[k]; }
+      if (proj) { if (z && z.stats && Object.keys(z.stats).length) d.pj[k] = r1(score(z.stats, sc)); } else if (old && old.pj[k] != null) d.pj[k] = old.pj[k];
+      if (own) { if (own[i]) d.own[k] = [Math.round(own[i].owned || 0), Math.round(own[i].started || 0)]; } else if (old && old.own[k]) d.own[k] = old.own[k];
+    }
+  }
+  return d;
+}
+const TM = { WSH: "WAS", LA: "LAR", JAC: "JAX" };
+export function games(j) {
+  return (j.events || []).map((e) => { const c = Object.fromEntries(e.competitions[0].competitors.map((x) => [x.homeAway, x])), t = e.status.type, ab = (x) => TM[x.team.abbreviation] || x.team.abbreviation, s = { pre: 0, in: 1, post: 2 }[t.state] ?? 0; return [e.date, ab(c.away), ab(c.home), +(c.away.score || 0), +(c.home.score || 0), s, s === 1 ? t.shortDetail : t.name === "STATUS_TBD" ? "TBD" : ""]; }).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? -1 : 1));
+}

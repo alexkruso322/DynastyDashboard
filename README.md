@@ -1,58 +1,45 @@
-# Dynasty Dashboard: Live Scoring
+# Dynasty Dashboard
 
-A small website that shows your Sleeper league's real scores as they happen. There is nothing to install, build or pay for, and no password or key.
+The public website for the Phi Psi Sports Guys dynasty league: https://alexkruso322.github.io/dynasty-live/
 
-## Put it online with GitHub Pages (about 5 minutes)
+- **The dashboard** (`index.html`) has every tab. Scores, lineups, stat lines, projections and game clocks refresh on their own while the page is open. Rosters, values, rankings and news change when the site is updated.
+- **Live scoring** (`live/`) is a lighter page with score history, weekly rankings and all-play records.
 
-1. Sign in at github.com and create a new repository. Name it something like `dynasty-live` and make it **Public**. Free accounts can only use Pages on public repositories.
-2. On the new repository's page, choose **uploading an existing file**. Unzip this folder, drag **everything inside it** onto that page, and press **Commit changes**.
-3. Open **Settings**, then **Pages**. Under Branch pick `main` and `/ (root)`, then **Save**.
-4. After a minute or two the page is at `https://YOUR-NAME.github.io/dynasty-live/`.
+Trade ideas, rankings and mock drafts made on the site are saved only in that visitor's browser.
 
-Anyone with that address can open it. It only shows what Sleeper already makes public: league, manager names, rosters and scores.
+## Where live numbers come from
 
-**Prefer Vercel?** Import the same repository at vercel.com, choose "Other" as the framework, and leave the build settings empty.
+| What | Source | How often |
+|---|---|---|
+| Fantasy points and lineups | Sleeper | 15 seconds during games, 5 minutes otherwise |
+| Stat lines | Sleeper | 1 minute during games |
+| Game clocks and NFL scores | ESPN | 30 seconds during games |
+| Projections | Sleeper | 15 minutes |
 
-## Optional: record scores when nobody has the page open
+Nothing is made up. If a source stops answering, the last real numbers stay up and the badge in the header says so.
 
-The page records a snapshot whenever a score changes, but only while it is open, and only in that browser. To record during every game:
+## Updating the site
 
-1. In your repository choose **Add file**, then **Create new file**, and name it `.github/workflows/record.yml`.
-2. Paste in the contents of `optional-recorder/record.yml` and commit.
+The site is built from a private dashboard. `tools/build.py` copies it here, leaves out private things (player photos, personal plans and rankings, league money, some ranking lists, news text beyond headlines), checks that nothing private slipped through, and writes nothing if a check fails.
 
-GitHub then saves real scores to a branch called `live-data` roughly every 10 minutes during games. GitHub can run these late. On GitHub Pages the charts find them on their own. On Vercel, set `recorderUrl` in `js/config.js` to `https://raw.githubusercontent.com/YOUR-NAME/dynasty-live/live-data`.
+    python3 -I tools/build.py --page <dashboard files> --db <database export> --ids <player list> --private <private.json> --out .
+    npm test
 
-## How often it updates
+- `<dashboard files>`: the dashboard's `index.html`, `logos.js`, `nflx.js`, `adv.json`, `rookie-hist.json`, `ages.js`, `cstats-extra.js`, `nfladv.js`
+- `<database export>`: one JSON file, `{ collection: { document: data } }`
+- `<player list>`: made with `node tools/players.mjs <api.sleeper.app/v1/players/nfl> <output>`
+- `<private.json>`: `{ "replace": [[old, new]], "ban": [words] }`. Keep it out of this repository.
 
-| When | How often it asks Sleeper |
-|---|---|
-| Games on, or a score changed in the last 15 minutes | every 15 seconds |
-| Within 30 minutes of a usual kickoff time | every minute |
-| Any other time | every 5 minutes |
-| Tab in the background during games | every minute |
-| Sleeper isn't answering | 15, 30, 60, then 120 seconds apart |
-
-Sleeper marks its scores as reusable for up to a minute, so a new score can still take a minute or so to reach any app that uses this feed.
-
-"Games on" comes from usual NFL days and times (`js/windows.js`), because Sleeper's public feed has no schedule. A rare odd kickoff is caught by the 5-minute check, which switches the page to 15 seconds once a score moves.
-
-## What is real, and what is missing
-
-- Every point on the page comes from Sleeper, with your league's scoring already applied. Nothing is estimated.
-- Projections, game clocks, play-by-play and win probability say "not available" until a source is connected.
-- `0.00` can mean a player hasn't played yet. Sleeper doesn't say which.
-- If Sleeper stops answering, the last real scores stay up with their time and a warning.
+Then commit and push to `main`. GitHub shows the new version in a minute or two.
 
 ## Files
 
 | File | Job |
 |---|---|
-| `js/config.js` | League number, your team, and timings |
-| `js/sleeper.js` | Talks to Sleeper: timeouts, retries, caching (player list kept 24 hours) |
-| `js/engine.js` | Decides when to ask, spots changes, records snapshots |
-| `js/compute.js` | Rankings, all-play and lineup math |
-| `js/providers.js` | Where to connect clocks, plays, projections and win probability |
-| `js/store.js` | Saves data in the browser |
-| `js/app.js`, `js/chart.js`, `js/art.js`, `style.css` | What you see |
+| `site.js` | Loads `data/` for the dashboard and saves a visitor's own changes in their browser |
+| `live.js`, `live-data.js` | Live scores: when to ask, and turning answers into what the dashboard draws |
+| `site.css` | The live badge and score highlights |
+| `live/js/` | Shared Sleeper client and timing (settings in `config.js`), plus the live scoring page |
+| `optional-recorder/record.yml` | Optional: copy to `.github/workflows/record.yml` to record score history when nobody has the page open |
 
-For developers: `npm test` runs the tests and `npm start` opens it at localhost:8080. Opening `index.html` by double-clicking won't work, because browsers block modules loaded that way.
+The page only works from a website address. To try it on a computer, run `npm start` and open localhost:8080.

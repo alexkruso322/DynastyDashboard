@@ -1,0 +1,12 @@
+/* the live-score badge in the header, and the short highlight when a score moves */
+#livebar{display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 12px;border-radius:10px;background:#1a2130;font:600 13px Inter,sans-serif;color:#b4bdcc;white-space:nowrap}
+#livebar i{width:9px;height:9px;border-radius:50%;background:#7f8aa0}#livebar b{font-weight:700;color:#fff}#livebar span{font-variant-numeric:tabular-nums}#livebar span:empty{display:none}
+#livebar button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:#cfd7e4;cursor:pointer}#livebar button:hover{background:#2a3447;color:#fff}
+#livebar.lv-live i{background:#ff4d5e;animation:lvp 1.6s infinite}#livebar.lv-idle i{background:#00d3b8}#livebar.lv-connecting i,#livebar.lv-retry i{background:#f2c14e}#livebar.lv-stale,#livebar.lv-error,#livebar.lv-offline{box-shadow:inset 0 0 0 1px #ef6b6b}#livebar.lv-stale i,#livebar.lv-error i,#livebar.lv-offline i{background:#ef6b6b}
+#livebar .spin svg{animation:lvs .8s linear infinite}@keyframes lvp{50%{opacity:.35}}@keyframes lvs{to{transform:rotate(360deg)}}
+.hdrr{align-items:center}
+.mt-rv.lv-hot{position:relative;animation:lvh 1.2s ease-out 2}.mt-rv.lv-hot:after{content:attr(data-d);position:absolute;right:0;bottom:calc(100% - 4px);padding:1px 6px;border-radius:7px;background:#0b8f6c;font:700 11px Inter;color:#fff;z-index:2}.mt-rv.lv-hot.dn:after{background:#c2424f}.mt-side2 strong.lv-hot{animation:lvh 1.2s ease-out 2}
+@keyframes lvh{0%{color:#ffd166;transform:scale(1.12)}100%{transform:none}}
+@media (max-width:760px){#livebar{height:36px}#livebar span{display:none}.meta .hdrr{flex-wrap:wrap!important;justify-content:center!important;gap:8px}}
+@media (prefers-reduced-motion:reduce){#livebar i,.lv-hot,#livebar .spin svg{animation:none!important}}
+#dpanel .cost{display:none}

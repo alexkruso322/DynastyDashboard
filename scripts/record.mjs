@@ -1,6 +1,6 @@
 // Saves a snapshot of real team totals, so the progression chart fills in even when nobody has the page open.
 // Usage: node scripts/record.mjs <output folder> [--force]
-import { mkdir, readFile, writeFile } from "node:fs/promises"; import { CONFIG } from "../js/config.js"; import { gameWindow } from "../js/windows.js"; import { teamTotal } from "../js/compute.js"; import { Sleeper } from "../js/sleeper.js";
+import { mkdir, readFile, writeFile } from "node:fs/promises"; import { CONFIG } from "../live/js/config.js"; import { gameWindow } from "../live/js/windows.js"; import { teamTotal } from "../live/js/compute.js"; import { Sleeper } from "../live/js/sleeper.js";
 const out = process.argv[2] || "data", force = process.argv.includes("--force"); if (!force && !gameWindow().active) { console.log("No games on. Nothing to record."); process.exit(0); }
 const api = new Sleeper({ api: CONFIG.api, leagueId: CONFIG.leagueId }), st = await api.request("/state/nfl"); if (st.season_type !== "regular") { console.log("Not in season."); process.exit(0); }
 const raw = await api.matchups(st.week), tot = Object.fromEntries(raw.map((m) => [m.roster_id, teamTotal(m)])); if (!Object.values(tot).some((v) => v)) { console.log("No points yet."); process.exit(0); }
