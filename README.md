@@ -1,4 +1,4 @@
-# Dynasty Dashboard
+<img src="brand/share.jpg" width="480" alt="Dynasty Dashboard">
 
 The public website for the Phi Psi Sports Guys dynasty league: https://alexkruso322.github.io/dynasty-live/
 
