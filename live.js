@@ -1,7 +1,7 @@
 // Keeps this week's scores live. Real numbers only: points come from Sleeper, game clocks from ESPN's public scoreboard.
 // If a source stops answering, the last real numbers stay up and the badge in the header says so.
 import { CONFIG } from "./live/js/config.js"; import { Store } from "./live/js/store.js"; import { Sleeper } from "./live/js/sleeper.js"; import { Engine } from "./live/js/engine.js";
-import { buildDoc, results, games, maker, touchdowns, venues, scoring, weekLog } from "./live-data.js?v=a801aa1db1"; import { leagueDocs, moves } from "./live-league.js?v=a801aa1db1";
+import { buildDoc, injuries, results, games, maker, touchdowns, venues, scoring, weekLog } from "./live-data.js?v=3d29c10393"; import { leagueDocs, moves } from "./live-league.js?v=3d29c10393";
 const D = window.DDSITE, C = "https://api.sleeper.com", ESPN = "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard", POS = ["QB", "RB", "WR", "TE", "K", "DEF"].map((p) => "position%5B%5D=" + p).join("&");
 const store = new Store(), client = new Sleeper({ api: CONFIG.api, leagueId: CONFIG.leagueId, ttl: CONFIG.ttl, store });
 class E2 extends Engine { async loadPlayers() {} } // the dashboard already has the names it needs
@@ -37,9 +37,10 @@ async function wxTick() { if (document.hidden && window.DDWX) return; try { cons
 wxTick(); setInterval(wxTick, 15 * 60e3); document.addEventListener("visibilitychange", () => { if (!document.hidden && (!window.DDWX || Date.now() - window.DDWX.at > 15 * 60e3)) wxTick(); });
 let lastLog = ""; // this week inside every player profile: points, stat line, season total and rank
 function log() { const w = S.week; if (!S.raw || S.fromCache || !X.stats[w] || !sameSeason()) return; const p = weekLog({ stats: X.stats[w], sched: X.sched[w] || base.sched[w], sc: S.base.league.scoring_settings, raw: S.raw }), j = w + JSON.stringify(p); if (j === lastLog) return; lastLog = j; window.DDLIVE = { w, s: Object.keys(p).length > 0, p }; window.dispatchEvent(new Event("dd-live")); }
+const soon = (w) => (X.sched[w] || (base && base.sched[w]) || []).some((g) => { const d = Date.parse(g[0]) - Date.now(); return g[5] !== 2 && d < 2 * 3600e3 && d > -5 * 3600e3; }); // around kickoff, when teams name who is out
 async function sides() { // everything except the points themselves
   if (!S.week || !sameSeason()) return; const w = S.week, on = eng.mode() === "active";
-  const r = await Promise.all([every("sched" + w, on ? 30e3 : 5 * 60e3, () => sched(w)), every("stats" + w, on ? 60e3 : 10 * 60e3, () => stats(w)), every("proj" + w, 15 * 60e3, () => proj(w)), every("own" + w, 30 * 60e3, () => own(w)),
+  const r = await Promise.all([every("sched" + w, on ? 30e3 : 5 * 60e3, () => sched(w)), every("stats" + w, on ? 60e3 : 10 * 60e3, () => stats(w)), every("proj" + w, soon(w) ? 5 * 60e3 : 15 * 60e3, () => proj(w)), every("own" + w, 30 * 60e3, () => own(w)),
     every("br", 10 * 60e3, async () => { const [a, b] = await Promise.all([client.request(`/league/${CONFIG.leagueId}/winners_bracket`), client.request(`/league/${CONFIG.leagueId}/losers_bracket`)]); X.br = { w: a, l: b }; })]);
   if (r[0] || r[1]) log(); if (r.some(Boolean)) push(); if (r[1]) tds(w);
   if (await every("later" + w, 6 * 3600e3, async () => { for (let k = w + 1; k <= 18; k++) await sched(k); })) push(); // kickoff times still to come
@@ -59,7 +60,7 @@ async function push() {
   if (!S.raw || !S.week || S.fromCache || !sameSeason() || !ids) return; if (menuOpen()) { clearTimeout(later); later = setTimeout(push, 1500); return; } // never redraw under an open menu
   const w = S.week, sc = S.base.league.scoring_settings, need = S.raw.some((m) => (m.players || []).some((id) => !/^[A-Z]+$/.test(id) && !ids.p[id]));
   if (need && !wide) { wide = true; client.players().then((r) => { ids.p = { ...ids.p, ...Object.fromEntries(Object.entries(r.data).map(([k, v]) => [k, v.slice(0, 3)])) }; push(); }, () => { setTimeout(() => (wide = false), 5 * 60e3); }); }
-  const old = first && first.w === w ? first : null, doc = buildDoc({ w, raw: S.raw, stats: X.stats[w], proj: X.proj[w], own: X.own[w], sc, ids, old });
+  const old = first && first.w === w ? first : null, doc = buildDoc({ w, raw: S.raw, stats: X.stats[w], proj: X.proj[w], own: X.own[w], sc, ids, old }); if (X.proj[w]) doc.inj = injuries(X.proj[w]);
   const res = { ...base.res, [w]: results(S.raw) }; for (const [k, v] of Object.entries(eng.weeks)) if (+k < w && v.raw) res[k] = results(v.raw);
   const br = X.br || base.br, idx = { ...base, cur: w, res, br, venue: (X.venue || {})[w], sched: { ...base.sched, ...X.sched }, proster: [...new Set((br.w || []).flatMap((m) => [m.t1, m.t2]).filter(Number.isInteger))].sort((a, b) => a - b), updated: new Date(S.lastOk).toISOString() };
   const a = JSON.stringify(doc), b = JSON.stringify({ ...idx, updated: 0 }), y = scrollY; D.put("weekly/w" + w, doc);

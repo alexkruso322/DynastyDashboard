@@ -17,6 +17,8 @@ export function cells(s, pos) {
 }
 const tot = (m) => (typeof m.custom_points === "number" ? m.custom_points : m.points), opp = (raw) => (m) => (m.matchup_id == null ? null : raw.find((q) => q.matchup_id === m.matchup_id && q.roster_id !== m.roster_id) || null);
 export const results = (raw) => Object.fromEntries(raw.map((m) => { const o = opp(raw)(m); return [String(m.roster_id), [tot(m), o ? o.roster_id : null, o ? tot(o) : null]]; }));
+// who is hurt right now: Sleeper sends every player's status along with his projection
+export const injuries = (proj) => Object.fromEntries(Object.entries(proj || {}).filter(([, x]) => x.player && x.player.injury_status && (x.player.team || x.team)).map(([id, x]) => [id, x.player.injury_status]));
 export function buildDoc({ w, raw, stats, proj, own, sc, ids, old }) { // "old" fills in a stat line only while its source hasn't answered yet
   const did = maker(ids), d = { w, t: {}, pts: {}, pj: {}, ln: {}, own: {}, n: {}, c: {} }, of = opp(raw);
   for (const m of raw) {
