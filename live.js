@@ -1,7 +1,7 @@
 // Keeps this week's scores live. Real numbers only: points come from Sleeper, game clocks from ESPN's public scoreboard.
 // If a source stops answering, the last real numbers stay up and the badge in the header says so.
 import { CONFIG } from "./live/js/config.js"; import { Store } from "./live/js/store.js"; import { Sleeper } from "./live/js/sleeper.js"; import { Engine } from "./live/js/engine.js";
-import { buildDoc, results, games, maker, touchdowns, venues, scoring, weekLog } from "./live-data.js?v=f274cb7ed9"; import { leagueDocs, moves } from "./live-league.js?v=f274cb7ed9";
+import { buildDoc, results, games, maker, touchdowns, venues, scoring, weekLog } from "./live-data.js?v=ceb58b4a60"; import { leagueDocs, moves } from "./live-league.js?v=ceb58b4a60";
 const D = window.DDSITE, C = "https://api.sleeper.com", ESPN = "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard", POS = ["QB", "RB", "WR", "TE", "K", "DEF"].map((p) => "position%5B%5D=" + p).join("&");
 const store = new Store(), client = new Sleeper({ api: CONFIG.api, leagueId: CONFIG.leagueId, ttl: CONFIG.ttl, store });
 class E2 extends Engine { async loadPlayers() {} } // the dashboard already has the names it needs
@@ -26,6 +26,15 @@ function tds(w) {
   if (!S.raw || !ids || !X.stats[w]) return; const now = Date.now(), ok = seen && seen.w === w && now - seen.t < 6 * 60e3, mk = maker(ids), l = [...new Set(S.raw.flatMap((m) => (m.starters || []).map(String)))].filter((i) => i !== "0"), r = touchdowns(seen && seen.w === w ? seen.m : {}, l, X.stats[w]); seen = { w, t: now, m: r.m };
   if (ok && r.ev.length < 16) r.ev.forEach((e) => window.dispatchEvent(new CustomEvent("dd-td", { detail: { id: mk(e.i), kind: e.kind, yds: e.yds } })));
 }
+// ---- is it snowing or raining in Chicago? The airports' own reports first, a forecast service's current reading second; neither answering means no guess. ----
+const WET = (t) => { t = String(t || "").toLowerCase().split(/ and |,|;/).filter((x) => !/vicinity/.test(x)).join(" "); return /snow|flurr|blizzard|wintry/.test(t) ? "snow" : /rain|drizzle|shower|thunder/.test(t) ? "rain" : ""; };
+export const wxCode = (c) => ((c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95 ? "rain" : ""), wxText = WET;
+async function weather() {
+  for (const st of ["KMDW", "KORD"]) { try { const p = (await json(`https://api.weather.gov/stations/${st}/observations/latest`)).properties, at = Date.parse(p.timestamp), t = p.textDescription || (p.presentWeather || []).map((x) => x.weather).join(" "); if (t && Date.now() - at < 100 * 60e3) return { k: WET(t), t, by: "National Weather Service", at: Date.now() }; } catch (e) {} }
+  const c = (await json("https://api.open-meteo.com/v1/forecast?latitude=41.88&longitude=-87.63&current=weather_code")).current; if (!c || typeof c.weather_code !== "number") throw new Error("no weather"); return { k: wxCode(c.weather_code), t: "", by: "Open-Meteo", at: Date.now() };
+}
+async function wxTick() { if (document.hidden && window.DDWX) return; try { const w = await weather(); window.DDWX = w; D.live.wx = w.at; window.dispatchEvent(new CustomEvent("dd-wx", { detail: w })); window.dispatchEvent(new Event("dd-status")); } catch (e) { console.warn("Chicago weather unavailable"); } }
+wxTick(); setInterval(wxTick, 15 * 60e3); document.addEventListener("visibilitychange", () => { if (!document.hidden && (!window.DDWX || Date.now() - window.DDWX.at > 15 * 60e3)) wxTick(); });
 let lastLog = ""; // this week inside every player profile: points, stat line, season total and rank
 function log() { const w = S.week; if (!S.raw || S.fromCache || !X.stats[w] || !sameSeason()) return; const p = weekLog({ stats: X.stats[w], sched: X.sched[w] || base.sched[w], sc: S.base.league.scoring_settings, raw: S.raw }), j = w + JSON.stringify(p); if (j === lastLog) return; lastLog = j; window.DDLIVE = { w, s: Object.keys(p).length > 0, p }; window.dispatchEvent(new Event("dd-live")); }
 async function sides() { // everything except the points themselves
