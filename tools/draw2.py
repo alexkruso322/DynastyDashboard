@@ -23,31 +23,62 @@ def glass(top,bot,step,seed,lit=.55):
         x+=step
 if KIND=='skyline':
     lowT=lv(88,77); clubT=lv(80,66); ribT=lv(76,61); upT=lv(33,20); r=random.Random(5)
-    # the city beyond the open end: hazy far blocks, then nearer towers with lit windows
-    for layer,(n0,n1,hz) in enumerate([(330,760,.55),(320,770,0)]):
-        x=n0
-        while x<n1:
-            w=r.uniform(9,19) if layer else r.uniform(8,15); d=abs(x+w/2-544)/200; h=(r.uniform(22,40) if 566<x+w/2<640 else r.uniform(26,58))*(1-.25*d) if layer else r.uniform(30,50); top=92-h; col=rgb(r.choice(['#0e1b3d','#13244c','#101f45','#172a57'] if not DAY else ['#7f95ad','#91a6bc','#6f86a0','#a2b3c5'])); col=tuple(v+(((.60,.72,.84) if DAY else (.10,.17,.36))[q]-v)*hz for q,v in enumerate(col))
-            rect(x,top,w,94-top,col); rect(x,top,1.1,94-top,(1,1,1),.12 if DAY else .06); rect(x+w-1.6,top,1.6,94-top,(0,0,0),.14)
-            t=r.random()
-            if layer and t<.22: line([(x+w/2,top),(x+w/2,top-r.uniform(5,10))],.7,col)
-            elif layer and t<.4: rect(x+w*.22,top-3.4,w*.56,3.6,col)
-            elif layer and t<.52: c.move_to(x,top); c.line_to(x+w/2,top-6); c.line_to(x+w,top); c.close_path(); c.set_source_rgb(*col); c.fill()
-            yy=top+2.4
-            while yy<86:
-                xx=x+1.6
-                while xx<x+w-2:
-                    if DAY: rect(xx,yy,1.2,1.5,(.86,.93,1),.42*(1-hz))
-                    elif r.random()<.5: rect(xx,yy,1.2,1.5,r.choice([(1,.86,.55),(1,.93,.75),(.72,.85,1)]),(.95 if layer else .4)*r.uniform(.55,1))
-                    xx+=2.3
-                yy+=3
-            x+=w+(r.uniform(-1,2.5))
+    # the city beyond the open end: three depths of towers, each with a lit face and a shaded side, a river, a bridge and the trees along the bank
+    if not DAY: c.rectangle(300,20,490,70); g=C.LinearGradient(0,20,0,88); g.add_color_stop_rgba(0,.35,.45,.9,0); g.add_color_stop_rgba(1,1,.62,.36,.42); c.set_source(g); c.fill()
+    GLS=['#5f8fb8','#6fa3c4','#4f7ea8','#83b2cc']; STN=['#d8c5a4','#c9ab86','#b98d6e','#e3d6c0','#a9b4c0','#8f9fb2']
+    def tower(x,w,h,lay,r):
+        hz=(.72,.38,0)[lay]; gl=r.random()<.5; base=rgb(r.choice(GLS if gl else STN)) if DAY else rgb(r.choice(['#14234d','#182a5a','#101d42','#1c2f63'])); far=(.70,.82,.92) if DAY else (.20,.24,.46); col=tuple(v+(f-v)*hz for v,f in zip(base,far)); sd=tuple(v*(.72 if DAY else .62)+(f-v)*0 for v,f in zip(col,far)); top=89-h; sw=max(1.6,w*.26); fw=w-sw
+        def box(bx,bt,bw,bh):
+            s_=bw*.26; rect(bx,bt,bw-s_,bh,col); rect(bx+bw-s_,bt,s_,bh,sd); rect(bx,bt,.6,bh,(1,1,1),.35 if DAY else .16); rect(bx,bt,bw-s_,.6,(1,1,1),.4 if DAY else .2)
+            y=bt+2
+            while y<87:
+                if gl and DAY: rect(bx+.9,y,bw-s_-1.6,1.35,(.88,.96,1),(.5 if r.random()<.8 else .8)*(1-hz*.8)); rect(bx+bw-s_+.5,y,s_-.9,1.35,(.5,.66,.8),.45*(1-hz*.8))
+                else:
+                    xx=bx+1.1
+                    while xx<bx+bw-1.3:
+                        side=xx>bx+bw-s_-.4
+                        if DAY: rect(xx,y,1,1.5,(.25,.36,.48),(.62 if not side else .4)*(1-hz*.75))
+                        elif r.random()<.56: rect(xx,y,1,1.5,r.choice([(1,.84,.5),(1,.93,.74),(.72,.86,1),(1,.72,.42)]),(.5 if side else .95)*r.uniform(.6,1)*(1-hz*.55))
+                        xx+=1.95
+                y+=2.7
+        k=r.random()
+        if k<.34 and lay: box(x,top+h*.30,w,h*.70); box(x+w*.14,top+h*.12,w*.72,h*.18+.5); box(x+w*.28,top,w*.44,h*.12+.5); line([(x+w*.5,top),(x+w*.5,top-r.uniform(4,8))],.6,sd)
+        elif k<.5 and lay: box(x,top,w,h); poly_([(x,top),(x+fw,top-w*.5),(x+w,top)],col); poly_([(x+fw,top-w*.5),(x+w,top),(x+fw,top)],sd)
+        elif k<.62 and lay: box(x,top,w,h); poly_([(x+w*.1,top),(x+w*.5,top-6.5),(x+w*.9,top)],col); poly_([(x+w*.5,top-6.5),(x+w*.9,top),(x+w*.5,top)],sd); line([(x+w*.5,top-6),(x+w*.5,top-11)],.5,sd)
+        else:
+            box(x,top,w,h); rect(x+w*.2,top-2,w*.34,2,sd)
+            if lay==2 and r.random()<.4: rect(x+w*.55,top-3,2.6,3,rgb('#7a5238') if DAY else (.10,.10,.2)); poly_([(x+w*.55-.4,top-3),(x+w*.55+1.3,top-4.6),(x+w*.55+3,top-3)],sd)
+        if not DAY and k<.34 and lay==2: c.arc(x+w*.5,top-6,.7,0,7); c.set_source_rgb(1,.35,.38); c.fill()
+    def poly_(p,col): c.move_to(*p[0]); [c.line_to(*q) for q in p[1:]]; c.close_path(); c.set_source_rgb(*col); c.fill()
+    r=random.Random(12)
+    for lay,(h0,h1) in enumerate(((30,46),(32,58),(18,44))):
+        x=322
+        while x<766:
+            w=r.uniform(8,14) if lay<2 else r.uniform(9,17); m=x+w/2; d=abs(m-544)/210; bump=1.22-.34*d if not 470<m<530 else .62 if lay==2 else 1; tower(x,w,min(80,r.uniform(h0,h1)*bump),lay,r); x+=w+(r.uniform(-.5,1) if lay<2 else r.uniform(0,6))
+        rect(318,60,452,30,(.74,.86,.95) if DAY else (.30,.26,.5),(.16,.10,0)[lay])
+    # river, with the towers' colors shivering in it, and a bridge over it
+    c.rectangle(318,82.6,452,8); g=C.LinearGradient(0,82.6,0,90); [g.add_color_stop_rgb(t,*PK(n,d)) for t,n,d in ((0,'#1a2a5c','#4f97c4'),(1,'#0e1a40','#8ecbe4'))]; c.set_source(g); c.fill()
+    for _ in range(260): x=r.uniform(318,770); y=r.uniform(83,89); rect(x,y,r.uniform(1.5,5),.35,r.choice([(1,.8,.45),(1,.92,.7),(.6,.8,1)]) if not DAY else r.choice([(1,1,1),(.35,.55,.7),(.85,.78,.66)]),r.uniform(.25,.75))
+    bc=PK('#a9bfe8','#f1f5f9'); dk=PK('#5f78b0','#a9b8c9')
+    for x in(566,650): 
+        for d in(-1.7,1.7): rect(x+d-.6,60,1.2,25,bc); rect(x+d+.2,60,.4,25,dk)
+        for y in(62,68,74): rect(x-2,y,4,1.1,bc)
+    cab=lambda x:61+16.5*(1-((x-608)/42)**2) if 566<=x<=650 else 61+17*min(1,abs(x-(566 if x<566 else 650))/38)
+    c.move_to(526,78.5); [c.line_to(x,cab(x)) for x in range(528,691,2)]; c.set_line_width(.8); c.set_source_rgb(*bc); c.stroke()
+    for x in range(530,688,4): line([(x,cab(x)),(x,79)],.25,bc,.9)
+    rect(518,78.6,180,1.7,bc); rect(518,80,180,.6,dk)
+    if not DAY: [ (c.arc(x,78,.55,0,7),c.set_source_rgb(1,.87,.55),c.fill()) for x in range(522,697,7) ]
     # a wheel on the waterfront
-    wx,wy=508,74
-    for k in range(12): a=k*math.pi/6; line([(wx,wy),(wx+11*math.cos(a),wy+11*math.sin(a))],.3,PK('#7fb0f5','#ffffff'),.8); c.arc(wx+11*math.cos(a),wy+11*math.sin(a),.95,0,7); c.set_source_rgb(*rgb(['#ff6b7d','#ffd23d','#59e08a','#4fb0ff'][k%4])); c.fill()
-    c.arc(wx,wy,11,0,7); c.set_line_width(.8); c.set_source_rgb(*PK('#a9cdff','#ffffff')); c.stroke(); line([(wx-6,90),(wx,wy),(wx+6,90)],1,PK('#6d8fc6','#dfe6ef'))
-    # trees along the promenade behind the low end stand
-    for x in range(338,752,9): c.arc(x+r.uniform(-2,2),88+r.uniform(-.8,1),r.uniform(3.2,4.8),0,7); c.set_source_rgb(*PK(r.choice(['#0f3327','#123b2b','#0d2c25']),r.choice(['#4d8a4a','#5b9a52','#437c43']))); c.fill()
+    wx,wy=498,71.5
+    if not DAY: c.arc(wx,wy,16,0,7); g=C.RadialGradient(wx,wy,2,wx,wy,17); g.add_color_stop_rgba(0,.6,.75,1,.4); g.add_color_stop_rgba(1,.6,.75,1,0); c.set_source(g); c.fill()
+    line([(wx-7,88),(wx,wy),(wx+7,88)],1.2,PK('#6d8fc6','#f3f6fa'))
+    for k in range(16): a=k*math.pi/8; line([(wx,wy),(wx+12*math.cos(a),wy+12*math.sin(a))],.3,PK('#7fb0f5','#ffffff'),.9)
+    for R_,w_ in((12,.9),(10.4,.35)): c.arc(wx,wy,R_,0,7); c.set_line_width(w_); c.set_source_rgb(*PK('#a9cdff','#ffffff')); c.stroke()
+    for k in range(16): a=k*math.pi/8; x,y=wx+12.6*math.cos(a),wy+12.6*math.sin(a); rect(x-.9,y-.5,1.8,1.7,rgb(['#ff6b7d','#ffd23d','#59e08a','#4fb0ff'][k%4]))
+    # trees along the promenade behind the low end stand, with lamps between them
+    for x in range(338,752,6):
+        cx,cy,R_=x+r.uniform(-2,2),88.4+r.uniform(-.8,1),r.uniform(2.4,4.2); c.arc(cx,cy,R_,0,7); c.set_source_rgb(*PK(r.choice(['#0f3327','#123b2b','#0d2c25']),r.choice(['#3f7d45','#4d8a4a','#35703e']))); c.fill(); c.arc(cx-R_*.3,cy-R_*.3,R_*.55,0,7); c.set_source_rgba(*PK('#1c5040','#7ab866'),.8); c.fill()
+    for x in range(346,748,23): line([(x,88),(x,81.5)],.4,PK('#8fa6d6','#3d4a5c')); c.arc(x,81,.8,0,7); c.set_source_rgb(*PK('#ffe6a8','#f6f9fc')); c.fill()
     for x in (404,684): bank(x,15,7,3,pole=90)
     # two tall grandstands, cut away towards the open end
     for s in (1,-1):
