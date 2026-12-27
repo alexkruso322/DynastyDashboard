@@ -1,4 +1,4 @@
-# Draws Island, Dome, Summit and Coliseum with the same pieces as draw.py and draw2.py. usage: python3 draw3.py <folder> <night|day> <island|dome|summit|coliseum>. Original artwork.
+# Draws Island, Summit and Coliseum with the same pieces as draw.py and draw2.py. usage: python3 draw3.py <folder> <night|day> <island|summit|coliseum>. Original artwork.
 import sys,os
 HERE=os.path.dirname(os.path.abspath(__file__)); src=open(HERE+'/draw.py').read(); i=src.index('# upper deck\n'); j=src.index('a=np.frombuffer'); exec(src[:i]); KIND=sys.argv[3]
 s2=open(HERE+'/draw2.py').read(); exec(s2[s2.index('def region'):s2.index("if KIND=='skyline'")])
@@ -81,10 +81,17 @@ if KIND=='island':
                     co=rgb(cols[0 if ny>0 and sd*1 else 1] if q.random()<.75 else cols[2]); c.move_to(*p); c.curve_to(p[0]+ax*.4+dx*.35,p[1]+ay*.35,p[0]+ax*.8,p[1]+ay*.75,p[0]+ax,p[1]+ay); c.curve_to(p[0]+ax*.6-dx*.3,p[1]+ay*.75,p[0]+ax*.25-dx*.5*s,p[1]+ay*.3,p[0]-dx*.55*s,p[1]-dy*.55*s); c.set_source_rgb(*co); c.fill()
             c.move_to(tx,ty); c.curve_to(tx+(cx-tx)*.67,ty+(cy-ty)*.67,ex+(cx-ex)*.67,ey+(cy-ey)*.67,ex,ey); c.set_line_width(.42*s+.1); c.set_source_rgb(*rgb(cols[2])); c.stroke()
         for d,e in((-1.1,.9),(.9,1.1),(0,1.7)): c.arc(tx+d*s,ty+e*s,1.05*s,0,7); c.set_source_rgb(*rgb(PKH('#3a2430','#8a5a2c'))); c.fill(); c.arc(tx+d*s-.3*s,ty+e*s-.3*s,.35*s,0,7); c.set_source_rgba(1,1,1,.35); c.fill()
-    FAR=[(526,91,22,-3,.52),(536,92,17,3,.45),(560,91.5,19,-2,.46),(478,92,26,5,.6),(620,92,25,5,.58),(659,92,29,-4,.62),(712,92,27,4,.62),(388,92,30,4,.66),(330,92,34,3,.7),(752,92,33,-5,.7)]
-    NEAR=[(424,95,57,-9,1.0),(408,95,44,-13,.92),(466,96,38,6,.86),(684,95,59,9,1.02),(700,95,45,14,.92),(633,96,35,-7,.84),(362,95,64,-6,1.05),(728,95,64,4,1.05),(343,95,49,-10,.95),(747,95,50,12,.95)]
-    SIDE=[(268,60,48,-6,.98),(212,56,46,7,.95),(150,52,44,-7,.95),(92,48,40,6,.92),(36,44,36,-5,.9)]
+    FAR=[(526,91,22,-3,.52),(536,92,17,3,.45),(560,91.5,19,-2,.46),(478,92,26,5,.6),(620,92,25,5,.58),(659,92,29,-4,.62),(712,92,27,4,.62),(388,92,30,4,.66),(330,92,34,3,.7),(752,92,33,-5,.7),(398,91.6,24,-4,.56),(442,91.4,20,4,.46),(449,91.8,15,-3,.4),(490,91.6,18,4,.44),(497,91.4,13,-2,.36),(573,91.6,14,3,.38),(606,91.6,19,-4,.46),(647,91.8,22,4,.52),(674,91.6,25,-3,.56),(722,91.8,30,-5,.62),(738,91.6,22,4,.54),(377,91.8,23,4,.54),(352,91.6,26,-4,.58)]
+    NEAR=[(424,95,57,-9,1.0),(408,95,44,-13,.92),(466,96,38,6,.86),(684,95,59,9,1.02),(700,95,45,14,.92),(633,96,35,-7,.84),(362,95,64,-6,1.05),(728,95,64,4,1.05),(343,95,49,-10,.95),(747,95,50,12,.95),(377,95.4,38,8,.8),(390,95.6,29,-5,.68),(449,95.6,27,7,.62),(652,95.6,28,-6,.64),(713,95.4,37,-8,.8),(669,95.8,31,-5,.68)]
+    SIDE=[(268,60,48,-6,.98),(212,56,46,7,.95),(150,52,44,-7,.95),(92,48,40,6,.92),(36,44,36,-5,.9),(286,64,37,6,.8),(240,58,33,-5,.76),(181,54,31,6,.74),(121,50,30,-5,.72),(64,46,31,5,.74)]
+    # low jungle where the beach meets the stands, thick at both sides and thin in the middle so the water stays open
+    def bush(x,y,s,q):
+        for k in range(7): a=-math.pi*(.06+.88*k/6); l=s*q.uniform(2.6,4.4); ex,ey=x+math.cos(a)*l*1.15,y+math.sin(a)*l; c.move_to(x,y); c.curve_to(x+(ex-x)*.4-.8*s,y+(ey-y)*.7,ex,ey,ex,ey); c.curve_to(ex,ey,x+(ex-x)*.6+.8*s,y+(ey-y)*.3,x,y); c.set_source_rgb(*PK(q.choice(['#0c2a34','#123a42','#194a48']),q.choice(['#23723f','#35914a','#55b257','#7cc65a']))); c.fill()
     for k,p in enumerate(FAR): palm(*p,False,k)
+    q=random.Random(77)
+    for x in np.arange(312,778,3.4):
+        d=abs(x-544)/232
+        if q.random()<.12+.95*d**1.1: bush(x+q.uniform(-1.4,1.4),93.4+q.uniform(-.8,.6),q.uniform(.6,.95)+.55*d,q)
     for k,p in enumerate([(a,b,d,e,f) for a,b,d,e,f in SIDE]+[(1088-a+4,b,d*1.03,-e,f) for a,b,d,e,f in SIDE]): palm(*p,True,40+k)
     for k,p in enumerate(NEAR): palm(*p,True,70+k)
     # low stands on the two sides, each under a long thatched roof on timber posts
@@ -282,46 +289,6 @@ elif KIND=='coliseum':
             if k=='ban' and not 600<x<840: y=A3(x); poly([(x-3.4,y-4.6),(x+3.4,y-4.6),(x+1.8,y-1.8),(x+1.4,y),(x-1.4,y),(x-1.8,y-1.8)],rgb('#7a5c3a')); line([(x-3.4,y-4.6),(x+3.4,y-4.6)],.6,LT)
     for x in(68+34,238+34,408+34,646+34,816+34,986+34):
         y=lv(7,4)(x)-1; bank(x,y,6,2,pole=(t1 if x==680 else A3(x)-.6))
-else:
-    lowT=lv(90,80); clubT=lv(83,71.5); ribT=lv(79,66.5); upT=lv(56,47); r=random.Random(12)
-    RG=lambda x:27+18.5*(abs(x-544)/544)**2.0  # far edge of the roof: a long shallow arch
-    # city beyond the glass, faint
-    for layer in(0,1):
-        x=0
-        while x<W: w=r.uniform(8,20); h=r.uniform(9,24 if layer else 27); col=PK('#1b2f63' if layer else '#24407c','#86a5c4' if layer else '#a9c3da'); rect(x,64-h-6,w,h+8,col,.85); [rect(x+1.5+a*2.4,64-h-4+b*3,1.1,1.4,PK('#ffdf9a','#dcecf8'),(.7 if r.random()<.45 else .08) if not DAY else .35) for a in range(int((w-2)/2.4)) for b in range(6)]; x+=w+r.uniform(-1,3)
-    band(RG,upT,(.55,.76,.95) if DAY else (.10,.20,.46),.30 if DAY else .38,4)
-    # the glass wall between seats and roof: tall panes on slim fins, with reflections
-    for x in np.arange(-544%17,W,17): x0=x; line([(x0,RG(x0)),(x0,upT(x0))],.75,PK('#8fbcff','#f4f8fc'),.9); line([(x0+.6,RG(x0)),(x0+.6,upT(x0))],.35,PK('#20407c','#7d93ad'),.9)
-    for t in(.36,.70): curve(mix(RG,upT,t),.35,PK('#8fbcff','#f4f8fc'),.7)
-    for x in range(-20,W,51): f0=RG(x)+1; f1=upT(x); poly([(x+9,f0),(x+15,f0),(x+3,f1),(x-3,f1)],(1,1,1),.16 if DAY else .07)
-    # see-through roof: panels between ribs that sweep up and over the field
-    RIB=lambda k,t:(544+k*(1+1.25*t**1.3),0); 
-    def RF(x,t):  # t 0 at the far edge, 1 just past the top of the picture
-        return RG(x)*(1-t)-(9+8*(abs(x-544)/544)**2)*t
-    TT=[0,.12,.27,.45,.66,.92,1]; xs=lambda k,t:544+k*(1+.62*t)
-    for a,b in zip(TT,TT[1:]):
-        for k in range(-578,578,34):
-            p=[(xs(k,a),RF(xs(k,a),a)),(xs(k+34,a),RF(xs(k+34,a),a)),(xs(k+34,b),RF(xs(k+34,b),b)),(xs(k,b),RF(xs(k,b),b))]; v=.5+.5*math.sin(k*.021+a*5); 
-            if DAY: poly(p,(.93,.975,1),.17+.20*v+.06*r.random())
-            else: poly(p,(.42+.22*v,.62+.14*v,1),.26+.20*v*(1-a*.5)+.05*r.random())
-            m=lambda u,w_:(p[0][0]+(p[1][0]-p[0][0])*u+(p[3][0]-p[0][0])*w_,p[0][1]+(p[1][1]-p[0][1])*u+(p[3][1]-p[0][1])*w_); poly([m(.12,.1),m(.34,.1),m(.16,.92),m(.06,.92)],(1,1,1),.30 if DAY else .16)
-    for k in range(-578,579,34):
-        P_=[(xs(k,t),RF(xs(k,t),t)) for t in np.linspace(0,1,14)]; line([(x+.7,y+.5) for x,y in P_],1.5,PK('#1c3a7a','#7f97b3'),.8); line(P_,1.1,PK('#cfe2ff','#ffffff')); 
-    for t in TT[:-1]:
-        c.move_to(-9,RF(-9,t)); [c.line_to(x,RF(x,t)) for x in range(-6,W+9,4)]; c.set_line_width((1.0 if t else 3.6)+t*.9); c.set_source_rgb(*PK('#a9caff' if t else '#dcebff','#f7fbff')); c.stroke()
-        c.move_to(-9,RF(-9,t)+(.9 if t else 2.4)); [c.line_to(x,RF(x,t)+(.9 if t else 2.4)) for x in range(-6,W+9,4)]; c.set_line_width(.5 if t else 1.1); c.set_source_rgb(*PK('#2c56a4','#93a9c2')); c.stroke()
-    curve(RG,.8,PK('#7fd0ff','#ffffff'),.95,4.2)
-    if not DAY: 
-        for w,a in((5,.10),(9,.05)): curve(RG,w,rgb('#7fc4ff'),a,3)
-    # light rails tucked under the roof edge
-    for x in range(34,W,68):
-        if 330<x<760: continue
-        y=RG(x)+7; rect(x-12,y-1.7,24,3.4,PK('#13264d','#4c5d76')); [c.arc(x-10+k*2.86,y,1.05,0,7) or c.set_source_rgb(*((.85,.9,.95) if DAY else (.97,.99,1))) or c.fill() for k in range(8)]; line([(x-8,y-1.6),(x-8,RG(x)+1)],.4,PK('#a9caff','#7f97b3')); line([(x+8,y-1.6),(x+8,RG(x)+1)],.4,PK('#a9caff','#7f97b3'))
-    deck(ribT,upT,9,2.35,*((1.0,.76) if DAY else (1.0,.60)),3); tunnels(ribT,upT,.2,.52,0,2.6); shade(upT,ribT,[(0,.36),(.3,.1),(1,0)]); curve(upT,1.6,PK('#dcebff','#ffffff'),1,-.6); curve(upT,.5,PK('#3f73c8','#9fb3ca'),1,.5)
-    band(ribT,clubT,PK('#050b1c','#1b2536')); curve(ribT,.6,PK('#bfe0ff','#ffffff'),.95,-.3)
-    for x in range(0,W,5): line([(x,ribT(x)),(x,ribT(x)-2)],.2,(.75,.88,1),.6)
-    glass(clubT,lowT,8.5,21,.8); curve(clubT,.9,PK('#dcebff','#ffffff'),1,.2)
-    deck(wall,lowT,11,2.75,*((1.06,.78) if DAY else (1.18,.68)),5); tunnels(wall,lowT,.42,.68,0,3.0); shade(lowT,wall,[(0,.5),(.24,.2),(.6,.02),(1,0)]); curve(lowT,2.1,PK('#dcebff','#ffffff'),1,-.6); curve(lowT,.6,PK('#4fb0ff','#7fb6e6'),1,.7)
 field_side()
 if KIND=='island':  # planting along the field wall
     q=random.Random(31)

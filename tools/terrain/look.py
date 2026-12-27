@@ -30,8 +30,26 @@ def island(night):
     g=ramp(t,GR); r=ramp(t,CL); s=np.clip((.55-k+.2*(n-.5))/.02,0,1)[...,None]*.8; c=g*(1-s)+r*s
     hz=hexc('#a5d8ee') if not night else hexc('#8a4a78'); d=np.clip((z-.35)*(.55 if not night else .34),0,.6); c=c*(1-d[...,None])+hz*d[...,None]
     return c,m,a
+def grove(img,a,night):   # tiny trees on the lower slopes: thick at the foot, thinning as they climb, none on the heights. smaller the further away
+    import cairocffi as C,math
+    H,W=a.shape[:2]; r=np.random.default_rng(5); b=bytearray(np.zeros((H,W,4),np.uint8).tobytes()); sf=C.ImageSurface.create_for_data(b,C.FORMAT_ARGB32,W,H,W*4); c=C.Context(sf); X=r.integers(4,W-4,90000); Y=r.integers(4,H-2,90000); o=np.argsort(-a[Y,X,2]); T=[]
+    dk,md,lt=[[tuple(v/255 for v in hexc(k)) for k in g] for g in ((['#0d3a2c','#114534','#0f3f38'],['#1d6340','#2a7446','#227048'],['#4fa050','#6fb95a','#8bca62']) if not night else (['#050f22','#08152a','#0a1830'],['#0e2438','#123042','#152c46'],['#28505a','#336068','#4a6f74']))]
+    for x,y in zip(X[o],Y[o]):
+        p=a[y,x]
+        if p[0]<=0 or not .010<p[1]<.17: continue
+        t=(p[1]-.010)/.16; 
+        if r.random()>.62*(1-t)**2.2+.012: continue
+        z=p[2]; s=17*(1-.45*t)/(1+z)*r.uniform(.72,1.25); hz=min(.6,max(0,(z-.35)*(.55 if not night else .34))); f=tuple(v/255 for v in hexc('#a5d8ee' if not night else '#8a4a78')); q=lambda k:tuple(v+(g-v)*hz*.85 for v,g in zip(k,f)); D,M,L=q(dk[r.integers(3)]),q(md[r.integers(3)]),q(lt[r.integers(3)]); T.append(s)
+        c.save(); c.translate(float(x),float(y)); c.scale(s,s); c.rectangle(-.06,-.45,.12,.5); c.set_source_rgb(*D); c.fill()
+        if r.random()<.22:   # a palm: bent stem and a little star of leaves
+            for k in range(6): an=-math.pi*(k/5); c.move_to(0,-1.15); c.curve_to(math.cos(an)*.4,-1.35+math.sin(an)*.3,math.cos(an)*.7,-1.25+math.sin(an)*.2,math.cos(an)*.78,-.95+math.sin(an)*.35); c.set_line_width(.2); c.set_source_rgb(*(L if (k<3)==night else M)); c.stroke()
+            c.move_to(0,0); c.line_to(0,-1.15); c.set_line_width(.12); c.set_source_rgb(*D); c.stroke()
+        else:   # a rounded crown: shade, body, sunlit side
+            for dx,dy,rr,k in ((.05,-.55,.52,D),(-.04,-.66,.46,M),((.16 if night else -.17),-.80,.25,L)): c.arc(dx,dy,rr,0,7); c.set_source_rgb(*k); c.fill()
+        c.restore()
+    sf.flush(); t=np.frombuffer(b,np.uint8).reshape(H,W,4).astype(np.float32); al=t[...,3:]/255; img=img.astype(np.float32); A=img[...,3:]/255; na=al+A*(1-al); col=(t[...,:3]+img[...,:3]*A*(1-al))/np.maximum(na,1e-3); return np.dstack([col,na*255]).clip(0,255).astype(np.uint8)
 if __name__=='__main__':
     for nm,fn in (('summit',summit),('island',island)):
         for night in (0,1):
-            c,m,_=fn(night); A=cv2.GaussianBlur(m.astype(np.float32),(0,0),.7); o=np.dstack([c[...,::-1],A*255]).clip(0,255).astype(np.uint8); cv2.imwrite(f'{nm}-{"night" if night else "day"}.png',o)
+            c,m,_=fn(night); A=cv2.GaussianBlur(m.astype(np.float32),(0,0),.7); o=np.dstack([c[...,::-1],A*255]).clip(0,255).astype(np.uint8); o=grove(o,_,night) if nm=='island' else o; cv2.imwrite(f'{nm}-{"night" if night else "day"}.png',o)
             bg=np.zeros_like(c)+(hexc('#8cc2ea') if not night else hexc('#14285c')); q=bg*(1-A[...,None])+c*A[...,None]; cv2.imwrite(f'/tmp/T-{nm}-{night}.png',q[...,::-1])
