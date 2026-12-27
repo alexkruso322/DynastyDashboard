@@ -1,5 +1,5 @@
 // Made-up numbers here are for testing the code only.
-import test from "node:test"; import assert from "node:assert/strict"; import { line, cells, score, buildDoc, results, games, touchdowns, venues } from "./live-data.js";
+import test from "node:test"; import assert from "node:assert/strict"; import { line, cells, score, buildDoc, results, games, touchdowns, venues, weekLog } from "./live-data.js";
 test("stat lines", () => { assert.equal(line({ pass_att: 28, pass_cmp: 17, pass_yd: 1200, pass_td: 1, rush_att: 2, rush_yd: 6 }, "QB"), "17/28, 1,200 yds, 1 TD · 6 rush yds"); assert.equal(line({ rush_att: 14, rush_yd: 54, rec: 1, rec_yd: 8 }, "RB"), "14 car, 54 yds · 1 rec, 8 yds"); assert.equal(line({ rec_tgt: 3 }, "WR"), "0 rec, 0 yds"); assert.equal(line({ pts_allow: 13, sack: 1 }, "DEF"), "13 pts allowed, 1 sack"); assert.deepEqual(cells({ rec: 2, rec_yd: 16, rec_td: 1 }, "TE"), ["2", "16", "1"]); });
 test("no stats yet means no stat line", () => { const raw = [{ roster_id: 1, matchup_id: 1, points: 0, players: ["9"], starters: ["9"], players_points: { 9: 0 } }, { roster_id: 2, matchup_id: 1, points: 5, custom_points: 6, players: [], starters: [] }], ids = { p: { 9: ["A B", "WR", "KC"] }, k: {}, d: {} }; const d = buildDoc({ w: 1, raw, stats: {}, proj: { 9: { stats: { rec: 2 } } }, own: {}, sc: { rec: 0.5 }, ids }); assert.deepEqual(d.ln, {}); assert.equal(d.pj[9], 1); assert.deepEqual(results(raw)[1], [0, 2, 6]); });
 test("scoring", () => assert.equal(score({ rec: 4, rec_yd: 50 }, { rec: 0.5, rec_yd: 0.1 }), 7));
@@ -12,3 +12,9 @@ test("a touchdown is announced once, with its length when that is certain", () =
   assert.deepEqual(touchdowns({}, ["DET"], { DET: { stats: { def_td: 1 } } }).ev, [{ i: "DET", kind: "def_td", yds: 0 }]);
 });
 test("where a game is played", () => assert.deepEqual(venues({ events: [{ competitions: [{ venue: { fullName: "Lucas Oil Stadium" }, neutralSite: false, competitors: [{ homeAway: "home", team: { abbreviation: "IND" } }] }] }] }), { IND: { name: "Lucas Oil Stadium", neutral: false } }));
+
+test("this week's line in a player's game log", () => {
+  const sched = [["2026-12-26T18:00Z", "WAS", "MIN", 3, 7, 1, "5:00 - 2nd"], ["2026-12-27T18:00Z", "KC", "DEN", 0, 0, 0, ""]], stats = { 9: { team: "WAS", player: { position: "RB" }, stats: { gp: 1, off_snp: 10, tm_off_snp: 20, rush_att: 4, rush_yd: 30 } }, 8: { team: "KC", player: { position: "WR" }, stats: { gp: 1, rec: 1 } } };
+  const r = weekLog({ stats, sched, sc: { rush_yd: 0.1 }, raw: [{ players_points: { 9: 3.4 } }] }); assert.equal(r[9][0], "MIN"); assert.equal(r[9][1], 3.4); assert.equal(r[9][2], 50); assert.equal(r[8], undefined);
+  assert.equal(weekLog({ stats, sched, sc: { rush_yd: 0.1 }, raw: [] })[9][1], 3);
+});

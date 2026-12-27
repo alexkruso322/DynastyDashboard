@@ -53,3 +53,15 @@ export function scoring(ev, sum) {
   }
   return { id: ev.id, d: ev.date, a: side("away"), h: side("home"), v: (c.venue && c.venue.fullName) || "", ...(c.neutralSite ? { n: 1 } : {}), f: ev.status.type.state === "post" ? 1 : 0, s };
 }
+// ---- this week's line for every player whose game has started, in the shape the saved game logs use ----
+const NS = ["pass_cmp", "pass_att", "pass_yd", "pass_td", "pass_int", "rush_att", "rush_yd", "rush_td", "rec_tgt", "rec", "rec_yd", "rec_td", "fgm", "fga", "xpm"];
+export const played = (s) => !!(s.off_snp || (s.gp && (s.snp || s.st_snp || NS.some((k) => s[k]))));
+export function weekLog({ stats, sched, sc, raw }) {
+  const T = {}, P = {}, out = {}; for (const g of sched || []) { T[g[1]] = [g[2], g[5]]; T[g[2]] = [g[1], g[5]]; } for (const m of raw || []) Object.assign(P, m.players_points || {});
+  for (const [i, x] of Object.entries(stats || {})) {
+    const def = /^[A-Z]{2,3}$/.test(i), s = (x && x.stats) || {}; if (!def && !/^\d+$/.test(i)) continue; const t = TM[x.team] || x.team || (def ? i : ""), g = T[t]; if (!g || !g[1] || !(def ? s.gp : played(s))) continue;
+    const a = NS.map((k) => (s[k] ? String(r1(s[k])) : "")); while (a.length && !a[a.length - 1]) a.pop(); const sn = s.off_snp && s.tm_off_snp ? Math.round((100 * s.off_snp) / s.tm_off_snp) : "";
+    out[i] = [g[0], Math.round((typeof P[i] === "number" ? P[i] : score(s, sc)) * 100) / 100, sn, a.join(","), g[1], def ? "DEF" : (x.player && x.player.position) || ""];
+  }
+  return out;
+}

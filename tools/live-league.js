@@ -8,7 +8,7 @@ export function leagueDocs({ base, main, lottery, schedule, rosters, users, leag
   const teams = rosters.map((r) => {
     const s = r.settings, m = r.metadata || {}, o = old[r.roster_id] || {}, set = (a) => new Set((a || []).map(String)), S = set(r.starters), T = set(r.taxi), I = set(r.reserve);
     const row = (i) => { const k = did(i), p = known[k], q = ids.p[i] || [], z = I.has(i) ? "I" : T.has(i) ? "T" : S.has(i) ? "S" : "B"; return p ? [k, z, p[2], p[3], isDef(i) ? p[4] : q[2] || p[4], ...p.slice(5)] : [k, z, isDef(i) ? ids.d[i] || i : q[0] || `Player ${i}`, isDef(i) ? "DEF" : q[1] || "", isDef(i) ? i : q[2] || "", q[3] ?? null, q[4] ?? null, 0]; };
-    const was = (o.players || []).map((p) => p[0]), L = (r.players || []).map(String).map(row).filter((p) => r.roster_id === base.myRid || !['K', 'DEF'].includes(p[3])).sort((a, b) => { const x = was.indexOf(a[0]), y = was.indexOf(b[0]); return (x < 0 ? 999 : x) - (y < 0 ? 999 : y); });
+    const was = (o.players || []).map((p) => p[0]), L = (r.players || []).map(String).map(row).sort((a, b) => { const x = was.indexOf(a[0]), y = was.indexOf(b[0]); return (x < 0 ? 999 : x) - (y < 0 ? 999 : y); });
     return { ...o, rid: r.roster_id, name: r.roster_id === base.myRid ? o.name : U[r.owner_id] || o.name, w: s.wins, l: s.losses, t: s.ties, pf: pts(s, "fpts"), pa: pts(s, "fpts_against"), ppts: pts(s, "ppts"), faab: (league.settings.waiver_budget || 0) - (s.waiver_budget_used || 0), waiver: s.waiver_position, streak: m.streak || o.streak, rec: m.record ? m.record.slice(-5) : o.rec, players: L };
   });
   const own = {}; Object.keys(base.pickOwner).forEach((k) => (own[k] = +k.split("-")[2])); traded.forEach((p) => { const k = `${p.season}-${p.round}-${p.roster_id}`; if (k in own) own[k] = p.owner_id; });

@@ -98,7 +98,7 @@ def nfl():
         if pid in T: d.update(fpts26=str(T[pid][1]), gp26=str(T[pid][2]), posRank26=str(R[pid]))
         new[pid] = ','.join(d[k] for k in f)
     for pid in {str(x) for t in once('ros', lambda: get(f'{SL}/league/{LG}/rosters')) for x in t['players'] or []}:  # anyone picked up since
-        if pid not in new and pid in T and not pid.isalpha(): new[pid] = f'{T[pid][1]},{T[pid][2]},{R[pid]},,,'
+        if pid not in new and pid in T: new[pid] = f'{T[pid][1]},{T[pid][2]},{R[pid]},,,'
     L.update(players=new, through=done, updated=TODAY); OUT['nflstats.league'] = L
     M = base('nflstats.mine')
     for pid, d in M['players'].items():
@@ -107,9 +107,10 @@ def nfl():
     logs = js('nflx.js')['logs']; ids = set(logs)
     for f_ in os.listdir(f'{a.site}/data'):
         if f_.startswith('nprof.'): D = json.load(open(f'{a.site}/data/{f_}')); ids |= set(D['p']); logs.update({k: v for k, v in D['p'].items() if k not in logs})
+    ids |= {str(x) for t in once('ros', lambda: get(f'{SL}/league/{LG}/rosters')) for x in t['players'] or [] if str(x).isdigit()}  # including anyone added since the site was built
     ov = {}
     for pid in ids:
-        o, q, k = {}, P.get(pid) or {}, logs[pid]
+        o, q, k = {}, P.get(pid) or {}, logs.get(pid, {})
         if W.get(pid):
             o['g'] = gstr(W[pid]); prev = (k.get('lr') or ',,,,,').split(',')[3:]; o['lr'] = f'{fmt(T[pid][1])},{T[pid][2]},{R[pid]},' + ','.join((prev + ['', '', ''])[:3])
         if q:
