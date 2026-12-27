@@ -1,7 +1,7 @@
-# Draws the little matchup players as fine pixel art and writes them out as shapes the page can color. Original figures.
+# Draws the little matchup players as fine pixel art in the manner of 16-bit football games and writes them out as shapes the page can color. Original figures.
 # usage: python3 men.py <out.json> [preview.png]
 import numpy as np, sys, json, math
-W,H,OX,OY=44,46,20,42   # grid, and the cell that sits at the feet
+W,H,OX,OY=56,54,26,50   # grid, and the cell that sits at the feet
 yy,xx=np.mgrid[0:H,0:W]; PX=xx-OX+.5; PY=yy-OY+.5
 def seg(a,b,r0,r1=None):
     r1=r0 if r1 is None else r1; ax,ay=a; bx,by=b; dx,dy=bx-ax,by-ay; t=np.clip(((PX-ax)*dx+(PY-ay)*dy)/(dx*dx+dy*dy+1e-9),0,1); return np.hypot(PX-ax-t*dx,PY-ay-t*dy)<=r0+(r1-r0)*t
@@ -15,74 +15,73 @@ disc=lambda x,y,r,ry=None:((PX-x)/r)**2+((PY-y)/(ry or r))**2<=1
 box=lambda x0,y0,x1,y1:(PX>x0)&(PX<x1)&(PY>y0)&(PY<y1)
 up=lambda m:np.vstack([np.zeros((1,W),bool),m[:-1]]); dn=lambda m:np.vstack([m[1:],np.zeros((1,W),bool)]); lf=lambda m:np.hstack([np.zeros((H,1),bool),m[:,:-1]]); rt=lambda m:np.hstack([m[:,1:],np.zeros((H,1),bool)])
 grow=lambda m:m|up(m)|dn(m)|lf(m)|rt(m)
+OUT=dict([(c,'j') for c in 'JDId']+[(c,'p') for c in 'PQtqSVNAaR']+[(c,'k') for c in 'KL']+[(c,'e') for c in 'EFUTMf']+[('X','O'),('O','O')])
 class G:
     def __init__(s): s.g=np.full((H,W),'.',dtype='<U1')
-    def part(s,m,base,hi=None,lo=None,sep=None):  # one piece: base tone, light along its top and front, shade underneath
-        if sep: e=grow(m)&~m&(s.g!='.'); s.g[e]=sep
-        s.g[m]=base
-        if lo: s.g[m&~dn(m)]=lo; s.g[m&~lf(m)&~np.roll(m,0,0)|(m&~lf(m)&(base!='K'))]=lo
-        if hi: s.g[m&~up(m)]=hi
     def set(s,m,c): s.g[m]=c
-    def px(s,c,*q): 
+    def px(s,c,*q):
         for x,y in q: s.g[OY+y,OX+x]=c
-    def done(s): m=s.g!='.'; s.g[grow(m)&~m]='O'; return s.g
-# J D I jersey, its shade and light · P Q pants · E F U helmet, light, shade · T helmet stripe · M mask · K L skin · S V sock · X shoe · N number · A glove
-def helmet(g,x,y):
-    m=disc(x,y,4.9,4.7)&(PY<y+3.6)|box(x-4.6,y-.5,x-.4,y+4.1); g.part(m,'E',None,None,sep='O'); g.set(m&(PX<x-2.6)&(PY>y-1.2),'U'); g.set(m&(PY>y+2.2)&(PX<x+.6),'U'); g.set(m&disc(x-.2,y-2.6,3.1,1.2),'F'); top=m&~up(m); g.set(top,'T'); g.set(m&up(top)&(np.abs(PX-x+.4)<2.6),'T')
-    f=box(x+1.6,y-.6,x+4.1,y+4)&~(PY<y-.6); g.set(f,'K'); g.set(f&(PY>y+2.8),'L'); g.px('O',(int(x+2),int(y)) )
-    X,Y=int(x),int(y); g.px('O',(X-1,Y+1)); g.px('M',*[(X+k,Y+1) for k in(3,4,5)],(X+5,Y+2),*[(X+k,Y+3) for k in(2,3,4,5)],(X+1,Y+2)); g.px('E',(X+4,Y-1),(X+3,Y-1))
-def leg(g,hip,knee,foot,far=0,toe=1):
-    P,Q=('Q','Q') if far else ('P','Q'); g.part(seg(hip,knee,2.75,2.15),P,None,None,sep='q' if not far else None); m=seg(hip,knee,2.75,2.15); g.set(m&~rt(m)&(PY<knee[1]+.5) if 0 else m&(~lf(m)),'Q')
-    if not far: g.set(seg((hip[0]-.4,hip[1]+1),(knee[0]-.5,knee[1]-1),.62),'t')
-    an=(foot[0]-.6,foot[1]-2); s=seg(knee,an,1.95,1.5)&(PY>knee[1]+.6 if knee[1]<foot[1]-3 else True)&~seg(hip,knee,2.2,1.7); g.set(s,'V' if far else 'S'); 
-    if not far: g.set(s&(np.hypot(PX-an[0],PY-an[1])<2.4)&(np.hypot(PX-an[0],PY-an[1])>1.3),'N')
-    if toe==1: b=box(foot[0]-2.6,foot[1]-2,foot[0]+2.6,foot[1])&~box(foot[0]+1.4,foot[1]-2,foot[0]+3,foot[1]-1)
-    else: b=seg((foot[0]-1.4,foot[1]-1.8),(foot[0]-2.4,foot[1]+.6),1.15)
-    g.set(b,'X')
-def arm(g,sh,el,hd,far=0):
-    a,b=('L','L') if far else ('K','L'); m=seg(sh,el,2.05,1.85); f=seg(el,hd,1.75,1.45); 
-    if not far: e=grow(m|f)&~(m|f)&(g.g!='.'); g.set(e,'d')
-    g.set(f,a); g.set(f&~dn(f),b); g.set(m,'D' if far else 'J'); 
-    if not far: g.set(m&~up(m),'I'); dx,dy=el[0]-sh[0],el[1]-sh[1]; n=math.hypot(dx,dy); u=((PX-sh[0])*dx+(PY-sh[1])*dy)/n; g.set(m&(u>n*.52),a); g.set(m&(u>n*.52)&(u<n*.52+1.15),'T')
-    h=disc(hd[0],hd[1],1.6); g.set(h,'a' if far else 'A')
-def torso(g,p,num=None):
-    m=poly(p); g.part(m,'J',None,None,sep='q'); g.set(m&~dn(m),'D'); g.set(m&~lf(m)|(m&~lf(lf(m))),'D'); g.set(m&~up(m),'I'); g.set(m&up(~up(m)&m)&(PX>-2),'I')
+    def over(s,m,c): s.g[grow(m)&~m&(s.g!='.')]=c   # a thin shadow where one part passes in front of another
+    def done(s):  # a soft edge: each part is rimmed with a deep shade of its own color
+        g=s.g; e=g.copy()
+        for y in range(1,H-1):
+            for x in range(1,W-1):
+                if g[y,x]=='.':
+                    for c in (g[y-1,x],g[y,x-1],g[y,x+1],g[y+1,x]):
+                        if c!='.': e[y,x]=OUT.get(c,'j'); break
+        return e
+# J D I d jersey, shade, light, deep · P Q R pants, shade, deep · E F U helmet · T trim · M mask · K L skin · S V sock · X shoe · A a glove · letters past 0x100 number cells · j p k e O rims
+def helmet(g,x,y,f=0):
+    m=disc(x,y,4.3,4.0)|box(x-3.6,y,x+.6,y+3.7); g.over(m,'O'); g.set(m,'E'); g.set(m&(PX<x-2.2)&(PY>y-2)|m&(PY>y+2.2),'U'); g.set(m&disc(x+.2,y-1.6,2.3,1.2),'F')
+    X,Y=int(math.floor(x)),int(math.floor(y)); g.px('T',(X-1,Y-4),(X,Y-4),(X+1,Y-4),(X-3,Y-3),(X-2,Y-3),(X+2,Y-3)); g.set(box(X+2,Y-0,X+5,Y+3),'L'); g.px('K',(X+2,Y+1),(X+3,Y+1)); g.px('O',(X+3,Y),(X+2,Y),(X-1,Y+1)); g.px('M',(X+4,Y+1),(X+5,Y+1),(X+5,Y+2),(X+3,Y+3),(X+4,Y+3),(X+5,Y+3),(X+2,Y+2))
+def shoe(g,x,y,tip=0):
+    if tip==0: g.set(box(x-2.6,y-2.4,x+1.6,y)|box(x-2.6,y-1.4,x+4,y),'X')
+    elif tip==1: g.set(seg((x-1,y-2.4),(x+1.4,y-.7),1.25),'X')      # up on the toes
+    else: g.set(seg((x+.4,y-2.6),(x-2.2,y+.4),1.3),'X')              # trailing, sole showing
+def leg(g,hip,knee,an,far=0,tip=0,st=1):
+    P,Q,R=('Q','Q','R') if far else ('P','Q','R'); th=seg(hip,knee,3.5,2.35); sh=seg(knee,an,2.15,1.45); m=th|sh; 
+    if not far: g.over(m,'R')
+    g.set(m,P); g.set(m&~lf(m),Q) if hip[0]<knee[0] or 1 else 0
+    if not far: g.set(m&rt(m)&~lf(lf(m)),'Q')
+    g.set(m&~dn(m),R if far else 'Q')
+    u=np.hypot(PX-an[0],PY-an[1]); s=sh&(u<4.4); g.set(s,'V' if far else 'S'); g.set(sh&(u>=4.4)&(u<5.4),'a' if far else 'A')
+    if not far and st:  # stripe down the thigh, broken by the folds
+        L=seg((hip[0]-.7,hip[1]+1.2),(knee[0]-.9,knee[1]-.4),.72); g.set(L&th,'T'); g.set(L&th&((yy%4)==0),'P')
+    shoe(g,an[0],an[1]+2.5,tip)
+def arm(g,sh,el,hd,far=0,cut=.55):
+    K,L=('L','L') if far else ('K','L'); a=seg(sh,el,2.5,1.75); f=seg(el,hd,1.7,1.25); h=disc(hd[0],hd[1],1.55); m=a|f|h
+    if not far: g.over(m,'d')
+    g.set(f,K); g.set(a,K); g.set((f|a)&~lf(f|a),L); dx,dy=el[0]-sh[0],el[1]-sh[1]; n=math.hypot(dx,dy); u=((PX-sh[0])*dx+(PY-sh[1])*dy)/n; sl=a&(u<n*cut); g.set(sl,'D' if far else 'J'); 
+    if not far: g.set(sl&~lf(sl),'D'); g.set(sl&~up(sl),'I')
+    g.set(a&(u>=n*cut)&(u<n*cut+1.1),'T' if not far else 'a'); g.set(h,'a' if far else 'A')
+def trunk(g,hip,sh,r0,r1,num=None):  # jersey from belt to shoulders: lit on top, deep fold underneath
+    m=seg(hip,sh,r0,r1); g.over(m,'q'); g.set(m,'J'); under=m&(~dn(m)|~dn(dn(m))&(PX<(hip[0]+sh[0])/2+2)); g.set(under,'D'); g.set(m&~dn(m),'d'); g.set(m&~up(m),'I')
+    c=disc(sh[0]+.6,sh[1]-.3,r1*.62,r1*.66); g.set(c&m,'I'); g.set(c&m&(PY>sh[1]+1.2),'J')
+    dx,dy=sh[0]-hip[0],sh[1]-hip[1]; n=math.hypot(dx,dy); u=((PX-hip[0])*dx+(PY-hip[1])*dy)/n; b=m&(u<-r0+1.6); g.set(b,'q')
     if num:
         for k in range(35): g.px(chr(0x100+k),(num[0]+k%7,num[1]+k//7))
-def pads(g,p): m=poly(p); g.part(m,'J',None,None,sep='D'); g.set(m&~up(m),'I'); g.set(m&up(m&~up(m))&(np.abs(PX-1)<4),'I'); g.set(m&~dn(m),'D')
+def seat(g,x,y,r): m=disc(x,y,r,r); g.set(m,'P'); g.set(m&~rt(m),'Q')
 F={}
-# a skill player set and ready: knees bent, weight forward, hands loose
-def stand(lean=0,arms='set'):
-    g=G(); L=lean
-    if arms=='set': arm(g,(3.2+L,-18),(6+L,-14.6),(8.6+L,-12.4),1)
-    if arms=='qb': arm(g,(3+L,-17.4),(6+L,-14.2),(9.4+L,-14.4),1)
-    leg(g,(1.2,-10.3),(5.6,-6.2),(4.4,0),1); leg(g,(-2.2,-10.3),(.6,-5.8),(-4,0),0)
-    g.set(poly([(-5,-12.4),(4.4,-12.4),(4.6,-9),(1,-8),(-4.8,-8.6)]),'P'); g.set(box(-5,-12.4,4.6,-11.4),'T')
-    torso(g,[(-5.6+L,-20),(5.6+L,-20.2),(5.4+L,-16),(4.4,-12),(-4.8,-12)],(int(-3+L),-17))
-    pads(g,[(-7+L,-17.4),(-6.6+L,-19.8),(-3.6+L,-21.8),(4+L,-21.8),(6.8+L,-19.6),(6.8+L,-17.6),(2+L,-18.4),(-3+L,-18.2)])
-    if arms=='set': arm(g,(-3.4+L,-18.6),(-3.6+L,-13.6),(1.4+L,-10.8))
-    if arms=='qb': arm(g,(-2.6+L,-18.2),(1+L,-13.4),(6+L,-13.4))
-    helmet(g,2.2+L,-25.2); return g.done()
-F['s']=stand(2.4); F['q']=stand(0,'qb')
-# a lineman down in his stance: wide back, hips high, one hand in the grass
-g=G(); arm(g,(5.6,-11.4),(8.8,-7),(10.6,-2.4),1)
-leg(g,(-7,-10.5),(-1.2,-6.8),(-3,0),1); leg(g,(-9.4,-10.5),(-6,-5.6),(-10.6,0),0)
-m=disc(-9.2,-11,4.9,4.6)|poly([(-9,-15.4),(-3,-15.4),(-3,-8),(-8,-7)]); g.part(m,'P',None,None); g.set(m&(PX<-11.6),'Q'); g.set(m&~dn(m)&(PX>-8),'Q'); g.set(seg((-10.6,-9.6),(-7.4,-6.6),.7),'t'); g.set(seg((-4.6,-15.8),(-3.4,-8),.85),'T')
-torso(g,[(-4.6,-16.2),(1,-18.4),(7.6,-18.2),(9,-12.6),(5,-8.4),(-3.6,-7.8)],(-3,-14))
-pads(g,[(1.4,-18),(4.6,-19.8),(9,-19),(10.8,-15.6),(9.6,-13),(4.6,-14.2)])
-arm(g,(6,-14.6),(6.6,-8.4),(7.6,-1.8)); helmet(g,12,-17.6); F['l']=g.done()
-# four steps of a run
+# set and waiting: bent at the waist, hands on the knees, eyes up
+g=G(); arm(g,(6.6,-28),(8,-21),(5.4,-14.2),1); leg(g,(-6.2,-20.6),(.8,-12.2),(.6,-4.6),1); leg(g,(-8.4,-20.6),(-4,-11.4),(-6,-2.4)); seat(g,-8.2,-21.6,3.9)
+trunk(g,(-6.6,-23.6),(4.6,-30.2),4.1,5,(-6,-28)); helmet(g,11.4,-35.2); arm(g,(5.4,-29),(5,-21.4),(1.8,-13.4)); F['s']=g.done()
+# quarterback in the gun: taller, hands out for the snap
+g=G(); arm(g,(5,-29),(8.4,-23.6),(12.6,-25.4),1); leg(g,(.4,-20.4),(4.6,-11.6),(4,-4),1); leg(g,(-2.2,-20.4),(-.8,-11.2),(-4.6,-2.4)); seat(g,-1.8,-21.4,3.8)
+trunk(g,(-1,-23.4),(3,-30.6),4.3,5.2,(-3,-29)); helmet(g,7.2,-37); arm(g,(6.4,-29.2),(6.8,-22.8),(12,-24)); F['q']=g.done()
+# lineman: hips up, back level, weight over one hand, a leg driving out behind
+g=G(); arm(g,(8.4,-19),(6.4,-13),(1.8,-12.4),1); leg(g,(-6.6,-17.8),(1.8,-11),(-1,-4.4),1,1); leg(g,(-9,-17.6),(-2,-9.4),(-9.4,-2.8),0,1); seat(g,-8.8,-18.8,4.5)
+trunk(g,(-4.4,-20.6),(4.6,-23.4),4.2,5.7,(-5,-24)); helmet(g,12.6,-25); arm(g,(6.2,-20.6),(8.6,-10.8),(11.8,-1.6),0,.46); F['l']=g.done()
+# the run: long strides, forward lean, arms pumping
 def run(k):
-    g=G(); y=(-1.2,0,-1.2,0)[k]; A=[((6.8,-7.6),(9.6,-1.6),(-3.6,-7.2),(-10,-3.4)),((3.4,-6.4),(1.6,0),(.6,-6.4),(-5.6,-4.2)),((-3.6,-7.2),(-10,-3.4),(6.8,-7.6),(9.6,-1.6)),((.6,-6.4),(-5.6,-4.2),(3.4,-6.4),(1.6,0))][k]
-    fk,ff,nk,nf=A; s=1 if k<2 else -1; q=(1,.35)[k%2]*s
-    arm(g,(3.4,-18+y),(3.4-4.4*q,-14.2+y),(5.6-3.4*q,-12.6+y),1); leg(g,(.8,-10.6+y),fk,ff,1,1 if ff[0]>-3 else 0); leg(g,(-.8,-10.6+y),nk,nf,0,1 if nf[0]>-3 else 0)
-    g.set(poly([(-4.6,-12.6+y),(4.4,-12.6+y),(4.2,-9+y),(0,-8+y),(-4.4,-8.8+y)]),'P'); g.set(box(-4.6,-12.6+y,4.6,-11.6+y),'T')
-    torso(g,[(-3.6,-20.4+y),(7,-20.6+y),(6.4,-16+y),(4.4,-12+y),(-4.6,-12+y)],(-1,-17)); pads(g,[(-5,-17.6+y),(-4.6,-20+y),(-1.8,-22+y),(5.6,-22+y),(8.4,-19.8+y),(8.2,-17.8+y),(4,-18.6+y),(-1,-18.4+y)])
-    arm(g,(-1.6,-18.8+y),(-1.2+4*q-1.4,-14+y),(1.6+4.6*q,-12.8+y-(1 if q>0 else 0))); helmet(g,4.2,-25.4+int(round(y))); return g.done()
+    g=G(); y=(-.6,.6,-.6,.6)[k]
+    A=[((7.2,-14.6),(12.2,-6.2),(-5.4,-12.4),(-13.6,-8.2)),((4.6,-12),(3.4,-2.6),(1.6,-12.2),(-7,-9)),((-5.4,-12.4),(-13.6,-8.2),(7.2,-14.6),(12.2,-6.2)),((1.6,-12.2),(-7,-9),(4.6,-12),(3.4,-2.6))][k]
+    fk,ff,nk,nf=A; q=(1,.45,-1,-.45)[k]
+    arm(g,(6,-28.6+y),(5-5*q,-22+y),(8.4-6*q,-19.6-1.6*q+y),1); leg(g,(.4,-20.4+y),fk,ff,1,2 if ff[0]<0 else 0); leg(g,(-1.4,-20.4+y),nk,nf,0,2 if nf[0]<0 else 0); seat(g,-1.4,-21.2+y,3.8)
+    trunk(g,(-.6,-23.2+y),(4.6,-30.2+y),4,4.9,(-1,-28)); helmet(g,9.6,-36+round(y)); arm(g,(2.6,-29.4+y),(1.4+5*q,-22.4+y),(5.4+6.4*q,-20.6-3*q+y)); return g.done()
 for k in range(4): F['r%d'%k]=run(k)
-# arms up in the end zone
-g=G(); arm(g,(3.6,-19),(8,-23.6),(8.8,-30),1); leg(g,(1.6,-10.5),(3.8,-5.8),(4.2,0),1); leg(g,(-1.8,-10.5),(-3,-5.8),(-4,0),0); g.set(poly([(-5,-12.4),(4.4,-12.4),(4.6,-9),(1,-8),(-4.8,-8.6)]),'P'); g.set(box(-5,-12.4,4.6,-11.4),'T')
-torso(g,[(-5.4,-20),(5.4,-20.2),(5.2,-16),(4.4,-12),(-4.8,-12)],(-3,-17)); pads(g,[(-6.6,-17.4),(-6.6,-20),(-3.6,-21.8),(4,-21.8),(6.6,-20),(6.6,-17.6),(2,-18.4),(-3,-18.2)]); helmet(g,1.4,-25.4); arm(g,(-4.2,-19.4),(-8.2,-23.6),(-8.2,-30)); F['w']=g.done()
+# touchdown: both arms up
+g=G(); arm(g,(5,-29.6),(9.2,-35),(9,-42.6),1); leg(g,(1.4,-20.4),(4.4,-11.6),(4.6,-3.4),1); leg(g,(-1.8,-20.4),(-3.6,-11.4),(-4.8,-2.4)); seat(g,-.8,-21.2,4)
+trunk(g,(0,-23.2),(.6,-30.4),4.4,5.4,(-3,-28)); helmet(g,2.4,-37); arm(g,(-3.4,-29.8),(-8,-35.4),(-8.2,-43)); F['w']=g.done()
 def rle(g):
     o='';f=g.ravel();x=0
     while x<len(f):
@@ -90,11 +89,13 @@ def rle(g):
         while e<len(f) and f[e]==f[x]: e+=1
         n=e-x; o+=(str(n) if n>1 else '')+(f[x] if ord(f[x])<256 else chr(0x100+ord(f[x])-0x100)); x=e
     return o
+for k in 'sqlw': print(k,int((np.vectorize(ord)(F[k])>=256).sum()),end=' ')
 ORD=['s','q','l','r0','r1','r2','r3','w']; D=[rle(F[k]) for k in ORD]; json.dump(D,open(sys.argv[1],'w'),separators=(',',':'),ensure_ascii=True); print(sum(map(len,D)))
 if len(sys.argv)>2:
     import cv2
     def hx(s): return [int(s[i:i+2],16) for i in(5,3,1)]
-    PAL=lambda c,cd,cl,h,hd,hl,s:dict(O='#0a1020',J=c,D=cd,I=cl,d=cd,q='#3a4356',P='#f4f6fa',Q='#c3ccd9',E=h,F=hl,U=hd,T=s,t=c,M='#cfd6e0',K='#a8704a',L='#7d4f33',S=c,V=cd,X='#141a28',N='#ffffff',A='#ffffff',a='#b9c2d0')
+    mixd=lambda h:'#%02x%02x%02x'%tuple(int(int(h[i:i+2],16)*.42) for i in(1,3,5))
+    PAL=lambda c,cd,cl,h,hd,hl,s:dict(O='#0a1020',J=c,D=cd,I=cl,d=cd,q='#3a4356',P='#f4f6fa',Q='#c3ccd9',E=h,F=hl,U=hd,T=s,t=c,M='#cfd6e0',K='#a8704a',L='#7d4f33',S=c,V=cd,X='#141a28',A='#ffffff',a='#b9c2d0',R='#8a94a6',j=mixd(c),p='#5b6475',k='#4d2f1c',e=mixd(h))
     A=PAL('#0f9d8a','#0a6e61','#45bfae','#132040','#0a1328','#33487c','#ff7a1a'); B=PAL('#2f62d9','#20479f','#6a92ee','#2f62d9','#20479f','#7ea2f5','#ffffff')
     rows=[]
     for P in(A,B):
