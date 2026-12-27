@@ -1,15 +1,14 @@
-# Draws Chicago, Pyramids, Future and the reworked Dome with the same pieces as the others. usage: python3 draw4.py <folder> <night|day> <chicago|pyramids|future|dome>. Original artwork.
+# Draws Chicago, New York, Pyramids, Future and the reworked Dome with the same pieces as the others. usage: python3 draw4.py <folder> <night|day> <chicago|newyork|pyramids|future|dome>. Original artwork.
 import sys,os,textwrap
 HERE=os.path.dirname(os.path.abspath(__file__)); s3=open(HERE+'/draw3.py').read()
-exec(s3[s3.index('src=open'):s3.index("if KIND in('island'")].replace("}[KIND]",",'chicago':('#141a2e','#5d6470','#d9c9ae','#fff6e4'),'pyramids':('#2a1c22','#9a7245','#e0a860','#fff0cc'),'future':('#0a1030','#5d7391','#8fd8ff','#ffffff')}[KIND]").replace("'dome':('#0a1838','#2f4f86','#b9d3ff','#ffffff')","'dome':('#101a34','#36527f','#ffe2b0','#ffffff')"))
+exec(s3[s3.index('src=open'):s3.index("if KIND in('island'")].replace("}[KIND]",",'chicago':('#141a2e','#5d6470','#d9c9ae','#fff6e4'),'pyramids':('#2a1c22','#9a7245','#e0a860','#fff0cc'),'newyork':('#14182a','#4d525e','#d8b878','#ffefc8'),'future':('#0a1030','#5d7391','#8fd8ff','#ffffff')}[KIND]").replace("'dome':('#0a1838','#2f4f86','#b9d3ff','#ffffff')","'dome':('#101a34','#36527f','#ffe2b0','#ffffff')"))
 PKH=lambda n,d:d if DAY else n
 exec(textwrap.dedent(s3[s3.index('    def palm('):s3.index('    FAR=[')]))
 def cv(f,w,col,a=1,x0=-9,x1=W+9,st=2): c.move_to(x0,f(x0)); [c.line_to(x,f(x)) for x in np.arange(x0+st,x1+st/2,st)]; c.set_line_width(w); c.set_source_rgba(*col,a); c.stroke()
 def dot(x,y,r_,col,a=1): c.arc(x,y,r_,0,7); c.set_source_rgba(*col,a); c.fill()
 LAMP=[(1,.84,.5),(1,.93,.74),(.72,.86,1),(1,.72,.42)]
-if KIND=='chicago':
-    lowT=lv(89.5,78); clubT=lv(83,69); ribT=lv(79,64); upT=lv(45,31); eb=lv(43,29); et=lv(19,7); X0=296; r=random.Random(31); HZ=79
-    if not DAY: c.rectangle(280,2,530,80); c.set_source(lg(0,8,0,80,(0,(.35,.45,.9),0),(1,(1,.62,.36),.5))); c.fill()
+if KIND in('chicago','newyork'):
+    HZ=79
     haze=(.74,.86,.95) if DAY else (.30,.26,.50)
     def windows(x,y0,w,y1,r,dx=1.95,dy=2.6,a=1,glassy=False,bands=False):
         y=y0
@@ -29,6 +28,9 @@ if KIND=='chicago':
         if kind=='mast': line([(x+w*.45,t),(x+w*.45,t-8)],.55,sd)
         return col,sd
     STN=['#d8c5a4','#c9ab86','#b98d6e','#e3d6c0','#a9b4c0','#9aa8b8'] if DAY else ['#1a2750','#22305c','#16224a','#28376a']; GLS=['#5f8fb8','#6fa3c4','#4f7ea8','#83b2cc'] if DAY else ['#14234d','#182a5a','#1c2f63']
+if KIND=='chicago':
+    lowT=lv(89.5,78); clubT=lv(83,69); ribT=lv(79,64); upT=lv(45,31); eb=lv(43,29); et=lv(19,7); X0=296; r=random.Random(31); HZ=79
+    if not DAY: c.rectangle(280,2,530,80); c.set_source(lg(0,8,0,80,(0,(.35,.45,.9),0),(1,(1,.62,.36),.5))); c.fill()
     for lay,(h0,h1) in enumerate(((16,38),(14,36))):
         x=286
         while x<802:
@@ -109,6 +111,114 @@ if KIND=='chicago':
     curve(lowT,2.2,S2,1,-.3); curve(lowT,.7,S1,1,-1.4); curve(lowT,.4,S4,.7,.9)
     for x in(60,148,236,852,940,1028): line([(x,et(x)-2),(x,et(x)-14)],.6,PK('#c9d3e4','#f3f6fa'))
     for x in(104,192,896,984): bank(x,et(x)-8,6,2,pole=et(x)-2)
+elif KIND=='newyork':
+    lowT=lv(89.5,78); clubT=lv(83,69); ribT=lv(79,64); upT=lv(44,30); et=lv(21,9); X0=292; r=random.Random(44)
+    if not DAY: c.rectangle(280,2,530,80); c.set_source(lg(0,8,0,80,(0,(.40,.40,.9),0),(1,(1,.58,.34),.55))); c.fill()
+    for lay,(h0,h1) in enumerate(((22,46),(18,42))):
+        x=280
+        while x<808:
+            w=r.uniform(6,11.5); m=x+w/2; k=.62+.5*math.exp(-((m-498)/46)**2)+.55*math.exp(-((m-580)/52)**2); k*=.62 if m>650 else .75 if m<440 else 1; g=r.random()<.4; tw(x,w,max(9,r.uniform(h0,h1)*k),r.choice(GLS if g else STN),r,lay,r.choice(['','','peak','mast','']),g); x+=w+r.uniform(-.5,.9)
+        c.rectangle(280,6,530,HZ-4); c.set_source(lg(0,8,0,HZ,(0,haze,0),(1,haze,(.30,.20)[lay]))); c.fill()
+    for x,w,h,co,kd,g in((306,12,15,2,'',0),(320,10,20,1,'',0),(333,12,17,3,'',1),(348,11,24,0,'mast',0),(362,12,19,1,'',1),(377,10,27,3,'peak',0),(390,12,21,2,'',0),(404,11,29,0,'',1),(418,11,24,4,'',0),(462,9,30,1,'',0),(473,10,37,3,'peak',0),(505,11,41,2,'',1),(517,9,34,0,'peak',0),(527,8,29,2,'',0),(558,9,36,1,'',1),(567,8,31,2,'',0),(593,10,33,3,'',0),(613,8,28,1,'',0),(637,11,30,0,'mast',1),(650,12,22,2,'',0),(664,10,26,3,'',1),(677,12,19,1,'',0),(692,11,24,0,'peak',0),(706,12,17,2,'',0),(720,10,21,4,'',1),(733,12,16,1,'',0),(748,11,20,3,'',0),(762,12,15,2,'',0),(777,11,18,0,'',1)): tw(x,w,h,(GLS if g else STN)[co%len(GLS if g else STN)],r,2,kd,bool(g))
+    A1,A2,A3,A4=[rgb(k) for k in (('#f4ead6','#d9ccb2','#a3957c','#6d6250') if DAY else ('#7483b8','#39467c','#1f2852','#121838'))]; WH=PK('#a9bbe4','#f3f6fa'); GO=PK('#ffd68a','#e7c46a')
+    def slab(x,w,t,b,dx=1.7,seed=1):   # a stone tower ruled with uprights, sunlit on the left
+        q=random.Random(seed); f=w*.76; rect(x,t,w,b-t,A2); rect(x,t,f,b-t,A1 if DAY else A2); rect(x+f,t,w-f,b-t,A3)
+        for k in np.arange(x+.8,x+w-.5,dx): rect(k,t+1,.72,b-t-1,PK('#141b40','#8c98a6') if k<x+f else PK('#0d1330','#6a7482'),.85)
+        if not DAY:
+            for k in np.arange(x+.8,x+w-.5,dx): [q.random()<.60 and rect(k,y,.8,1.15,q.choice(LAMP),q.uniform(.6,1)*(1 if k<x+f else .7)) for y in np.arange(t+1.6,b-1,1.95)]
+        rect(x,t,w,.6,(1,1,1),.6 if DAY else .28); rect(x,t,.5,b-t,(1,1,1),.55 if DAY else .22)
+    # the tallest downtown: a glass shaft whose edges fold in as it rises, with a long spire
+    x,w,t,b=484.5,15,17.5,80; cx=x+w/2
+    c.move_to(x,b); c.line_to(x,b-8); c.line_to(x+2.4,t); c.line_to(x+w-2.4,t); c.line_to(x+w,b-8); c.line_to(x+w,b); c.close_path(); c.set_source(lg(x,0,x+w,0,(0,PKH('#33508f','#bfe0f2'),1),(.5,PKH('#22397a','#8cc0de'),1),(1,PKH('#0f1c42','#3f7aa4'),1))); c.fill()
+    poly([(x,b-8),(x+2.4,t),(cx,b-8)],PK('#4a6ab0','#e2f3fb'),.75); poly([(x+w,b-8),(x+w-2.4,t),(cx,b-8)],PK('#101b42','#3a7099'),.8); poly([(x+2.4,t),(x+w-2.4,t),(cx,b-8)],PK('#2a4488','#a3d0e8'),.9)
+    [rect(x+.6+2.0*(1-(y-t)/(b-t)),y,w-1.2-4.0*(1-(y-t)/(b-t)),.35,(1,1,1),.38 if DAY else .10) for y in np.arange(t+2,b-1,1.9)]
+    if not DAY: [r.random()<.5 and rect(xx,y,1.05,1.1,r.choice(LAMP),r.uniform(.5,.95)) for y in np.arange(t+2.4,b-2,2.1) for xx in np.arange(x+2.6,x+w-3,1.8)]
+    rect(x+2.2,t-1.4,w-4.4,1.6,WH); c.arc(cx,t-1.6,2.6,math.pi,0); c.set_line_width(.7); c.set_source_rgb(*WH); c.stroke(); poly([(cx-.75,t-1.5),(cx+.75,t-1.5),(cx+.18,1.6),(cx-.18,1.6)],WH); dot(cx,1.8,.7,(1,.35,.38) if not DAY else (1,1,1)); (not DAY) and rgl(cx,2.4,6,(.8,.9,1),.8)
+    # Midtown's great stepped tower with its lit crown and mast
+    slab(534,23,62,80,1.75,3); slab(536.2,18.6,50,62.4,1.75,4); slab(538.6,13.8,25,50.4,1.75,5); slab(540.4,10.2,21.4,25.4,1.75,6)
+    CR=(1,.93,.80) if not DAY else (.93,.90,.84); rect(541.6,18.4,7.8,3.2,CR if not DAY else A1); [rect(542.2+k*1.75,18.9,.8,2.6,PK('#fff6dc','#8c98a6')) for k in range(4)]; rect(543.2,13.6,4.6,5,A2 if DAY else CR); [rect(543.9+k*1.3,14.2,.6,4.2,PK('#ffffff','#7f8b99')) for k in range(3)]; rect(543.2,13.6,.6,5,(1,1,1),.6); poly([(543.6,13.7),(547.4,13.7),(546.3,11.4),(544.7,11.4)],WH); poly([(544.8,11.5),(546.2,11.5),(545.7,3.6),(545.3,3.6)],WH); dot(545.5,3.6,.65,(1,.3,.34)); 
+    if not DAY: rgl(545.5,17,15,(1,.86,.62),.6); rgl(545.5,3.8,4.6,(1,.3,.3),.8)
+    # the Deco one: rayed arches of steel narrowing to a needle
+    slab(576,14.6,58,80,1.6,7); slab(577.8,11,38.6,58.4,1.6,8); cx=583.3; ST1,ST2,ST3=PK('#dfe8ff','#f4f8fc'),PK('#8fa2d6','#b7c4d2'),PK('#4c5c94','#76879a')
+    for q_ in(-1,1): poly([(cx+q_*5.6,39.6),(cx+q_*8,38.6),(cx+q_*5.4,37.8)],ST2)
+    for k,(hw,y,hh) in enumerate(((5.3,38.8,8.4),(4.4,35.4,8.4),(3.5,31.8,8.0),(2.6,28.2,7.4),(1.75,24.6,6.6))):
+        c.move_to(cx-hw,y); c.curve_to(cx-hw,y-hh*.75,cx-hw*.35,y-hh,cx,y-hh); c.curve_to(cx+hw*.35,y-hh,cx+hw,y-hh*.75,cx+hw,y); c.close_path(); c.set_source(lg(cx-hw,0,cx+hw,0,(0,ST1,1),(.55,ST2,1),(1,ST3,1))); c.fill_preserve(); c.set_line_width(.35); c.set_source_rgb(*ST3); c.stroke()
+        for a_ in(-62,-31,0,31,62):
+            an=math.radians(a_); ex,ey=cx+math.sin(an)*hw*.82,y-hh*.12-math.cos(an)*hh*.66; poly([(ex-.42*math.cos(an),ey+.95),(ex+math.sin(an)*.5,ey-.75),(ex+.42*math.cos(an),ey+.95)],(1,.93,.68) if not DAY else (.36,.46,.56))
+    poly([(cx-.9,19.4),(cx+.9,19.4),(cx+.12,6.4),(cx-.12,6.4)],ST1); (not DAY) and rgl(cx,30,13,(1,.92,.75),.5)
+    # a pencil-thin tower with a grid of square windows, and one with a slanted roof
+    rect(605,20,4.4,60,PK('#46548a','#f3f1ea')); rect(609.4,20,1.8,60,PK('#29356a','#c3c2ba')); [rect(605.5+k*1.35,y,.9,.95,(r.choice(LAMP) if r.random()<.6 else (.08,.11,.26)) if not DAY else (.42,.53,.63),.95) for y in np.arange(21,79,1.7) for k in range(3)]
+    poly([(622,80),(622,33),(633,42),(633,80)],PK('#3a4a86','#eef2f5')); poly([(630.6,40),(633,42),(633,80),(630.6,80)],PK('#1f2a5a','#b6c1cb')); [rect(622.5,y,8,.75,PK('#101838','#7f9db4'),.8) for y in np.arange(43.5,79,1.9)]; (not DAY) and windows(622.8,43.4,8,79,r,1.6,1.9,.9); line([(622,33),(633,42)],.7,WH)
+    # shoreline trees, then the harbor
+    for x in np.arange(284,806,3.2): dot(x+r.uniform(-1,1),HZ-.2+r.uniform(-.5,.5),r.uniform(1.3,2.2),PK(r.choice(['#0f3327','#123b2b','#0d2c25']),r.choice(['#3f7d45','#4d8a4a','#35703e'])))
+    c.rectangle(280,HZ+.4,530,13); g=C.LinearGradient(0,HZ,0,91); [g.add_color_stop_rgb(t,*PK(n,d)) for t,n,d in((0,'#232c60','#4f8fb4'),(.5,'#151f48','#3a7ca6'),(1,'#0d1636','#6fb2cc'))]; c.set_source(g); c.fill(); rect(280,HZ+.3,530,.7,PK('#6a78a8','#d9d3c4'))
+    for _ in range(620): u=r.random(); y=HZ+1.4+u*9.5; rect(r.uniform(284,804),y,r.uniform(1.4,5)*(1+u),.28+.2*u,PK(r.choice(['#3b4f8c','#0a1230','#5a6fb0']),r.choice(['#c9e4ee','#2a6a94','#ffffff','#3a7ca6'])),r.uniform(.25,.7))
+    if not DAY:
+        for x in [488,492,496,540,545,550,582,586,607,626]*2+[r.uniform(300,790) for _ in range(60)]: co=r.choice(LAMP); [rect(x-1.1+r.uniform(-.9,.9),HZ+1.2+k*1.05,r.uniform(1.2,2.8),.45,co,(.85-.08*k)*r.uniform(.5,1)) for k in range(9)]
+    # the Brooklyn Bridge: two granite towers with paired pointed arches, a web of cables and a long deck
+    G1,G2,G3=[rgb(k) for k in (('#d8bf9c','#b3946e','#7c6246') if DAY else ('#a08a90','#5f5068','#352d48'))]; dk=77.4; T1,T2=655,744
+    def cab(x):
+        if x<T1: return dk-1-22*((x-609)/(T1-609))**1.7 if x>609 else dk
+        if x<=T2: return 55+19.5*(1-((x-(T1+T2)/2)/((T2-T1)/2))**2)
+        return dk-1-22*max(0,1-(x-T2)/54)**1.7
+    for x in np.arange(613,798,2.6): (abs(x-T1)>4 and abs(x-T2)>4) and line([(x,cab(x)),(x,dk)],.24,PK('#8f9cc8','#6b6f78'),.9)
+    for T_ in(T1,T2):
+        for d in range(6,40,6):
+            for sg in(-1,1): x=T_+sg*d; 611<x<796 and line([(T_,54.6),(x,dk)],.24,PK('#8f9cc8','#6b6f78'),.75)
+    for o_ in(0,.9): c.move_to(609,dk); [c.line_to(x,cab(x)+o_) for x in np.arange(610,799,1)]; c.set_line_width(.6); c.set_source_rgb(*PK('#c3cdec','#54565e')); c.stroke()
+    for x in(T1,T2):
+        rect(x-5.2,53.6,10.4,33.4,G1); rect(x+2.2,53.6,3,33.4,G2); rect(x-6.2,52,12.4,2,G1); rect(x-6.2,53.6,12.4,.6,G3); rect(x-6.4,77,12.8,2.6,G2); rect(x-6.4,83.6,12.8,3.4,G3); q=random.Random(int(x))
+        for y in np.arange(55.6,84,1.7): rect(x-5.2,y,10.4,.2,G3,.55); [rect(x-5.2+q.uniform(0,9),y,.2,1.7,G3,.5) for _ in range(3)]
+        for d in(-2.35,2.35):
+            c.move_to(x+d-1.55,77); c.line_to(x+d-1.55,63); c.curve_to(x+d-1.5,60.4,x+d-.5,59,x+d,58); c.curve_to(x+d+.5,59,x+d+1.5,60.4,x+d+1.55,63); c.line_to(x+d+1.55,77); c.close_path(); c.set_source_rgb(*PK('#2a2a5c','#a9cbe2')); c.fill_preserve(); c.set_line_width(.35); c.set_source_rgb(*G3); c.stroke()
+        rect(x-5.2,53.6,.6,33.4,(1,1,1),.35); (not DAY) and rgl(x,80,13,(1,.75,.42),.55)
+    rect(599,dk,203,1.6,PK('#8a7f9c','#8d7558')); rect(599,dk+1.6,203,.7,G3); [line([(x,dk+1.5),(x+1.7,dk+.1),(x+3.4,dk+1.5)],.22,G3,.8) for x in np.arange(599,800,3.4)]; [rect(x,dk+1.6,2,6.2,G2) for x in(601,609,617,786,794)]
+    if not DAY: [ (dot(x,dk-1.2,.55,(1,.87,.55)),rgl(x,dk-1.2,2.6,(1,.8,.45),.6)) for x in range(603,800,8)]; [dot(x,cab(x),.38,(1,.95,.82)) for x in np.arange(613,798,5.2) if abs(x-T1)>5 and abs(x-T2)>5]
+    # Lady Liberty on her island
+    x,b=446,84.6; V1,V2,V3=[rgb(k) for k in (('#a9dcc6','#74b59e','#467f70') if DAY else ('#a8e0cc','#5b9a92','#2c5560'))]
+    if not DAY: rgl(x,62,27,(.55,.95,.85),.42); rgl(x,83,20,(1,.8,.5),.5)
+    c.save(); c.translate(x,b+.8); c.scale(1,.12); c.arc(0,0,19,0,7); c.restore(); c.set_source_rgb(*PK('#1c4034','#5b9152')); c.fill(); [dot(x+d,b-.6,1.5,PK('#12382c','#3f7d45')) for d in(-16,-14,-11.6,11.6,14,16)]
+    rect(x-10,b-3.2,20,3.2,G2); rect(x-10,b-3.2,20,.6,G1); poly([(x-5.4,b-3.2),(x+5.4,b-3.2),(x+4.2,b-7),(x-4.2,b-7)],G1); poly([(x+1.4,b-3.2),(x+5.4,b-3.2),(x+4.2,b-7),(x+1.2,b-7)],G2); rect(x-3.4,b-16,6.8,9,G1); rect(x+1.2,b-16,2.2,9,G2); rect(x-4.2,b-17,8.4,1.3,G1); [rect(x-2.4+k*1.7,b-13.4,.9,3.6,G3,.75) for k in range(3)]
+    y=b-17; c.move_to(x-2.9,y); c.curve_to(x-3.4,y-7,x-2.7,y-12,x-2.4,y-15); c.curve_to(x-1.6,y-16.6,x+1.4,y-16.6,x+2.2,y-15); c.curve_to(x+3,y-10,x+3.3,y-5,x+3.1,y); c.close_path(); c.set_source(lg(x-3,0,x+3,0,(0,V1,1),(.5,V2,1),(1,V3,1))); c.fill()
+    [line([(x+a_,y-14.4),(x+a_*1.35+.3,y-7),(x+a_*1.2,y)],.32,V3,.75) for a_ in(-1.3,-.3,.8,1.7)]; line([(x-2,y-14),(x+1.6,y-9.4),(x+2.6,y-3)],.5,V1,.9)
+    line([(x-1.9,y-15),(x-3.4,y-19.4),(x-3.9,y-24)],1.35,V1); line([(x-1.3,y-15),(x-2.9,y-19.4),(x-3.5,y-24)],.4,V3,.7); rect(x-4.9,y-25.2,2.1,1.2,V2); poly([(x-4.5,y-25),(x-3.2,y-25),(x-3.5,y-27),(x-4.2,y-27)],GO); poly([(x-4.5,y-27),(x-3.85,y-30.4),(x-3.1,y-27)],PK('#ffe9a0','#ffc93d')); (not DAY) and rgl(x-3.9,y-27.6,8,(1,.82,.4),.95)
+    poly([(x+1.5,y-14),(x+4.4,y-10.6),(x+3.6,y-9),(x+1.4,y-10.4)],V2); poly([(x+2.9,y-14.4),(x+4.7,y-13.6),(x+3.9,y-8.6),(x+2.3,y-9.4)],V1); line([(x+2.9,y-14.4),(x+2.3,y-9.4)],.3,V3)
+    rect(x-.75,y-17.2,1.5,1.6,V2); c.arc(x,y-18.2,1.45,0,7); c.set_source_rgb(*V2); c.fill(); c.arc(x-.3,y-18.2,1.05,0,7); c.set_source_rgb(*V1); c.fill(); rect(x-1.6,y-19.6,3.2,.8,V1); [line([(x+math.sin(a_)*1.5,y-19.2-math.cos(a_)*.5),(x+math.sin(a_)*3.5,y-19.2-math.cos(a_)*2.7)],.38,V1) for a_ in np.linspace(-1.25,1.25,7)]
+    # an orange harbor ferry, a tug and a few sails
+    def ferry(x,y,s):
+        c.save(); c.translate(x,y); c.scale(s,s); O1,O2=PK('#c9702e','#ef8a34'),PK('#8a4a26','#b9601f'); poly([(-13,-2.4),(13,-2.4),(11.6,.4),(-11.6,.4)],O2); rect(-12,-5.4,24,3.2,O1); rect(-10,-8,20,2.7,O1); rect(-10,-8,20,.4,(1,1,1),.4); [rect(-10.8+k*2.2,-4.7,1.3,1.5,PK('#ffe2a4','#38506a')) for k in range(10)]; [rect(-8.8+k*2.2,-7.3,1.3,1.3,PK('#ffe2a4','#38506a')) for k in range(8)]; rect(-8.4,-10,2.8,2,PK('#a8b4d6','#ffffff')); rect(5.6,-10,2.8,2,PK('#a8b4d6','#ffffff')); rect(-1.4,-11.4,2.8,3.4,O2); rect(-1.4,-11.4,2.8,.8,PK('#141a30','#2b2f3a')); c.restore()
+    ferry(524,86.8,.78)
+    def sl(x,y,s,m=1): c.save(); c.translate(x,y); c.scale(s*m,s); poly([(-5,0),(5,0),(6.2,-1.4),(-5.4,-1.4)],PK('#8794c4','#ffffff')); line([(-.4,-1.4),(-.4,-14)],.4,PK('#6d7bb0','#7a838e')); poly([(-1,-2.2),(-.8,-13.4),(-5.4,-2.4)],PK('#8f9cc8','#e9edf2')); poly([(0,-2.2),(0,-13.6),(6,-2.4)],PK('#c9d3f0','#ffffff')); c.restore()
+    for a in((336,85.6,.6,1),(392,84,.44,-1),(584,85.4,.5,1),(700,86,.6,-1)): sl(*a)
+    # the stands: a Deco wall of limestone piers and tall bronze windows, gilded fans along the top, a stepped tower at each open end
+    S1,S2,S3,S4=[rgb(k) for k in (('#fbf1dc','#e0d0b0','#af9b78','#6f6048') if DAY else ('#d2bfa6','#7d6a70','#453b56','#1f1a34'))]; BZ,BZ2=PK('#ffcf7e','#6f8796'),PK('#a8743a','#46596a'); wb=lv(41,27)
+    def fan_(x,y,s): # a gilded fan
+        for a_ in np.linspace(-1.25,1.25,7): poly([(x,y),(x+math.sin(a_-.12)*s,y-math.cos(a_-.12)*s),(x+math.sin(a_+.12)*s,y-math.cos(a_+.12)*s)],GO)
+        c.arc(x,y,s*.34,math.pi,0); c.close_path(); c.set_source_rgb(*GO); c.fill()
+    def deco(l,rr,t,b,s,win=True):
+        rect(l,t,rr-l,b-t,S2); rect(l,t,(rr-l)*.5,b-t,S1,.45); rect(rr-(rr-l)*.16,t,(rr-l)*.16,b-t,S3,.6); rect(l-.5,t-1,rr-l+1,1.5,S1); rect(l-.5,t+.5,rr-l+1,.4,S4,.5)
+    for s,X in sides:
+        region([(X(-20),-9),(X(X0),-9),(X(X0),lowT(X0)+1),(X(-20),140)])
+        band(et,wb,S2,1,4); q=random.Random(9)
+        for k in range(0,19):
+            xm=X(8.5+k*17); t=et(xm)+6.4; b=wb(xm)-1.6; w=5.4; c.move_to(xm-w,b); c.line_to(xm-w,t+2.6); c.line_to(xm-w+1.6,t+2.6); c.line_to(xm-w+1.6,t+1.2); c.line_to(xm-w+3.4,t+1.2); c.line_to(xm-w+3.4,t); c.line_to(xm+w-3.4,t); c.line_to(xm+w-3.4,t+1.2); c.line_to(xm+w-1.6,t+1.2); c.line_to(xm+w-1.6,t+2.6); c.line_to(xm+w,t+2.6); c.line_to(xm+w,b); c.close_path()
+            c.set_source(lg(0,t,0,b,(0,BZ2,1),(.5,BZ,1),(1,BZ2 if DAY else BZ,1))); c.fill(); [rect(xm-w+v*(2*w/5)-.22,t+(1.2 if v in(2,3) else 2.6),.45,b-t-2,S4) for v in range(1,5)]; [rect(xm-w,yy,2*w,.4,S4,.8) for yy in(t+6,t+12)]
+            for _ in range(q.randint(2,3)): px=xm+q.uniform(-w+1.2,w-1.2); dot(px,b-3.6,.62,(.07,.06,.09),.9); rect(px-.8,b-3.1,1.6,3.1,(.07,.06,.09),.9)
+            x=X(k*17); t=et(x); b=wb(x); rect(x-1.9,t-1.4,3.8,b-t+1.4,S1); rect(x+.7,t-1.4,1.2,b-t+1.4,S3,.75); [rect(x+d,t+1,.25,b-t-2,S4,.55) for d in(-.9,.1)]; fan_(xm,et(xm)+5.2,3.7)
+        cv(lambda x:et(x)+5.7,.55,S4,.7); cv(lambda x:et(x)-.2,1.5,S1); cv(lambda x:et(x)+.9,.45,S4,.6)
+        for k in range(0,6): x=X(k*68); t=et(x); deco(x-4.6,x+4.6,t-3.2,t+1,s); deco(x-3,x+3,t-5.6,t-3.2,s); deco(x-1.5,x+1.5,t-7.8,t-5.6,s); rect(x-.45,t-7,.9,8,GO)
+        band(lambda x:wb(x)-1.8,upT,S2); cv(lambda x:wb(x)-1.8,.8,S1); cv(lambda x:wb(x)+.6,.7,GO)
+        deck(ribT,upT,14,2.4,*((1.02,.76) if DAY else (1.05,.62)),3 if s>0 else 4); tunnels(ribT,upT,.14,.34,0,2.6); tunnels(ribT,upT,.58,.78,34,2.4); shade(upT,ribT,[(0,.22),(.3,.05),(1,0)])
+        glass(clubT,lowT,9.4,11 if s>0 else 12,.7); band(ribT,clubT,PK('#0a0d1c','#2a2620')); curve(ribT,.6,GO,.95,-.3); c.restore()
+        # end tower in three set-backs
+        a,b=X0-18,X0+4; bt=lowT(X0)+1
+        for ins,t,bb in((0,34,bt),(3,20,34),(6,9.6,20)):
+            l,h_=sorted((X(a+ins),X(b-ins))); deco(l,h_,t,bb,s); n=int((h_-l)/3.1)
+            for k in range(n): xx=l+(h_-l)*(k+.5)/n; rect(xx-.72,t+3,1.44,bb-t-4.4,BZ2); rect(xx-.72,t+3,.4,bb-t-4.4,S4,.5); [((not DAY) and r.random()<.55 and rect(xx-.72,yy-3.9,1.44,3.8,BZ), rect(xx-.8,yy,1.6,.45,S3)) for yy in np.arange(t+7,bb-1,4.4)]
+        m=(X(a)+X(b))/2; fan_(m,9.4,5.6); rect(m-.4,1.6,.8,6,GO); (not DAY) and [rgl(m,yy,14,(1,.78,.42),.45) for yy in(14,40,66)]
+    deck(wall,lowT,11,2.75,*((1.08,.78) if DAY else (1.18,.64)),5); tunnels(wall,lowT,.42,.68,0,3.0); region([(-20,0),(X0,0),(X0+12,140),(-20,140)]); shade(lowT,wall,[(0,.55),(.22,.24),(.6,.03),(1,0)]); c.restore(); region([(1108,0),(W-X0,0),(W-X0-12,140),(1108,140)]); shade(lowT,wall,[(0,.55),(.22,.24),(.6,.03),(1,0)]); c.restore()
+    curve(lowT,2.4,S2,1,-.3); curve(lowT,.7,S1,1,-1.5); curve(lowT,.7,GO,.95,.6)
+    for x in(34,170,W-170,W-34): bank(x,et(x)-9,6,2,pole=et(x))
 elif KIND=='pyramids':
     lowT=lv(91,80); clubT=lv(84,71); ribT=lv(80,66); upT=lv(51,38); ct=lv(25,13); X0=286; r=random.Random(17); HZ=79; SUN=DAY
     if not DAY: c.rectangle(270,20,550,62); c.set_source(lg(0,20,0,80,(0,(.3,.35,.8),0),(1,(1,.60,.30),.42))); c.fill()
@@ -290,6 +400,7 @@ elif KIND=='dome':
     deck(wall,lowT,11,2.75,*((1.08,.82) if DAY else (1.28,.86)),5); tunnels(wall,lowT,.42,.68,0,3.0); shade(lowT,wall,[(0,.4),(.2,.12),(.6,.0),(1,0)]); curve(lowT,2.2,W1,1,-.6); curve(lowT,.6,PK('#c99a58','#9fb3ca'),1,.8)
     if not DAY: band(upT,wall,(1,.72,.40),.10)
 field_side()
+if KIND=='newyork': [poly([(x+.8,wall(x)+6.4),(x+4.2,wall(x)+2.4),(x+7.6,wall(x)+6.4),(x+6.4,wall(x)+6.4),(x+4.2,wall(x)+3.8),(x+2,wall(x)+6.4)],PK('#a87f42','#c9a552'),.75) for x in np.arange(0,W,8.5)]
 if KIND=='chicago': [rect(x+.8,wall(x)+2.4,15.4,.4,PK('#8f8aa0','#efe4cc'),.6) for x in range(0,W,17)]
 if KIND=='pyramids':
     for i,x in enumerate(np.arange(0,W,8.5)): rect(x+.8,wall(x)+2.2,6.9,1.2,(RD,BU,GD,GN)[i%4],.75); poly([(x+1.4,wall(x)+8.6),(x+4.2,wall(x)+4.4),(x+7,wall(x)+8.6)],S1,.35)
