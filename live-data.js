@@ -9,7 +9,7 @@ export function line(s, pos) {
   if (pos === "DEF") { const td = g("def_td") + g("def_st_td"); return j([`${n(g("pts_allow"))} pts allowed`, g("sack") && `${n(g("sack"))} sack${g("sack") !== 1 ? "s" : ""}`, g("int") && `${n(g("int"))} INT`, td && `${n(td)} TD`]); }
   const td = (k) => (g(k) ? `, ${n(g(k))} TD` : ""), pa = g("pass_att") ? `${n(g("pass_cmp"))}/${n(g("pass_att"))}, ${n(g("pass_yd"))} yds${td("pass_td")}${g("pass_int") ? `, ${n(g("pass_int"))} INT` : ""}` : "";
   const ru = g("rush_att") ? `${n(g("rush_att"))} car, ${n(g("rush_yd"))} yds${td("rush_td")}` : "", re = g("rec_tgt") || g("rec") ? `${n(g("rec"))} rec, ${n(g("rec_yd"))} yds${td("rec_td")}` : "";
-  return j([pa, ...(pos === "WR" || pos === "TE" ? [re, ru] : pos === "QB" ? [g("rush_att") ? `${n(g("rush_yd"))} rush yds${td("rush_td")}` : ""] : [ru, re])], " · ");
+  return j([pa, ...(pos === "WR" || pos === "TE" ? [re, ru] : pos === "QB" ? [g("rush_att") ? `${n(g("rush_att"))} car, ${n(g("rush_yd"))} rush yds${td("rush_td")}` : ""] : [ru, re])], " · ");
 }
 export function cells(s, pos) {
   const g = g0(s), td = n(g("pass_td") + g("rush_td") + g("rec_td")); if (pos === "QB") return [n(g("pass_yd")), n(g("rush_yd")), `${td}/${n(g("pass_int"))}`]; if (pos === "K") return [`${n(g("fgm"))}/${n(g("fga"))}`, `${n(g("xpm"))}/${n(g("xpa"))}`];
