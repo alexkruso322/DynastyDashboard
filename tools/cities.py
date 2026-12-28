@@ -7,16 +7,46 @@ def cloud_drawn(x,y,s,A='#ffffff',B='#dbe7f2'):   # a heaped summer cloud with a
     c.restore()
 CG=['#9fb4c6','#b4c4d0','#8ba6bc','#c2ccd2','#a8b8b8','#7f9cb4'] if DAY else ['#26315f','#2c3868','#222c58','#313d70','#283462','#1f2a54']      # cool glass
 CB=['#c9b49a','#b89a80','#d8c8b0','#a88a74','#c2a68c'] if DAY else ['#3a3058','#443454','#352c56','#4c3a56','#403256']   # stone and brick
+# Flat drawn mountains: a ridgeline, a snowline, and one soft shaded side to every peak, in quiet colors so the city in front stays easy to read
+def ridge(pts,snow,cols,base=92,seed=1,rough=1.0,tong=(1.5,5),shade=.55,spurs=2,lean=.55,conc=1.35):
+    q=random.Random(seed); R1,R2,S1,SH=cols; X=np.arange(pts[0][0],pts[-1][0]+.1,1.0); Y=np.zeros(len(X))
+    for (x0,y0),(x1,y1) in zip(pts,pts[1:]):   # each slope is steeper near its peak, as real ones are
+        m=(X>=x0)&(X<=x1); t=(X[m]-x0)/(x1-x0); Y[m]=y0+(y1-y0)*(t**conc if y1<y0 else 1-(1-t)**conc)
+    ym=float(np.mean(Y))
+    for st,am in((9,1.5),(4,.8),(2,.35)): k_=np.arange(X[0]-st,X[-1]+2*st,st); Y=Y+np.interp(X,k_,[q.uniform(-am,am)*rough for _ in k_])
+    sky=list(zip(X,Y)); yat=lambda x:float(np.interp(x,X,Y)); c.save(); path(*([(X[0],base)]+sky+[(X[-1],base)])); c.clip()
+    top_=min(Y); c.rectangle(X[0],top_-2,X[-1]-X[0],base-top_+2); fill(lg(0,top_,0,base-6,(0,R1,1),(1,R2,1)))
+    # the snow, reaching lower down the gullies than on the ribs between them
+    p=[]; x=X[0]; up=False
+    while x<X[-1]+6: ys=snow+.45*(yat(x)-ym)+((q.uniform(*tong) if q.random()<.62 else q.uniform(0,tong[0])) if up else -q.uniform(0,tong[1]*.7)); p.append((x,ys)); x+=q.choice([1.4,2.2,3.4,5,7])*q.uniform(.8,1.2); up=not up
+    poly([(X[0],0)]+p+[(X[-1],0)],S1)
+    # the shaded side of each peak and of the smaller spurs that run down from the ridge
+    pk=[k for k in range(4,len(X)-4) if Y[k]==min(Y[max(0,k-7):k+8])]
+    for n,k in enumerate(pk):
+        x0,y0=X[k],Y[k]; nx=X[pk[n+1]] if n+1<len(pk) else X[-1]+10; seg=range(k,min(len(X),int(nx-X[0])+1)); v=max(seg,key=lambda t:Y[t]) if len(seg)>1 else k
+        sp=[(x0,y0)]; x=x0; y=y0
+        while y<base: y+=q.uniform(3,5.5); x+=q.uniform(-1.6,2.6)*lean*1.6; sp.append((x,y))
+        poly(sp+[(X[v]+(base-Y[v])*.42,base),(X[v]+1.5,Y[v]+5)]+[(X[t],Y[t]-.6) for t in range(v,k,-1)],SH,shade)
+        for _ in range(spurs):   # little ribs on the lit side
+            a_=x0-q.uniform(3,15); 
+            if a_<X[0]+2: continue
+            b_=yat(a_)+q.uniform(.5,3); h_=q.uniform(5,12); w_=q.uniform(1.4,3.2); poly([(a_,b_),(a_+w_*.5,b_+h_*.45),(a_+w_*1.6,b_+h_),(a_-w_*.15,b_+h_*.8)],SH,shade*.62)
+    c.restore()
+def hills(y,amp,col,seed=1,base=92,f=1.0):   # long smooth foothills
+    q=random.Random(seed); a_=[(q.uniform(.018,.03)*f,q.uniform(0,6),1),(q.uniform(.045,.07)*f,q.uniform(0,6),.45),(q.uniform(.11,.16)*f,q.uniform(0,6),.16)]
+    poly([(280,base)]+[(x,y-amp*sum(w*math.sin(x*k+p) for k,p,w in a_)) for x in np.arange(280,811,2)]+[(810,base)],col)
 if KIND=='seattle':
-    setz((.80,.89,.95),(.14,.28,.42)); skyglow((.1,.4,.5),(.30,.62,.66),.34); pic(HERE+f'/terrain6/seattle-{"day" if DAY else "night"}.png',276,3,536)
-    if DAY: [oval(x,y,w,1.5,WHT,a) for x,y,w,a in((470,47,40,.55),(500,49,30,.6),(610,45,36,.5),(420,55,30,.45),(660,53,34,.5),(560,51,30,.35))]
+    setz((.80,.89,.95),(.14,.28,.42)); skyglow((.1,.4,.5),(.30,.62,.66),.34); hills(65,2.4,P2('#24446a','#aec7d8'),seed=4)
+    ridge([(334,78),(360,72),(386,63.5),(404,56),(420,47),(434,38.5),(444,32.6),(450,30.4),(455,31),(464,28),(472,28.4),(478,31),(488,37),(500,44.5),(510,49.5),(517,50),(530,57.5),(552,67),(584,77)],56,[P2('#3a5784','#a3bacf'),P2('#294768','#b4cad8'),P2('#93a9d0','#f5f9fc'),P2('#2f4a7c','#7f9cbc')],seed=11,rough=.45,tong=(3,10),shade=.42,spurs=0,conc=1.0,lean=.9)
+    for x_,y_,h_,w_,d_ in((430,55,11,2.2,-5),(446,48,16,2.6,-4),(459,52,14,2,-1),(476,45,15,2.6,4),(492,52,12,2.2,5),(506,57,9,1.8,5),(416,60,8,1.8,-4)): poly([(x_,y_),(x_+d_*.5+w_*.6,y_+h_*.5),(x_+d_+w_,y_+h_),(x_+d_-w_*.6,y_+h_)],P2('#35507e','#9ab3c9'),.9)   # dark ribs of rock between the glaciers
+    hills(70.5,2.0,P2('#1d3d52','#90b2b6'),seed=9)
     rows(3,CG+CB[:2],[(5,11,6,11,.42)]); hf=lambda x:.6+1.1*math.exp(-((x-668)/62)**2)+.35*math.exp(-((x-390)/46)**2); rows(8,CG,[(9,19,7,12,.22)],hf=hf)
     # the tall group downtown: the black tower, the stepped white one, the domed one, the slanted glass
     bld(690,13,56,P2('#1a2140','#3f4c5a'),'step',.06,'glass',5,p=.6); bld(668,12,42,P2('#36427a','#9fc0d4'),'round',.08,'glass',6); bld(650,11,37,P2('#4a4468','#d6cdbc'),'pyr',.10,'grid',7); bld(706,11,45,P2('#2f3f74','#8fb4cc'),'slant',.08,'glass',8); bld(722,12,38,P2('#3f3a62','#cbbba4'),'crown',.10,'vert',9); bld(738,11,31,P2('#2a3a6c','#a9c4d2'),'slantr',.10,'glass',10); bld(634,10,30,P2('#33406e','#b6c8d2'),'',.12,'glass',11); bld(756,12,25,P2('#433a5e','#c0a68c'),'step',.12,'grid',12)
     bld(372,11,25,P2('#2c3a68','#a4bccb'),'crown',.12,'glass',13); bld(386,12,30,P2('#38406e','#c8d0d2'),'',.10,'grid',14); bld(402,10,23,P2('#443a5e','#bfa48c'),'step',.12,'grid',15); bld(322,12,18,P2('#443a5e','#b8957c'),'',.14,'grid',16); bld(340,10,21,P2('#2c3a68','#9db8c8'),'slant',.14,'glass',17)
     treeline(HB-1.2,2.3,seed=5); pines(HB+1,286,330,5,10); pines(HB+1,776,806,5,11); pines(HB+1,436,476,6,8); pines(HB+1,574,612,6,8)
     # the Needle
-    x=522; b=HB+1; y=b-71; N1,N2,N3,OR=P2('#eaf4ff','#ffffff'),P2('#a4b6d8','#d6dbdf'),P2('#4c5f92','#8f9aa6'),P2('#ffb45a','#e88a3a'); (not DAY) and rgl(x,y+15,34,(.7,.95,1),.55)
+    x=604; b=HB+1; y=b-71; N1,N2,N3,OR=P2('#eaf4ff','#ffffff'),P2('#a4b6d8','#d6dbdf'),P2('#4c5f92','#8f9aa6'),P2('#ffb45a','#e88a3a'); (not DAY) and rgl(x,y+15,34,(.7,.95,1),.55)
     leg=lambda u:1.5+5.6*abs(1.6*(u-.42))**1.7 if u<.42 else 1.5+1.9*((u-.42)/.58)**2.2   # u: 0 at the ground, 1 at the saucer
     H_=54
     for s_ in(-1,1): poly([(x+s_*leg(u),b-H_*u) for u in np.linspace(0,1,40)]+[(x+s_*max(0,leg(u)-(1.5-.4*u)),b-H_*u) for u in np.linspace(1,0,40)],N1 if s_<0 else N2)
@@ -25,9 +55,9 @@ if KIND=='seattle':
     rect(x-13.6,sy-4.6,27.2,1.3,N1); rect(x-13.6,sy-3.5,27.2,.4,N3); rect(x-10,sy-7,20,2.5,(1,.90,.62) if not DAY else rgb('#4f7186')); [rect(x-10+k*2,sy-7,.4,2.5,N1) for k in range(11)]; path((x-13,sy-7),(x-9,sy-8.6,x-5,sy-9.8,x-3,sy-11.4),(x+3,sy-11.4),(x+5,sy-9.8,x+9,sy-8.6,x+13,sy-7)); fill(lg(x-13,0,x+13,0,(0,N2,1),(.35,N1,1),(1,N3,1))); rect(x-13.4,sy-7.3,26.8,.8,OR if DAY else N1); rect(x-2.6,sy-12.6,5.2,1.3,N1); poly([(x-1.7,sy-12.6),(x+1.7,sy-12.6),(x+.5,sy-17),(x-.5,sy-17)],N2); line([(x,sy-17),(x,sy-23.6)],.5,N1); (not DAY) and (dot(x,sy-23.6,.7,(1,.4,.35)),rgl(x,sy-23.6,5,(1,.4,.35),.8),[dot(x+d,sy-4,.42,(1,.95,.75)) for d in np.arange(-13,13.5,1.7)])
     # the bay, a ferry, sails
     water(HB+1.4,92,((0,'#1c4a62','#7fc0d6'),(.5,'#12344e','#4a97b8'),(1,'#0a2238','#3a86aa')),g=(('#2f6a80','#0a1c30','#5aa0a8'),('#d6f0f4','#2f7396','#ffffff','#5aa8c4')))
-    if not DAY: shimmer([(x_,co) for x_,co in [(522,(.8,.95,1)),(518,(.8,.95,1)),(526,(.8,.95,1)),(690,(1,.88,.6)),(668,(1,.88,.6)),(706,(1,.88,.6)),(386,(1,.88,.6))]*2+[(r.uniform(300,790),r.choice(LAMP)) for _ in range(46)]],HB+2.6)
+    if not DAY: shimmer([(x_,co) for x_,co in [(604,(.8,.95,1)),(600,(.8,.95,1)),(608,(.8,.95,1)),(690,(1,.88,.6)),(668,(1,.88,.6)),(706,(1,.88,.6)),(386,(1,.88,.6))]*2+[(r.uniform(300,790),r.choice(LAMP)) for _ in range(46)]],HB+2.6)
     def ferry(x,y,s): c.save(); c.translate(x,y); c.scale(s,s); GR_=P2('#2f8a6c','#1f7a58'); path((-21,-3.4),(21,-3.4),(19.4,0),(-19.4,0)); fill(P2('#dfe6f6','#ffffff')); rect(-20.4,-2.3,40.8,.9,GR_); rect(-18,-7,36,3.7,P2('#c6d0ea','#ffffff')); [rect(-16.6+k*2.6,-6.2,1.7,1.6,(1,.88,.55) if not DAY else rgb('#4a6a80')) for k in range(13)]; rect(-14,-9.8,28,2.9,P2('#c6d0ea','#ffffff')); [rect(-12.8+k*2.5,-9.1,1.5,1.2,(1,.88,.55) if not DAY else rgb('#4a6a80')) for k in range(11)]; rect(-14,-10.3,28,.6,GR_); [rect(d-2,-12.8,4,2.6,P2('#c6d0ea','#ffffff')) or rect(d-1.6,-12.2,3.2,1,(1,.88,.55) if not DAY else rgb('#3a566a')) for d in(-10,10)]; rect(-1.7,-14.4,3.4,4.3,P2('#dfe6f6','#ffffff')); rect(-1.7,-14.4,3.4,1.4,GR_); c.restore()
-    ferry(446,90.4,.86); ferry(618,87,.44); sailb(372,89.6,.6); sailb(578,89.6,.52,-1); sailb(744,89.4,.66); sailb(330,87.6,.42,-1)
+    ferry(446,90.4,.86); ferry(548,87,.44); sailb(372,89.6,.6); sailb(578,89.6,.52,-1); sailb(744,89.4,.66); sailb(330,87.6,.42,-1)
     P=[P2(a,b) for a,b in(('#9fc4c0','#d2ddd4'),('#33525c','#5f7d72'),('#1c343e','#3c5850'),('#0c1c26','#22372f'),('#2f5a50','#3f7a5c'))]; TB,TB2=P2('#5a4238','#8a6040'),P2('#33262a','#5f4028')
     def orn(x,t): [poly([(x+d-z*.34,t-.4),(x+d,t-z),(x+d+z*.34,t-.4)],P2('#1c4a40','#2f6b48')) or poly([(x+d-z*.34,t-.4),(x+d,t-z),(x+d,t-.4)],P2('#2a6050','#4a8a5c')) for d,z in((0,6),(4.4,4.4),(-4.4,4.8),(8.5,5.6))]
     def draw(l,h,m,t,b,s):
@@ -221,10 +251,9 @@ elif KIND=='dallas':
         yy=by-2+R_*math.sin(i*math.pi/7.4); rr=R_*math.cos(i*math.pi/7.4); line([(x-rr,yy),(x+rr,yy)],.3,P2('#ffd890','#6f808c'))
     for j_ in range(-3,4): u=j_/3.4; c.move_to(x,by-2-R_); c.curve_to(x+u*R_*1.33,by-2-R_*.8,x+u*R_*1.33,by-2+R_*.8,x,by-2+R_); c.set_line_width(.3); c.set_source_rgb(*P2('#ffd890','#6f808c')); c.stroke()
     [dot(x+R_*math.cos(i*math.pi/7.4)*math.sin(j_*math.pi/8),by-2+R_*math.sin(i*math.pi/7.4),.62 if DAY else .8,(1,1,1) if DAY else (1,.98,.82)) for i in range(-3,4) for j_ in range(-4,5)]; (not DAY) and [rgl(x+R_*math.cos(i*math.pi/7.4)*math.sin(j_*math.pi/8),by-2+R_*math.sin(i*math.pi/7.4),2.4,(1,.86,.5),.5) for i in range(-3,4) for j_ in range(-3,4)]; line([(x,by-13),(x,by-19)],.5,ST1)
-    # the tall white arch bridge
-    x=386; b=HB+4; WC,WC2=P2('#e6ecff','#ffffff'),P2('#8f9cd0','#c4ccd2'); (not DAY) and rgl(x,b-26,48,(.6,.75,1),.45); ar_=[(x+38*u,b-3-46*(1-u*u)) for u in np.linspace(-1,1,60)]; [line([ar_[int(29.5+k*2.4)],(x+k*7.4*(1 if s_>0 else -1)*1.0,b-3)],.2,WC,.8) for s_ in(1,) for k in range(-10,11)]; line(ar_,2.0,WC2); line([(p[0]-.3,p[1]-.4) for p in ar_],1.1,WC); rect(286,b-3.6,196,1.8,WC2); rect(286,b-3.6,196,.6,WC); [rect(x_,b-2,2.4,5,WC2) for x_ in(300,340,348,424,432,470)]
-    treeline(HB+1,2.4,seed=5,skip=lambda q_:338<q_<434); rect(280,HB+3,530,12,P2('#17402f','#7fae58')); water(HB+5.4,92,((0,'#26356c','#8fc0d4'),(1,'#101a3c','#5a9cb8')),n=300)
-    if not DAY: shimmer([(498,(1,.86,.5)),(494,(1,.86,.5)),(502,(1,.86,.5)),(624,GRN),(637,GRN),(350,(.8,.9,1)),(422,(.8,.9,1))]*3+[(r.uniform(300,790),r.choice(LAMP)) for _ in range(40)],HB+6)
+    for a_ in((452,12,24,P2('#36407a','#aec6d2'),'',.12,'glass',22),(438,12,19,P2('#5a4260','#c8a88c'),'step',.14,'grid',23),(466,11,17,P2('#4a3f66','#d0c2aa'),'crown',.14,'grid',24),(400,12,14,P2('#36407a','#b4c8d2'),'slant',.18,'glass',25)): bld(*a_)
+    treeline(HB+1,2.4,seed=5); rect(280,HB+3,530,12,P2('#17402f','#7fae58')); water(HB+5.4,92,((0,'#26356c','#8fc0d4'),(1,'#101a3c','#5a9cb8')),n=300)
+    if not DAY: shimmer([(498,(1,.86,.5)),(494,(1,.86,.5)),(502,(1,.86,.5)),(624,GRN),(637,GRN)]*3+[(r.uniform(300,790),r.choice(LAMP)) for _ in range(40)],HB+6)
     P=[P2(a_,b_) for a_,b_ in(('#ffeccc','#fbf3e0'),('#8a7478','#d2c1a0'),('#4f4560','#a08c6a'),('#201c38','#5a4c38'),('#5a6a94','#8a98a2'))]; STL=P2('#8f9cc4','#7f8c94')
     def draw(l,h,m,t,b,s):
         bricks(l,h,t,b,P[2],3.6,8.6,.5); [rect(l-1.4,y0,h-l+2.8,2,P[0]) for y0 in(t-1,t+30,t+48)]; [line([(l+1.4,y0),(h-1.4,y1)],1,STL) for y0,y1 in((t+3,t+29),(t+29,t+3))]; c.arc(m,t+16,10.6,0,7); fill(P[0]); c.arc(m,t+16,9,0,7); fill(P2('#26346c','#3f5f8c')); star(m,t+16.4,8.4,P2('#ffe9b8','#ffffff')); (not DAY) and rgl(m,t+16,18,(1,.9,.65),.5)
@@ -280,27 +309,21 @@ elif KIND=='miami':
     # low causeway far across the bay
     rect(286,HB-3.4,524,1,P2('#6a4a9c','#eae4d6')); [rect(x_,HB-2.6,.8,1.8,P2('#54408a','#cfc8ba')) for x_ in np.arange(288,806,6)]
     if not DAY: shimmer([(a_+r.uniform(-6,6),r.choice([PK_,CY,VI,(1,.86,.6)])) for a_ in list(np.arange(500,625,3))+list(np.arange(640,690,5))+list(np.arange(300,500,9))+list(np.arange(700,800,8)) for _ in(0,1)],HB-1.6,9)
-    # pastel hotels along the front on both sides
-    PT=[('#c85a9c','#f7b8c8'),('#3f9cb4','#a4e0dc'),('#c89a5a','#fbe6a8'),('#8a6ac8','#d4c4ee'),('#c8785a','#fbcaa8')]; NM=['']*6
-    def deco(x,w,h,k):
-        co=P2(*PT[k%5]); lt=hz3(co,WHT,.55); dk=tuple(v*.74 for v in co); y=HB+4-h; NN=[PK_,CY,YE,VI,CY][k%5]; m=x+w/2; c.save(); path((x,HB+5),(x,y+3),(x,y+.6,x+.8,y,x+3,y),(x+w-3,y),(x+w-.8,y,x+w,y+.6,x+w,y+3),(x+w,HB+5)); c.set_source_rgb(*co); c.fill_preserve(); c.clip(); rect(x+w-2.4,y,2.4,h+2,dk,.6)
-        for yy in np.arange(y+3.6,HB-3,5): rect(x,yy-1,w,.8,lt); [rect(xx,yy+.5,2.6,2.4,(1,.86,.56) if not DAY and r.random()<.75 else P2('#3a2a66','#6fa4b0')) for xx in np.arange(x+1.4,x+w-2.4,3.7)]
-        c.restore(); rect(m-3,y-5,6,HB-y+4,lt); [rect(m+d,y-5,.5,HB-y+4,dk,.7) for d in(-1.6,0,1.5)]; path((m-3,y-5),(m-3,y-7.6,m+3,y-7.6,m+3,y-5)); fill(lt); rect(m-.4,y-11,.8,4,dk); neon([(m-3.4,HB-2),(m-3.4,y-5)],.5,NN); neon([(m+3.4,HB-2),(m+3.4,y-5)],.5,NN); neon([(x+1,y+2.2),(m-4,y+2.2)],.5,NN); neon([(m+4,y+2.2),(x+w-1,y+2.2)],.5,NN); rect(x-.8,HB-2.6,w+1.6,1.2,lt); rect(x+1,HB-1.4,w-2,5.6,(1,.78,.46) if not DAY else rgb('#4f8a98')); [rect(x+1+q_*(w-2)/5,HB-1.4,.6,5.6,lt) for q_ in range(6)]; (not DAY) and rgl(m,HB-h/2,w*.8,NN,.34); txt(NM[k%6],m,HB-3.2,2.5,(1,1,1) if not DAY else rgb('#2f6a78'))
-    for k,(x_,w,h) in enumerate(((290,24,21),(315,22,26),(338,25,20),(364,21,24),(712,22,23),(735,25,20),(761,22,26),(784,23,21))): deco(x_,w,h,k)
-    [rect(a_,HB+3.6,b_-a_,10,P2('#5a3a70','#f6e4bc')) for a_,b_ in((284,392),(704,808))]; [path((a_,HB+3.6),(a_+d*8,HB+4,a_+d*18,HB+9,a_+d*22,HB+14),(a_,HB+14)) or fill(P2('#5a3a70','#f6e4bc')) for a_,d in((391,1),(705,-1))]
+    # a low sandy point with palms on each side, and water between it and the gates' feet
+    [path((x0,HB+7),(x0+d*6,HB+3.6,x0+d*26,HB+3.2,x0+d*40,HB+5.4),(x0+d*48,HB+6.6,x0+d*52,HB+8,x0+d*54,HB+9.4),(x0,HB+14)) or fill(P2('#6a4a80','#f6e4bc')) for x0,d in((312,1),(776,-1))]; GM=[P2('#1c3a4a','#3f8f5c'),P2('#234a52','#5aa866')]; treeline(HB+4.6,1.7,318,350,3,seed=5,cols=GM); treeline(HB+4.6,1.7,738,770,3,seed=6,cols=GM)
     def yacht(x,y,s,m=1): c.save(); c.translate(x,y); c.scale(s*m,s); W1,W2=P2('#f0e8ff','#ffffff'),P2('#a898d0','#cfdce0'); GL=(1,.86,.6) if not DAY else rgb('#2f6a80'); (not DAY) and rgl(0,-4,20,(.6,.8,1),.45); path((-20,-3),(16,-4.4),(20,-4.6,23,-5.4,25,-6),(22,-1,17,0),(-18,0)); fill(W1); path((-19.4,-1.4),(18.6,-1.2),(17,0),(-18,0)); fill(CY if not DAY else rgb('#2f8a9c')); poly([(-15,-3),(-12,-7.4),(9,-7.4),(14,-4.2)],W2); poly([(-13,-4),(-11,-6.6),(8,-6.6),(11.4,-4.5)],GL); poly([(-9,-7.4),(-6.4,-10.8),(3,-10.8),(7,-7.4)],W1); poly([(-6.6,-8),(-5,-10),(2.2,-10),(4.6,-8)],GL); line([(-3,-10.8),(-4.4,-15)],.7,W1); rect(-7,-12,8,.8,W1); c.restore()
     yacht(446,90.4,.78); yacht(636,90,.66,-1); yacht(566,87.4,.36); [sailb(x_,y_,s_,m_,co) for x_,y_,s_,m_,co in((506,90.4,.70,1,P2('#ff9ad0','#ffb4c4')),(410,87,.42,1,None),(604,88,.46,-1,P2('#8adcff','#8fe0dc')),(682,88,.5,1,None))]
-    for x_,h_,l_ in((300,36,-4),(331,30,3),(356,38,4),(383,46,6),(394,34,8),(702,46,-6),(712,34,-8),(744,37,-3),(770,30,3),(794,38,4)): palm(x_,HB+9,h_,l_,.60,False,int(x_))
-    P=[P2(a_,b_) for a_,b_ in(('#ffc4ea','#ffffff'),('#b0589c','#f6bccb'),('#4f2f86','#8fd6d6'),('#241250','#4f9ca6'),('#3fc4d8','#7fdcd8'))]
+    for x_,h_,l_ in((322,25,-3),(332,31,3),(343,24,5),(745,24,-5),(756,31,-3),(766,25,3)): palm(x_,HB+7,h_,l_,.46,False,int(x_))
+    P=[P2(a_,b_) for a_,b_ in(('#f0ecff','#ffffff'),('#8d86bc','#efe9de'),('#463f7c','#b4ac9e'),('#1c1846','#5a6a72'),('#3fb8cc','#4fb8b8'))]
     def draw(l,h,m,t,b,s):
         rect(l-1,t-1,h-l+2,b-t+2,(0,0,0),0); path((l-1,b),(l-1,t+8),(l-1,t+1,l+4,t-3,l+10,t-3),(h-10,t-3),(h-4,t-3,h+1,t+1,h+1,t+8),(h+1,b)); fill(lg(l,0,h,0,(0,hz3(P[1],WHT,.4),1),(.3,P[1],1),(.7,P[1],1),(1,tuple(v*.78 for v in P[1]),1)))
         for y0 in(t+5,t+24,t+43): rect(l-1,y0,h-l+2,1.4,P[0]); rect(l-1,y0+2.2,h-l+2,.8,P[4]); [ (path((x0,y0+13.6),(x0,y0+6),(x0,y0+4.6,x0+.6,y0+4.6,x0+1.4,y0+4.6),(x0+6,y0+4.6),(x0+7,y0+4.6,x0+7.4,y0+4.8,x0+7.4,y0+6),(x0+7.4,y0+13.6)),fill((1,.80,.52) if not DAY else rgb('#5f9cac')),[rect(x0,y0+4.6+k*3,7.4,.5,P[0]) for k in(1,2)],(not DAY) and rgl(x0+3.7,y0+9,9,(1,.6,.6),.45)) for x0 in(l+1.2,h-8.6)]
-        w=5.4; rect(m-w,t-16,2*w,b-t+16,P[0]); [rect(m+d,t-16,.8,b-t+16,P[4]) for d in(-3.4,-.4,2.6)]; path((m-w,t-16),(m-w,t-21.4,m+w,t-21.4,m+w,t-16)); fill(P[4]); rect(m-.6,t-27,1.2,7,P[0]); 
-        for d,cN in((-w-1,PK_),(w+1,PK_)): neon([(m+d,b-2),(m+d,t-15)],.8,cN)
-        c.arc(m,t-15.4,w+1,math.pi,0); c.set_line_width(.8); c.set_source_rgb(*PK_); c.stroke(); neon([(l+1,t),(m-w-3,t)],.8,CY); neon([(m+w+3,t),(h-1,t)],.8,CY); (not DAY) and (rgl(m,t+8,36,PK_,.42),dot(m,t-27,1,WHT),rgl(m,t-27,7,CY,.9))
+        w=5.4; rect(m-w,t-12,2*w,b-t+12,P[0]); [rect(m+d,t-12,.8,b-t+12,P[4]) for d in(-3.4,-.4,2.6)]; path((m-w,t-12),(m-w,t-17,m+w,t-17,m+w,t-12)); fill(P[4]); rect(m-.5,t-19.4,1,4,P[0]); 
+        for d,cN in((-w-1,PK_),(w+1,PK_)): neon([(m+d,b-2),(m+d,t-11.4)],.8,cN)
+        c.arc(m,t-11.6,w+1,math.pi,0); c.set_line_width(.8); c.set_source_rgb(*PK_); c.stroke(); neon([(l+1,t),(m-w-3,t)],.8,CY); neon([(m+w+3,t),(h-1,t)],.8,CY); (not DAY) and (rgl(m,t+8,30,PK_,.22),dot(m,t-19.2,1,WHT),rgl(m,t-19.2,6,CY,.8))
         for k,ch in enumerate('MIAMI'): txt(ch,m,t+9+k*7.4,7,P2('#a0205c','#d8406c'))
-    def orn(x,t): neon([(x-7.4,t+1.1),(x+7.4,t+1.1)],.6,PK_ if int(x/17)%2 else CY)
-    stands(facade(P,'deco','canopy',glow=(1,.55,.70),orn=orn),gate(P,34,draw),suites(P,lambda x,y:(c.arc(x,y+2.6,3.4,math.pi,0),c.close_path(),fill(P[4]),c.arc(x,y+2.6,2,math.pi,0),c.close_path(),fill(P[0]))),P2('#241250','#3f7a84'),rims(P,lambda x,y:dot(x,y,.8,P[4])),bh=13)
+    def orn(x,t): neon([(x-7.4,t+1.1),(x+7.4,t+1.1)],.6,CY)
+    stands(facade(P,'deco','canopy',glow=(1,.84,.62),orn=orn),gate(P,21,draw),suites(P,lambda x,y:(c.arc(x,y+2.6,3.4,math.pi,0),c.close_path(),fill(P[4]),c.arc(x,y+2.6,2,math.pi,0),c.close_path(),fill(P[0]))),P2('#1c1846','#4a5a62'),rims(P,lambda x,y:dot(x,y,.8,P[4])),bh=13)
 elif KIND=='minneapolis':
     setz((.82,.88,.94),(.18,.26,.44))
     if not DAY:   # northern lights
@@ -338,13 +361,15 @@ elif KIND=='minneapolis':
         for k in range(16): dot(m+(k-7.5)*2.6+r.uniform(-.8,.8),b+1-r.random()*3,1.9,r.choice(FALL))
     stands(facade(P,'arch','slope',brick=1),gate(P,27,draw,brick=1),suites(P,lambda x,y:(archp(x,3.4,y-3,y+4),fill(P[0]),archp(x,2.3,y-1.9,y+4),fill(P[3])),brick=True),P2('#201c38','#54483a'),rims(P),bh=13)
 elif KIND=='denver':
-    setz((.80,.88,.95),(.32,.22,.44)); skyglow((.45,.3,.7),(1,.55,.45),.55,4,60); pic(HERE+f'/terrain6/denver-{"day" if DAY else "night"}.png',280,-1,528)
+    setz((.80,.88,.95),(.32,.22,.44)); skyglow((.45,.3,.7),(1,.55,.45),.42); ridge([(280,57),(308,49),(326,54),(338,51),(344,52),(361,45),(384,53),(400,48.5),(414,53),(440,43.5),(452,47),(462,44),(468,45),(487,38),(500,43),(506,42),(530,49),(546,45),(562,50),(599,43),(616,48),(634,45),(650,50),(676,43),(690,47),(696,46),(712,52),(730,46.5),(744,50),(764,45),(784,52),(797,49),(811,54)],53,[P2('#3d4678','#a4bad2'),P2('#343c6c','#b6cadb'),P2('#8f85b4','#f3f7fa'),P2('#262c5c','#7f9bbd')],seed=5,shade=.44,spurs=1)
+    ridge([(280,66),(304,62),(326,65),(350,60),(376,64),(404,61),(430,66),(458,62),(490,65),(520,61),(552,65),(584,62),(612,66),(640,61),(668,64),(700,60),(730,65),(760,61),(786,64),(811,60)],30,[P2('#2a3260','#8ca8bd'),P2('#262e56','#9cb5c2'),P2('#2a3260','#8ca8bd'),P2('#1c2348','#6d8ca8')],seed=8,rough=.7,shade=.38,spurs=0)
+    hills(71,1.8,P2('#1f294a','#7f9e90'),seed=6,f=1.3)
     rows(6,CG+CB,[(4,10,6,11,.30)]); hf=lambda x:.8+.7*math.exp(-((x-566)/70)**2); rows(9,CG+CB,[(7,15,7,12,.18)],hf=hf)
     for a_ in((592,14,37,P2('#2c3a74','#8fb8cc'),'',.04,'glass',4),(576,13,34,P2('#54426a','#c8b498'),'crown',.05,'vert',5),(606,13,29,P2('#36407a','#a8c4d0'),'slant',.06,'glass',7),(544,13,26,P2('#36407a','#a0bccb'),'step',.06,'glass',8),(620,12,24,P2('#5a4260','#c09a80'),'step',.08,'grid',9),(530,12,21,P2('#5a4260','#c4a48a'),'',.08,'grid',10),(634,12,18,P2('#36407a','#b4c8d0'),'round',.08,'glass',11),(516,12,17,P2('#36407a','#98b4c4'),'slantr',.10,'glass',12)): bld(*a_)
     # the tower with the curved top
     x=560; w=16; h_=41; y=HB-h_; C1,C2,C3=P2('#4a5a9c','#bcd6e0'),P2('#33407c','#93b4c6'),P2('#1c2450','#5f8498'); c.save(); path((x-w/2,HB),(x-w/2,y+9),(x-w/2,y+2,x-w*.2,y,x,y),(x+w*.2,y,x+w/2,y+2,x+w/2,y+9),(x+w/2,HB)); c.set_source(lg(x-w/2,0,x+w/2,0,(0,C1,1),(.55,C2,1),(1,C3,1))); c.fill_preserve(); c.clip(); [rect(x-w/2+.6+k*1.5,y,.6,h_,C3,.75) for k in range(11)]; (not DAY) and [r.random()<.55 and rect(x-w/2+.6+k*1.5,yy,.7,1.3,WN(r),.9) for yy in np.arange(y+7,HB-1,2) for k in range(11)]; path((x-w/2,y+9),(x-w/2,y+2,x-w*.2,y,x,y),(x+w*.2,y,x+w/2,y+2,x+w/2,y+9),(x+w*.3,y+5.4,x-w*.3,y+5.4,x-w/2,y+9)); fill(C1); c.restore(); (not DAY) and rgl(x,y+4,16,(.6,.75,1),.5)
     PG=[P2('#0f2c2c','#24563a'),P2('#143632','#33704a'),P2('#33402c','#8aa04a')]
-    treeline(HB-1.4,2.6,seed=5,cols=PG); path((430,HB+2),(446,HB-4,492,HB-4,508,HB+2)); fill(P2('#1c4a38','#69a84e')); capitol(469,HB-2.4,.90,True,27); capitol
+    treeline(HB-1.4,2.6,seed=5,cols=PG);
     rect(280,HB+1.6,530,12,P2('#1a3a30','#6fa550')); path((280,HB+6),(380,HB+2.6,500,HB+8,620,HB+4.6),(700,HB+2.6,760,HB+6,812,HB+4),(812,HB+8),(740,HB+10,680,HB+7,610,HB+8.6),(500,HB+12,380,HB+7,280,HB+10)); fill(P2('#3a4f94','#8fc4de')); [rect(r.uniform(290,800),HB+5+r.random()*4,r.uniform(2,6),.4,WHT,.4) for _ in range(40)]
     pines(HB+8,286,350,4.4,17,seed=2); pines(HB+8,350,398,7,12,seed=3); pines(HB+8,690,740,7,12,seed=5); pines(HB+8,740,808,4.4,17,seed=6); (not DAY) and glowdots([(x_,HB+1) for x_ in(410,430,508,530,552,574,596,618,640,662)],3.8,.7)
     P=[P2(a_,b_) for a_,b_ in(('#f0c0a0','#ecc4a0'),('#7a4048','#b4643f'),('#4a2438','#84402a'),('#22142a','#4a2418'),('#3a4a4a','#5a7a62'))]; TB,TB2=P2('#6a4438','#94643c'),P2('#3a2430','#64401f')
@@ -447,20 +472,20 @@ elif KIND=='paris':
         path((l-1,t-1),(l+1,t-9,l+4,t-14,l+7,t-15.6),(h-7,t-15.6),(h-4,t-14,h-1,t-9,h+1,t-1)); fill(lg(l,0,h,0,(0,ZN,1),(.35,ZN3,1),(.7,ZN,1),(1,ZN2,1))); [line([(l+.4+k*2.2,t-2),(l+6.6+k*(h-l-13)/((h-l)/2.2),t-15)],.2,ZN2,.5) for k in range(int((h-l)/2.2))]; rect(l+6,t-17,h-l-12,1.6,GD); [ (rect(m+d-2.4,t-9.6,4.8,8.4,S1),archp(m+d,1.6,t-8.4,t-1.6),fill(GL),path((m+d-3,t-9.4),(m+d-2.6,t-12,m+d+2.6,t-12,m+d+3,t-9.4)),fill(S1)) for d in(-8.6,0,8.6)]; [ (line([(x_,t-17),(x_,t-22)],.5,GD),dot(x_,t-22,.7,GD)) for x_ in(l+7,h-7)]; rect(m-7,t-19.4,14,2.6,ZN2); [rect(m-6.6+k*1.4,t-20.8,.35,1.8,GD) for k in range(10)]
     stands(facade(P,'arch','slope',orn=orn),gate(P,29,draw),suites(P,lambda x,y:(rect(x-3,y-2.8,6,5.6,S1),rect(x-2.2,y-2.1,4.4,4.2,GL),rect(x-.2,y-2.1,.4,4.2,S1),rect(x-3,y+.9,6,.5,IR))),P2('#1c1a34','#5f5644'),rims(P,lambda x,y:dot(x,y,.8,GD)),bh=14)
 elif KIND=='saltlake':
-    setz((.80,.88,.95),(.34,.24,.46)); skyglow((.4,.3,.75),(1,.52,.56),.60,2,50); pic(HERE+f'/terrain6/saltlake-{"day" if DAY else "night"}.png',282,-1,524)
+    setz((.80,.88,.95),(.34,.24,.46)); skyglow((.4,.3,.75),(1,.52,.56),.46); ridge([(280,46),(306,33),(318,38),(324,36.5),(338,44),(357,29),(368,35),(374,33.5),(392,44),(415,31),(428,37.5),(434,36),(452,45),(478,32.5),(490,38),(497,36.5),(514,45),(532,39),(548,46),(572,37),(580,39),(601,28.5),(614,35),(621,33.5),(634,42),(658,30),(672,37),(678,35.5),(694,44),(722,31),(736,37),(742,35.5),(758,43),(786,31.5),(811,42)],50,[P2('#434880','#9fb4ce'),P2('#363c6e','#b2c6d8'),P2('#9c8cba','#f5f8fb'),P2('#2a2e62','#7c98bc')],seed=7,rough=1.1,tong=(2,6),shade=.46,spurs=1)
+    ridge([(280,60),(300,55),(322,61),(344,56),(368,60),(392,55),(420,61),(446,56),(472,60),(500,56),(530,61),(560,57),(590,61),(616,55),(644,60),(670,56),(700,61),(728,55),(756,60),(784,56),(811,60)],30,[P2('#2f3566','#879fb8'),P2('#2a305c','#9ab2bf'),P2('#2f3566','#879fb8'),P2('#20254e','#6a87a6')],seed=9,rough=.8,shade=.40,spurs=0)
+    hills(70.5,1.8,P2('#232a4c','#86a48c'),seed=6,f=1.5)
     rows(6,CG+CB,[(4,9,6,11,.26)]); rows(9,CG+CB,[(7,14,7,12,.16)],hf=lambda x:.7+.8*math.exp(-((x-668)/50)**2)+.3*math.exp(-((x-420)/40)**2))
     for a_ in((668,14,35,P2('#5a4a68','#d6c8ae'),'step',.04,'vert',4),(684,13,32,P2('#33407c','#8fb4c8'),'',.05,'glass',5),(652,13,29,P2('#33407c','#a4c2ce'),'crown',.06,'glass',6),(700,13,26,P2('#6a4a58','#c09a80'),'pyr',.07,'grid',7),(636,12,22,P2('#6a4a58','#c4a48a'),'step',.08,'grid',8),(716,12,20,P2('#33407c','#b0c8d2'),'slant',.08,'glass',9),(732,12,16,P2('#5a4a68','#cfc0a8'),'',.10,'grid',10)): bld(*a_)
     G1,G2,G3=[P2(a_,b_) for a_,b_ in(('#fff0dc','#fbfaf6'),('#bca8b8','#dad8d4'),('#5f5a86','#9da0a6'))]
-    if DAY:
-        for x_,y_,r_,a_ in((544,HB-32,46,.66),(410,HB-24,46,.62)): g_=C.RadialGradient(x_,y_,0,x_,y_,r_); [g_.add_color_stop_rgba(u_,.20,.32,.56,a_*(1-u_)**1.2) for u_ in(0,.25,.5,.75,1)]; c.set_source(g_); c.rectangle(x_-r_,y_-r_,2*r_,2*r_); c.fill()
     # the granite temple with six spires
-    x=410; b=HB+2; (not DAY) and rgl(x,b-22,44,(1,.88,.66),.7); rect(x-24,b-17,48,17,G2); rect(x-24,b-17,48,1,G1); [ (archp(x+d,1.1,yy,yy+5.6,.4),fill((1,.86,.56) if not DAY else rgb('#6d7c90'))) for d in np.arange(-15,16,4.3) for yy in(b-14.6,b-7.4)]; [rect(x+d,b-18.6,1,1.8,G1) for d in np.arange(-15,16,2.2)]
+    c.save(); c.translate(410*.26,(HB+2)*.26); c.scale(.74,.74); x=410; b=HB+2; (not DAY) and rgl(x,b-22,44,(1,.88,.66),.7); rect(x-24,b-17,48,17,G2); rect(x-24,b-17,48,1,G1); [ (archp(x+d,1.1,yy,yy+5.6,.4),fill((1,.86,.56) if not DAY else rgb('#6d7c90'))) for d in np.arange(-15,16,4.3) for yy in(b-14.6,b-7.4)]; [rect(x+d,b-18.6,1,1.8,G1) for d in np.arange(-15,16,2.2)]
     for d,w,h_ in((-21,2.6,33),(21,2.6,33),(-15.6,2.2,27),(15.6,2.2,27),(-18.4,2.8,43),(18.4,2.8,40)):
         y0=b-h_*.62; rect(x+d-w,y0,2*w,b-y0,G2); rect(x+d-w,y0,w*.6,b-y0,G1); rect(x+d+w*.5,y0,w*.5,b-y0,G3,.5); [archp(x+d,.7,yy,yy+3.6,.4) or fill((1,.86,.56) if not DAY else rgb('#6d7c90')) for yy in np.arange(y0+1.6,b-3,5.6)]; rect(x+d-w-.5,y0-1,2*w+1,1.3,G1); [poly([(x+d+e-.45,y0-1),(x+d+e,y0-4),(x+d+e+.45,y0-1)],G1) for e in(-w,w)]; poly([(x+d-w*.8,y0-1),(x+d,b-h_),(x+d+w*.8,y0-1)],G2); poly([(x+d,b-h_),(x+d+w*.8,y0-1),(x+d+.2,y0-1)],G3); line([(x+d,b-h_),(x+d,b-h_-1.6)],.35,P2('#ffe08a','#d8b048'))
-    dot(x-18.4,b-45.4,.8,P2('#ffe08a','#e8c04a')); line([(x-18.4,b-44.8),(x-18.4,b-43)],.7,P2('#ffe08a','#e8c04a'))
+    dot(x-18.4,b-45.4,.8,P2('#ffe08a','#e8c04a')); line([(x-18.4,b-44.8),(x-18.4,b-43)],.7,P2('#ffe08a','#e8c04a')); c.restore()
     # the Capitol on its rise, the mountains right behind it
-    path((470,HB+5),(494,HB-6,520,HB-7,544,HB-7),(568,HB-7,594,HB-6,618,HB+5)); fill(P2('#1c4a3c','#72b058')); path((500,HB-1),(520,HB-6,568,HB-6,588,HB-1),(568,HB-4,520,HB-4,500,HB-1)); fill(P2('#2a5a48','#8cc46c')); capitol(544,HB-6,1.36,False,33,M=[G1,G2,G3]); poly([(537,HB-6),(551,HB-6),(559,HB+5),(529,HB+5)],G2); [line([(537-8*u,HB-6+11*u),(551+8*u,HB-6+11*u)],.35,G3,.6) for u in np.arange(.1,1,.1)]
-    treeline(HB+.6,2.4,472,530,3.6,seed=6,cols=[P2('#143632','#3f7f46'),P2('#5a3a4a','#e0a4b8'),P2('#1a433a','#5b984e')]); treeline(HB+.6,2.4,560,620,3.6,seed=7,cols=[P2('#143632','#3f7f46'),P2('#5a3a4a','#e0a4b8'),P2('#1a433a','#5b984e')])
+    path((488,HB+4),(508,HB-2.4,526,HB-3,544,HB-3),(562,HB-3,580,HB-2.4,600,HB+4)); fill(P2('#1c4a3c','#72b058')); capitol(544,HB-2.4,.80,False,33,M=[G1,G2,G3]); poly([(540,HB-2.4),(548,HB-2.4),(552,HB+4),(536,HB+4)],G2); [line([(540-4*u,HB-2.4+6.4*u),(548+4*u,HB-2.4+6.4*u)],.3,G3,.6) for u in np.arange(.15,1,.15)]
+    GT_=[P2('#143632','#3f7f46'),P2('#5a3a4a','#d8a8b4'),P2('#1a433a','#5b984e')]; treeline(HB+1,2.2,486,535,3.4,seed=6,cols=GT_); treeline(HB+1,2.2,553,604,3.4,seed=7,cols=GT_)
     # the salt flats and the lake
     rect(280,HB+4,530,10,P2('#4a4470','#e8e2d6')); water(HB+5.6,92,((0,'#3a3a78','#a4cfe0'),(1,'#1a1c4a','#6aa8c8')),n=420,g=(('#8a6ab0','#14163c','#d88aa0'),('#f4fafa','#5a9abc','#ffffff'))); [path((x_,HB+5.6),(x_+w*.3,HB+4.8,x_+w*.7,HB+7,x_+w,HB+5.6)) or fill(P2('#8a80b0','#f6f2ea')) for x_,w in((286,60),(380,50),(640,70),(740,60))]
     if not DAY: shimmer([(x_,(1,.90,.72)) for x_ in(532,538,544,550,556,392,410,428)]*3+[(r.uniform(300,790),r.choice(LAMP)) for _ in range(34)]+[(r.uniform(300,790),(1,.62,.66)) for _ in range(30)],HB+6.4,6)
