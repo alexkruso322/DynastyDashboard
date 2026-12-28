@@ -1,6 +1,6 @@
 <img src="brand/share.jpg" width="480" alt="Dynasty Dashboard">
 
-The public website for the Phi Psi Sports Guys dynasty league: https://alexkruso322.github.io/dynasty-live/
+The public website for the Phi Psi Sports Guys dynasty league: https://alexkruso322.github.io/DynastyDashboard/
 
 - **The dashboard** (`index.html`) has every tab. Scores, lineups, stat lines, projections and game clocks refresh on their own while the page is open. Rosters, values, rankings and news change when the site is updated.
 - **Live scoring** (`live/`) is a lighter page with score history, weekly rankings and all-play records.
