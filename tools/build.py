@@ -72,7 +72,7 @@ pic = {f[:-5]: f for f in sorted(os.listdir(a.photos)) if f.endswith('.webp')} i
 out['photos.js'] = 'window.DDPHOTOS=' + dumps({k: f'photos/{f}?h=' + hashlib.sha256(open(f'{a.photos}/{f}', 'rb').read()).hexdigest()[:8] for k, f in pic.items()}) + ';'
 bgd = json.load(open(a.backgrounds + '/profiles.json')) if a.backgrounds and os.path.exists(a.backgrounds + '/profiles.json') else {'b': [], 't': {}}  # team backgrounds the owner loaded and picked
 out['backgrounds.js'] = 'window.DDBG=' + dumps({'b': {k: f'backgrounds/{k}.webp?h=' + hashlib.sha256(open(f'{a.backgrounds}/{k}.webp', 'rb').read()).hexdigest()[:8] for k in bgd['b']}, 'n': bgd.get('n', {}), 's': bgd.get('s', {}), 'y': bgd.get('y', {}), 'tm': bgd.get('tm', {}), 't': bgd['t']}) + ';'
-v = hashlib.sha256(''.join(out[k] for k in sorted(out)).encode() + s.encode()).hexdigest()[:10]; out['index.html'] = s.replace('@V', v)
+v = hashlib.sha256(''.join(out[k] for k in sorted(out)).encode() + s.encode()).hexdigest()[:10]; out['index.html'] = s.replace('?v=@V', '?v=' + v)
 out['live-league.js'] = out['live-league.js'].replace('./live-data.js', './live-data.js?v=' + v); out['live.js'] = out['live.js'].replace('./live-data.js', './live-data.js?v=' + v).replace('./live-league.js', './live-league.js?v=' + v)
 # ---- checks: stop if anything private is still there ----
 bad = []; banned = [r'trig_\w', r'[\w.+-]+@(?:gmail|outlook|yahoo|icloud|hotmail)\.', r'\$\d+ extra', r'cpics/\d', r'nflpics/\d', r'Claude Code', r'"addedBy"', *PV['ban']]
