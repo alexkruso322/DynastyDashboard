@@ -19,6 +19,11 @@ const tot = (m) => (typeof m.custom_points === "number" ? m.custom_points : m.po
 export const results = (raw) => Object.fromEntries(raw.map((m) => { const o = opp(raw)(m); return [String(m.roster_id), [tot(m), o ? o.roster_id : null, o ? tot(o) : null]]; }));
 // who is hurt right now: Sleeper sends every player's status along with his projection
 export const injuries = (proj) => Object.fromEntries(Object.entries(proj || {}).filter(([, x]) => x.player && x.player.injury_status && (x.player.team || x.team)).map(([id, x]) => [id, x.player.injury_status]));
+// If Sleeper's scores for a whole week come back blank although its box scores show the games were played, work the points out from the box scores with the league's own rules.
+export function fillBlank(raw, stats, sc) {
+  if (!stats || raw.some((m) => tot(m) || Object.values(m.players_points || {}).some((v) => v))) return raw; const pt = (i) => { const s = (stats[i] && stats[i].stats) || {}; return (/^[A-Z]+$/.test(i) ? s.gp : played(s)) ? Math.round(score(s, sc) * 100) / 100 : 0; };
+  const out = raw.map((m) => { const P = Object.fromEntries((m.players || []).map((i) => [i, pt(String(i))])); return { ...m, players_points: P, points: Math.round((m.starters || []).reduce((t, i) => t + (P[i] || 0), 0) * 100) / 100 }; }); return out.some((m) => m.points) ? out : raw;
+}
 export function buildDoc({ w, raw, stats, proj, own, sc, ids, old }) { // "old" fills in a stat line only while its source hasn't answered yet
   const did = maker(ids), d = { w, t: {}, pts: {}, pj: {}, ln: {}, own: {}, n: {}, c: {} }, of = opp(raw);
   for (const m of raw) {

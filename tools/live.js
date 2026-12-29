@@ -1,7 +1,7 @@
 // Keeps this week's scores live. Real numbers only: points come from Sleeper, game clocks from ESPN's public scoreboard.
 // If a source stops answering, the last real numbers stay up and the badge in the header says so.
-import { CONFIG } from "./live/js/config.js"; import { Store } from "./live/js/store.js"; import { Sleeper } from "./live/js/sleeper.js"; import { Engine } from "./live/js/engine.js";
-import { buildDoc, injuries, results, games, maker, touchdowns, venues, scoring, weekLog } from "./live-data.js"; import { leagueDocs, moves } from "./live-league.js";
+import { CONFIG } from "./live/js/config.js"; import { Store } from "./live/js/store.js"; import { Sleeper } from "./live/js/sleeper.js"; import { Engine } from "./live/js/engine.js?r=2";
+import { buildDoc, fillBlank, injuries, results, games, maker, touchdowns, venues, scoring, weekLog } from "./live-data.js"; import { leagueDocs, moves } from "./live-league.js";
 const D = window.DDSITE, C = "https://api.sleeper.com", ESPN = "https://site.web.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard", POS = ["QB", "RB", "WR", "TE", "K", "DEF"].map((p) => "position%5B%5D=" + p).join("&");
 const store = new Store(), client = new Sleeper({ api: CONFIG.api, leagueId: CONFIG.leagueId, ttl: CONFIG.ttl, store });
 class E2 extends Engine { async loadPlayers() {} } // the dashboard already has the names it needs
@@ -50,7 +50,7 @@ const menuOpen = () => document.querySelector("#team .mt-pop:not([hidden]),#lgvi
 let later = 0, LB = null, lastLg = {};
 async function leaguePart() { // rosters, records, picks and this week's moves
   if (!S.base || !ids || !sameSeason()) return; if (!LB) LB = Object.fromEntries(await Promise.all(["rosters", "main", "lottery", "schedule"].map(async (k) => [k, await D.file("league." + k)])));
-  await every("traded", 10 * 60e3, async () => { X.traded = await client.request(`/league/${CONFIG.leagueId}/traded_picks`); }); await every("moves", 10 * 60e3, async () => { X.moves = await Promise.all([S.week - 1, S.week].filter((w) => w > 0).map((w) => client.request(`/league/${CONFIG.leagueId}/transactions/${w}`))); X.movesW = S.week; });
+  await every("traded", 10 * 60e3, async () => { X.traded = await client.request(`/league/${CONFIG.leagueId}/traded_picks`); }); await every("moves", 10 * 60e3, async () => { X.moves = await Promise.all([...new Set([S.week - 1, S.week, S.nflWeek || S.week])].filter((w) => w > 0).map((w) => client.request(`/league/${CONFIG.leagueId}/transactions/${w}`))); X.movesW = S.week; });
   if (!X.traded) return; if (menuOpen()) { setTimeout(leaguePart, 2e3); return; }
   const st = LB.schedule.playoffStart, weeks = Object.fromEntries(Object.entries(eng.weeks).filter(([w, v]) => +w >= st && +w < S.week && v.raw).map(([w, v]) => [w, v.raw])), at = S.lastOk, out = leagueDocs({ base: LB.rosters, main: LB.main, lottery: LB.lottery, schedule: LB.schedule, rosters: S.base.rosters, users: S.base.users, league: S.base.league, traded: X.traded, ids, winners: X.br && X.br.w, weeks, updated: LB.rosters.updated });
   const y = scrollY; for (const [k, v] of Object.entries(out)) { const j = JSON.stringify(v); if (lastLg[k] === undefined) lastLg[k] = JSON.stringify(LB[k.slice(7)]); if (j !== lastLg[k]) { lastLg[k] = j; D.emit(k, v); } } if (scrollY !== y) scrollTo(0, y);
@@ -58,10 +58,10 @@ async function leaguePart() { // rosters, records, picks and this week's moves
 }
 async function push() {
   if (!S.raw || !S.week || S.fromCache || !sameSeason() || !ids) return; if (menuOpen()) { clearTimeout(later); later = setTimeout(push, 1500); return; } // never redraw under an open menu
-  const w = S.week, sc = S.base.league.scoring_settings, need = S.raw.some((m) => (m.players || []).some((id) => !/^[A-Z]+$/.test(id) && !ids.p[id]));
+  const w = S.week, sc = S.base.league.scoring_settings, raw = fillBlank(S.raw, X.stats[w], sc), need = raw.some((m) => (m.players || []).some((id) => !/^[A-Z]+$/.test(id) && !ids.p[id]));
   if (need && !wide) { wide = true; client.players().then((r) => { ids.p = { ...ids.p, ...Object.fromEntries(Object.entries(r.data).map(([k, v]) => [k, v.slice(0, 3)])) }; push(); }, () => { setTimeout(() => (wide = false), 5 * 60e3); }); }
-  const old = first && first.w === w ? first : null, doc = buildDoc({ w, raw: S.raw, stats: X.stats[w], proj: X.proj[w], own: X.own[w], sc, ids, old }); if (X.proj[w]) doc.inj = injuries(X.proj[w]);
-  const res = { ...base.res, [w]: results(S.raw) }; for (const [k, v] of Object.entries(eng.weeks)) if (+k < w && v.raw) res[k] = results(v.raw);
+  const old = first && first.w === w ? first : null, doc = buildDoc({ w, raw, stats: X.stats[w], proj: X.proj[w], own: X.own[w], sc, ids, old }); if (X.proj[w]) doc.inj = injuries(X.proj[w]);
+  const res = { ...base.res, [w]: results(raw) }; for (const [k, v] of Object.entries(eng.weeks)) if (+k < w && v.raw) res[k] = results(v.raw);
   const br = X.br || base.br, idx = { ...base, cur: w, res, br, venue: (X.venue || {})[w], sched: { ...base.sched, ...X.sched }, proster: [...new Set((br.w || []).flatMap((m) => [m.t1, m.t2]).filter(Number.isInteger))].sort((a, b) => a - b), updated: new Date(S.lastOk).toISOString() };
   const a = JSON.stringify(doc), b = JSON.stringify({ ...idx, updated: 0 }), y = scrollY; D.put("weekly/w" + w, doc);
   const act = document.activeElement, sel = act && act.closest && act.closest("#team,#lgview") ? path(act) : null;

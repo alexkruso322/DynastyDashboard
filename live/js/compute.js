@@ -27,6 +27,9 @@ export function diff(prev, next) { // which players and teams moved since the la
   next.forEach((m) => { const o = old[m.roster_id]; if (!o) return; const a = teamTotal(o), b = teamTotal(m); if (a != null && b != null && r2(b - a)) T[m.roster_id] = r2(b - a); for (const [id, v] of Object.entries(m.players_points || {})) { const w = (o.players_points || {})[id]; if (num(w) != null && num(v) != null && r2(v - w)) P[id] = r2(v - w); } });
   return { players: P, teams: T, any: !!(Object.keys(P).length || Object.keys(T).length) };
 }
+// Did scores that were already on the board vanish? Corrections move a few numbers; they never blank half the league.
+const scored = (raw) => (raw || []).reduce((n, m) => n + Object.values(m.players_points || {}).filter((v) => v).length, 0);
+export const lostScores = (prev, next) => { const a = scored(prev); return a >= 10 && scored(next) < a / 2; };
 export function mergeSnaps(...lists) { // this browser's snapshots plus the recorder's, one per moment
   const m = new Map(); lists.flat().filter((s) => s && s.t && s.tot).forEach((s) => m.set(Math.round(s.t / 1e3), s)); return [...m.values()].sort((a, b) => a.t - b.t);
 }

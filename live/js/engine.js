@@ -1,6 +1,6 @@
 // Runs the live feed: what to fetch, how often, what changed, and what to remember.
-import { gameWindow } from "./windows.js";
-import { buildTeams, diff, mergeSnaps, teamTotal } from "./compute.js";
+import { gameWindow, showWeek } from "./windows.js?r=2";
+import { buildTeams, diff, lostScores, mergeSnaps, teamTotal } from "./compute.js?r=2";
 const HOT = 15 * 60e3, BEAT = 5 * 60e3;
 export class Engine extends EventTarget {
   constructor({ cfg, client, store, providers, clock = () => Date.now(), windowOf = gameWindow, hidden = () => document.hidden, online = () => navigator.onLine !== false, fetchImpl }) {
@@ -34,10 +34,11 @@ export class Engine extends EventTarget {
     try {
       if (!this.online()) throw Object.assign(new Error("You're offline"), { kind: "network" });
       const [st, lg, ro, us] = await Promise.all([this.client.state(manual), this.client.league(manual), this.client.rosters(manual), this.client.users(manual)]);
-      const live = st.data.season_type === "regular" && String(st.data.season) === String(lg.data.season), last = lg.data.settings.last_scored_leg || 1, wk = live ? st.data.week : last;
-      const rolled = s.week != null && s.week !== wk; s.season = lg.data.season; s.week = wk; s.inSeason = live; s.base = { league: lg.data, rosters: ro.data, users: us.data }; s.baseStale = [st, lg, ro, us].some((x) => x.stale);
+      const live = st.data.season_type === "regular" && String(st.data.season) === String(lg.data.season), last = lg.data.settings.last_scored_leg || 1, wk = live ? showWeek(st.data, new Date(this.clock())) : last;
+      const rolled = s.week != null && (s.week !== wk || String(s.season) !== String(lg.data.season)); s.season = lg.data.season; s.inSeason = live; s.nflWeek = live ? st.data.week : last; s.base = { league: lg.data, rosters: ro.data, users: us.data }; s.baseStale = [st, lg, ro, us].some((x) => x.stale);
       const raw = await this.client.matchups(wk); if (!Array.isArray(raw) || !raw.length) throw Object.assign(new Error(`Sleeper has no matchups for Week ${wk} yet`), { kind: "empty" });
-      const d = diff(rolled ? null : s.raw, raw), now = this.clock(), seen = !s.fromCache && s.lastOk; // moves since a saved copy aren't "just now"
+      if (!rolled && lostScores(s.raw, raw)) throw Object.assign(new Error("Sleeper sent back blank scores, so the last real ones are still up"), { kind: "blank" });
+      s.week = wk; const d = diff(rolled ? null : s.raw, raw), now = this.clock(), seen = !s.fromCache && s.lastOk; // moves since a saved copy aren't "just now"
       if (d.any && seen) { s.changed = { players: d.players, teams: d.teams, at: now }; s.hotUntil = now + HOT; }
       s.raw = raw; s.teams = buildTeams({ matchups: raw, ...s.base }); s.fromCache = false; s.lastOk = now; s.fails = 0; s.error = null;
       await this.store.set("last", { week: wk, season: s.season, raw }); await this.record(raw, d, now);

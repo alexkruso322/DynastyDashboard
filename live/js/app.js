@@ -1,5 +1,5 @@
 // The page: draws whatever the engine knows. It never fills a gap with a guess.
-import { CONFIG } from "./config.js"; import { Store } from "./store.js"; import { Sleeper } from "./sleeper.js"; import { Providers, KINDS } from "./providers.js"; import { Engine } from "./engine.js";
+import { CONFIG } from "./config.js"; import { Store } from "./store.js"; import { Sleeper } from "./sleeper.js"; import { Providers, KINDS } from "./providers.js"; import { Engine } from "./engine.js?r=2";
 import { rank, allPlay, addRec, winPct, started } from "./compute.js"; import { esc, MTPC, mtTeamCol, mtStadium, mtHelmet } from "./art.js"; import { LOGOS } from "./logos.js"; import { chart } from "./chart.js";
 const $ = (q) => document.querySelector(q), store = new Store(), client = new Sleeper({ api: CONFIG.api, leagueId: CONFIG.leagueId, ttl: CONFIG.ttl, store });
 const providers = new Providers([/* connect new sources here, see providers.js */]);

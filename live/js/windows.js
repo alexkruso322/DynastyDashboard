@@ -16,6 +16,13 @@ function dayWindows({ mo, d, wd }) { // [start, end] in minutes after midnight; 
   if (mo === 12 && d === 25 && !w.length) w.push([H(12, 55), late]);
   return w;
 }
+// Which week should be on screen? Sleeper's "week" moves on at midnight Eastern on Monday, sometimes with the last game still going, and it marks the week to look at separately ("display_week").
+// So the finished week stays up until Sleeper says to show the next one. The calendar checks both answers: never on to a new week before Tuesday 6 a.m., never stuck on an old one past Thursday 6 a.m.
+export function showWeek(st, now = new Date()) {
+  const w = +st.week, d = +st.display_week, s = /^(\d{4})-(\d\d)-(\d\d)$/.exec(st.season_start_date || ""); if (!(w > 1)) return w;
+  let cal = null, day = 0; if (s) { const t = eastern(new Date(+now - 6 * 3600e3)), a = new Date(Date.UTC(+s[1], +s[2] - 1, +s[3])), n = Math.round((Date.UTC(t.y, t.mo - 1, t.d) - a) / 864e5) + ((a.getUTCDay() + 5) % 7); cal = Math.floor(n / 7) + 1; day = ((n % 7) + 7) % 7; } // weeks run Tuesday to Monday; day 0 is Tuesday
+  if (cal === w - 1) return w - 1; if (d === w - 1 && !(cal === w && day >= 2)) return d; return w;
+}
 export function gameWindow(now = new Date()) {
   const t = eastern(now), y = eastern(new Date(+now - 864e5)); let next = null;
   const on = dayWindows(t).some(([a, b]) => t.min >= a && t.min < b) || dayWindows(y).some(([, b]) => t.min + 1440 < b);
