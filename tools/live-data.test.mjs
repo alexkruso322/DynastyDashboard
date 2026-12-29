@@ -18,4 +18,3 @@ test("this week's line in a player's game log", () => {
   const r = weekLog({ stats, sched, sc: { rush_yd: 0.1 }, raw: [{ players_points: { 9: 3.4 } }] }); assert.equal(r[9][0], "MIN"); assert.equal(r[9][1], 3.4); assert.equal(r[9][2], 50); assert.equal(r[8], undefined);
   assert.equal(weekLog({ stats, sched, sc: { rush_yd: 0.1 }, raw: [] })[9][1], 3);
 });
-test("targets travel with the week", () => { const raw = [{ roster_id: 1, matchup_id: 1, points: 0, players: ["9"], starters: ["9"], players_points: { 9: 0 } }], ids = { p: { 9: ["A B", "WR", "KC"] }, k: {}, d: {} }; assert.deepEqual(buildDoc({ w: 1, raw, stats: { 9: { stats: { gp: 1, off_snp: 9, rec: 2, rec_tgt: 5, rec_yd: 20 } } }, proj: {}, own: {}, sc: {}, ids }).tg, { 9: 5 }); });

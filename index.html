@@ -3117,47 +3117,6 @@ nav#tabs a[data-v="matchup"] svg{width:auto;aspect-ratio:3/2}
 .mt-match.std .td .td-in{gap:4px 12px;padding:7px 14px;grid-template-rows:auto 84px auto}.mt-match.std .td .td-w{font-size:clamp(30px,10.4vw,46px);line-height:1}.mt-match.std .td .td-face .av.pav{width:68px!important;height:68px!important}.mt-match.std .td .td-g{padding:4px 12px 5px}.mt-match.std .td .td-g>span{height:28px}.mt-match.std .td .td-g :is(em,small){margin-top:0}
 }
 @media (max-width:720px){.mt-match.std .reel .td-in{padding-top:4px;gap:1px 12px;grid-template-rows:auto 80px auto}.mt-match.std .reel .td-w{font-size:clamp(28px,9.8vw,44px)}}
-/* ===== player rows on Matchup and My Team: four plain lines in Inter. Name and score, position and projection, game, numbers.
-   Desktop and tablet only; phones keep the rows in pt.css ===== */
-@media (min-width:721px){
-.pr{--n:15px;--s:17px;--p:11px;--m:12px;--g:11px;--x:11px;--l:9px;--r1:19px;--r2:15px;--gp:6px;--r3:15px;--r4:15px;--hs:32px;--dim:#b4c2de}
-.mt .pr.pr{display:grid;grid-template-rows:var(--r1) var(--r2) calc(var(--r3) + var(--gp)) auto;align-content:center;align-items:center;gap:0;height:auto!important;min-height:0!important;padding:10px 8px!important;box-sizing:border-box;text-align:left;font-family:Inter}
-.pr>*{min-width:0}
-.pr .pr-n{grid-area:n;font-size:var(--n);line-height:var(--r1);letter-spacing:-.1px;white-space:nowrap;overflow:hidden}.mt .pr .pr-n b{font:600 1em/inherit Inter;line-height:inherit;color:#fff}.pr .pr-n .sn{display:none}
-.pr-m{grid-area:m;display:flex;align-items:center;gap:0;height:var(--r2);font:500 var(--m)/var(--r2) Inter;color:var(--dim);white-space:nowrap}.pr-m em{flex:none;font:600 1em Inter;font-style:normal;color:color-mix(in srgb,var(--pc) 72%,#fff)}.pr-m>i:not(.ij){flex:none;width:3px;height:3px;margin:0 5px;border-radius:50%;background:currentColor}.pr-m .fit{overflow:hidden}.pr-m .fit i{display:inline-block;width:3px;height:3px;margin:0 5px;border-radius:50%;background:currentColor;vertical-align:middle}
-.mt .pr .pr-m .ij{position:static;flex:none;margin:0 0 0 6px;font-size:9px;line-height:13px}
-.mt .pr.pr .mt-rv{grid-area:v;align-self:start;display:block;width:auto;height:auto;margin:0;padding:0;background:none!important;box-shadow:none!important;border-radius:0;font:600 var(--s)/var(--r1) Inter;letter-spacing:-.1px!important;font-variant-numeric:normal;text-align:right!important;color:#fff;white-space:nowrap}
-.mt .pr.pr .mt-rv small{display:block;margin:0;font:500 var(--p)/var(--r2) Inter;letter-spacing:0;color:var(--dim);opacity:1}
-.mt .pr.pr .mt-rv.good{color:#2fe0a0}.mt .pr.pr .mt-rv:is(.dnp,.s-pre,.s-no){color:#93a1bb}.mt .pr.pr .mt-rv.s-on small.lpj{color:#e2c98f!important}.mt .pr.pr .mt-rv.s-on:before{display:none}
-.pr-g{grid-area:g;align-self:end;font:500 var(--g)/var(--r3) Inter;color:var(--dim);white-space:nowrap;overflow:hidden}.pr-g>.fit{display:block;overflow:hidden}.pr-g i{display:inline-block;width:1px;height:.8em;margin:0 6px;background:rgba(255,255,255,.3)}
-.mt .pr .pr-g u.lv{font-weight:700;text-decoration:none;color:#ecd3a0!important}.pr-g u.lv:before{content:"";display:inline-block;width:.5em;height:.5em;margin-right:.45em;border-radius:50%;background:#e2c482;vertical-align:.08em;animation:wkon 2.4s ease-in-out infinite}
-.pr-s{grid-area:s;margin-top:2px;font:500 var(--x)/var(--r4) Inter;color:var(--dim)}.pr-s{text-wrap:balance}.pr-s>span{white-space:nowrap}.pr-s small{font-size:var(--l);letter-spacing:.1px}
-.mt .pr.pr .mt-fc,.mt .pr.pr .mt-fc .av.pav{width:var(--hs)!important;height:var(--hs)!important;margin:0!important}.mt .pr.pr .mt-fc{grid-area:f;align-self:center}
-@media (prefers-reduced-motion:reduce){.pr-g u.lv:before{animation:none}}
-/* Matchup: scores beside the position box, names on the outside, mirrored */
-.mt .mt-v{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:stretch;gap:0 5px;border:0;padding:0}
-.mt .mt-v>.mt-g{position:static;transform:none;align-self:start;justify-self:center;width:30px;height:30px;margin:12px 0 0;padding:0;border-radius:8px;font-size:11px;letter-spacing:-.2px;z-index:2}
-.mt .mt-vs2{display:grid;gap:3px}
-.mt .mt-vc.pr.pr{align-content:start}
-.mt .mt-vc.pr{grid-template-columns:var(--hs) minmax(0,1fr) auto;grid-template-areas:"n n v" "f m v" "f g g" "s s s";column-gap:6px}
-.mt .mt-vc.pr.r{grid-template-columns:auto minmax(0,1fr) var(--hs);grid-template-areas:"v n n" "v m f" "g g f" "s s s";text-align:right}
-.mt .mt-vc.pr.pr.r .mt-rv{text-align:left!important}.mt-vc.pr.r .pr-m{justify-content:flex-end}.mt .mt-vc.pr.r .mt-fc{justify-self:end}
-.mt .mt-vc.none{display:flex;align-items:center;justify-content:center;height:auto!important;min-height:52px!important;text-align:center}
-.mt .mt-vc.pl.pr{--h:60px;--e:calc(100% - 14px)}
-/* My Team */
-.mt .mt-r.pr{grid-template-columns:39px 38px minmax(0,1fr) auto;grid-template-areas:"b f n v" "b f m v" "b f g g" "b f s s";column-gap:9px;--hs:38px}
-.mt .mt-r.pr>.mt-g{grid-area:b;align-self:center;height:36px}
-@media (min-width:721px){
-.pr{--n:17px;--s:20px;--p:13px;--m:13.5px;--g:13px;--x:13px;--l:10.5px;--r1:22px;--r2:18px;--gp:4px;--r3:17px;--r4:17px;--hs:58px}
-.mt .mt-v{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:0 8px}.mt .mt-v>.mt-g{width:44px;height:40px;margin-top:11px;font-size:13px;border-radius:9px}
-.mt .mt-vc.pr{grid-template-areas:"f n v" "f m v" "f g g" "f s s";column-gap:14px}.mt .mt-vc.pr.r{grid-template-areas:"v n f" "v m f" "g g f" "s s f"}
-.mt .pr.pr{padding:9px 14px 9px 10px!important}.mt .mt-vc.pr.r{padding:9px 10px 9px 14px!important}
-.mt .mt-r.pr{grid-template-columns:48px 52px minmax(0,1fr) auto;column-gap:12px;--hs:52px}.mt .mt-r.pr>.mt-g{width:48px;height:42px}
-.mt .pr .pr-m .ij{font-size:10.5px;line-height:15px}
-}
-@media (min-width:721px) and (max-width:1110px){.pr{--n:16px;--s:19px}.mt .mt-vc.pr{--hs:50px;column-gap:10px}}
-@media (min-width:721px){.mt .mt-vc.pl.pr{--h:120px;--e:calc(100% - 60px)}}
-}
 /* ===== Dynasty Rankings on phones: plain title, one line of controls, a tier bar that stays put ===== */
 .dz-h,.dz-r,.dz-tj:not(:not([hidden])){display:none}
 .rx-bar.how{display:none}
@@ -3318,14 +3277,14 @@ background:linear-gradient(90deg,var(--pc,#5b6780) 4px,transparent 4px),linear-g
 @media (max-width:720px){.pf-tb.gl .tmc i{left:-11px}.pf-tb.gl .off .tmc{line-height:17px}.pf-tb.gl .off .tmc img{height:18px}.pf-tb.gl .off .pf-or{margin-top:1px;font-size:10.5px;line-height:11.5px}.pf-tb.gl .off .pf-or em{font-size:10px;line-height:11px}}
 .npf{margin:2px 0 14px;text-align:center;font-size:13.5px;line-height:1.6;color:#b4bdcc}.npf i{display:inline-block;width:1px;height:11px;margin:0 11px;background:rgba(255,255,255,.25);vertical-align:-1px}@media (max-width:640px){.npf i{margin:0 7px}}
 </style>
-<link rel="icon" type="image/png" href="brand/favicon.png?v=6743c28791"><link rel="apple-touch-icon" href="brand/icon-180.png?v=6743c28791"><link rel="manifest" href="brand/app.webmanifest"><meta name="theme-color" content="#10141f"><meta name="apple-mobile-web-app-title" content="Dynasty"><meta property="og:title" content="Dynasty Dashboard"><meta property="og:description" content="Live scores, matchups, rankings and stats for the league."><meta property="og:image" content="https://alexkruso322.github.io/DynastyDashboard/brand/share.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="brand/favicon.png?v=6dac0d7da1"><link rel="apple-touch-icon" href="brand/icon-180.png?v=6dac0d7da1"><link rel="manifest" href="brand/app.webmanifest"><meta name="theme-color" content="#10141f"><meta name="apple-mobile-web-app-title" content="Dynasty"><meta property="og:title" content="Dynasty Dashboard"><meta property="og:description" content="Live scores, matchups, rankings and stats for the league."><meta property="og:image" content="https://alexkruso322.github.io/DynastyDashboard/brand/share.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="site.css?v=6743c28791">
+<link rel="stylesheet" href="site.css?v=6dac0d7da1">
 </head>
 <body>
 <header class="top">
   <div class="hrow">
-    <div class="ttl"><h1><img class="logo" src="brand/logo.webp?v=6743c28791"\1 draggable="false"></h1><div class="sub">Phi Psi Sports Guys · 1QB · 2 Flex · 12 teams</div></div>
+    <div class="ttl"><h1><img class="logo" src="brand/logo.webp?v=6dac0d7da1"\1 draggable="false"></h1><div class="sub">Phi Psi Sports Guys · 1QB · 2 Flex · 12 teams</div></div>
     <div class="meta" id="meta"><span class="muted">Loading…</span></div>
   </div>
   <nav class="tabs" id="tabs" aria-label="Main">
@@ -3589,11 +3548,11 @@ const Engine = (() => {
 
 
 </script>
-<script src="photos-extra.js?v=6743c28791"></script><script src="photos.js?v=6743c28791"></script><script src="backgrounds.js?v=6743c28791"></script><script src="site.js?v=6743c28791"></script><script src="logos.js?v=6743c28791"></script>
-<script src="cstats-extra.js?v=6743c28791"></script>
-<script src="nflx.js?v=6743c28791"></script>
-<script src="nfladv.js?v=6743c28791"></script>
-<script src="ages.js?v=6743c28791"></script>
+<script src="photos-extra.js?v=6dac0d7da1"></script><script src="photos.js?v=6dac0d7da1"></script><script src="backgrounds.js?v=6dac0d7da1"></script><script src="site.js?v=6dac0d7da1"></script><script src="logos.js?v=6dac0d7da1"></script>
+<script src="cstats-extra.js?v=6dac0d7da1"></script>
+<script src="nflx.js?v=6dac0d7da1"></script>
+<script src="nfladv.js?v=6dac0d7da1"></script>
+<script src="ages.js?v=6dac0d7da1"></script>
 <script>
 (() => {
 "use strict";
@@ -4789,7 +4748,7 @@ function setPast(y) {
   PAST = y || null; try { if (PAST) sessionStorage.setItem("rhPast", PAST); else sessionStorage.removeItem("rhPast"); } catch (e) {}
   renderClassUi(); renderPast(); if (PAST && (location.hash || "").slice(1) !== "board") location.hash = "board";
 }
-async function loadRH() { if (RH) return RH; try { const r = await fetch("rookie-hist.json?v=6743c28791"); RH = await r.json(); } catch (e) { RH = {}; } return RH; }
+async function loadRH() { if (RH) return RH; try { const r = await fetch("rookie-hist.json?v=6dac0d7da1"); RH = await r.json(); } catch (e) { RH = {}; } return RH; }
 function renderPast() { rkDraw(); }
 // ---------- Draft insights (past classes 2022–2026) ----------
 let INS = { pos: "ALL", cls: ["2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"], src: "league", sel: {}, s3: "ALL" };
@@ -6232,27 +6191,8 @@ const wkLocked = (p) => !!(WK.idx && p && p.kind === "player" && teamSub === "no
 const wkPts = (v) => (v == null ? "–" : (+v).toFixed(2).replace(/0$/, "").replace(/\.0$/, ".0"));
 const wkOpp = (g, team) => (g[2] === nflAbbr(team) ? "vs " + g[1] : "@ " + g[2]);
 const wkScore = (g, team) => { const h = g[2] === nflAbbr(team), a = h ? g[4] : g[3], b = h ? g[3] : g[4]; return `${a > b ? "W" : a < b ? "L" : "T"} ${a}–${b} ${wkOpp(g, team)}`; };
-// his numbers for the week, read from the saved line: "29/35 CMP, 241 YD, 6 CAR, 16 YD". Zeros are left out, and a long line breaks between two numbers, never inside one
-// targets and carries come with the live week, or from his game log. If neither has them the line just leaves them off
-const wkLogS = (id, w) => { const v = lvRow(id); return v && v.wk === w ? v.s : nArr((lvLog(id).split(";").find((x) => x.startsWith(w + "|")) || "").split("|")[4] || ""); };
-const wkTgt = (id, w) => { const d = WK.d[w]; return (d && d.tg && d.tg[id]) || wkLogS(id, w)[NS.tgt] || null; };
-function wkStat(p, ln, w) {
-  const seg = String(ln || "").split(" · "), num = (t, r) => { const m = r.exec(t || ""); return m ? m[1].replace(/,/g, "") : null; }, n = (t, r) => +(num(t, r) || 0), Y = /(-?[\d,]+) (?:rush )?yds/, it = (v, l) => (v && v !== "0" ? [[String(v), l]] : []);
-  let L = [];
-  if (p.pos === "K") L = [["FG", /(\d+\/\d+) FG/], ["XP", /(\d+\/\d+) XP/]].flatMap(([l, r]) => it(num(ln, r), l));
-  else if (p.pos === "DEF") { const a = num(ln, /(\d+) pts allowed/); L = [...it(num(ln, /([\d.]+) sack/), "SACK"), ...it(num(ln, /(\d+) INT/), "INT"), ...it(num(ln, /(\d+) TD/), "TD"), ...(a != null ? [[a, "PTS ALLOWED"]] : [])]; }
-  else {
-    const pa = seg.find((t) => /^\d+\/\d+, /.test(t)), re = seg.find((t) => / rec\b/.test(t)), ru = seg.find((t) => / car\b| rush yds/.test(t)), td = (t) => it(n(t, /(\d+) TD/), "TD"), car = num(ru, /(\d+) car/) || (ru && wkLogS(wkId(p), w)[NS.ratt]) || null, c = n(re, /(\d+) rec/), tg = re ? wkTgt(wkId(p), w) : null;
-    const P = pa ? [[pa.split(",")[0], "CMP"], ...it(n(pa, Y), "YD"), ...td(pa), ...it(n(pa, /(\d+) INT/), "INT")] : [], C = ru ? [...it(car, "CAR"), ...it(n(ru, Y), car == null ? "RUSH YD" : "YD"), ...td(ru)] : [], R = re ? [...(tg && tg >= c ? [[`${c}/${tg}`, "REC"]] : it(c, "REC")), ...it(n(re, Y), "YD"), ...td(re)] : [];
-    L = p.pos === "QB" ? [...P, ...C, ...R] : p.pos === "RB" ? [...C, ...R, ...P] : [...R, ...C, ...P]; if (!L.length && re) L = [["0", "REC"]];
-  }
-  return L.map(([v, l], i) => `<span>${esc(v)} <small>${l}</small>${i < L.length - 1 ? "," : ""}</span>`).join(" ");
-}
-// phones keep their own rows: short names, boxed Broadcast points and one stat line. Desktop uses the four-line rows below
-const mtPhone = () => innerWidth <= 720;
-{ let ph = mtPhone(); addEventListener("resize", () => { if (mtPhone() === ph) return; ph = !ph; if (LG) renderTeam(); }); }
 // the phone stat line, read from the same saved line the desktop shows: one group per kind of play, never added together. "2 REC, 12 YDS" then "1 CAR, 8 YDS"
-function wkStatP(p, ln, w) {
+function wkStat(p, ln, w) {
   const seg = String(ln || "").split(" · "), num = (t, r) => { const m = r.exec(t || ""); return m ? m[1].replace(/,/g, "") : null; }, Y = /(-?[\d,]+) (?:rush )?yds/, n = (t, r) => +(num(t, r) || 0), td = (t) => (n(t, /(\d+) TD/) ? [`${n(t, /(\d+) TD/)} TD`] : []);
   if (p.pos === "K") { const L = [["FG", /(\d+\/\d+) FG/], ["XP", /(\d+\/\d+) XP/]].map(([l, r]) => { const v = num(ln, r); return v ? `${v} ${l}` : ""; }).filter(Boolean); return L.length ? [L.join(", ")] : []; }
   if (p.pos === "DEF") return [[`${num(ln, /([\d.]+) sack/) || 0} SACK`, `${n(ln, /(\d+) INT/)} INT`, ...td(ln)].join(", ")];
@@ -6275,7 +6215,7 @@ function wkRow(p, w) { // what one player did, or will do, in week w
   // one line for the game, with his numbers after it once he has played; `two` splits it for the phone matchup
   const line = g ? (started ? (g[5] ? (g[5] === 1 ? b : esc(wkScore(g, team))) : `Started ${wkOpp(g, team)}`) : a) : a;
   const full = started ? `${line}${ln || g[5] === 2 ? `<span class="mt-ln"><i></i>${ln ? esc(ln) : "Did not play"}</span>` : ""}` : line;
-  return { a, b, line, full, two: `<span class="fit" data-fm=".78">${!g || !started ? String(line).replace(/ AM /, "a ").replace(/ PM /, "p ") : g[5] === 1 ? `<u class="lv">${esc(String(g[6]).replace(/ - /, " "))}</u> ${esc(wkScore(g, team).slice(2))}` : line}</span>`, twop: `<span class="fit" data-fm=".8">${!g || !started ? String(line).replace(/ AM /, "a ").replace(/ PM /, "p ") : g[5] === 1 ? `<u class="lv">${esc(String(g[6]).replace(/ - /, " "))}</u> ${esc(wkScore(g, team).split(" ")[1])}` : line}</span>`, stp: started && (ln || g[5] === 2) ? (ln ? wkStatP(p, ln, w) : ["Did not play"]) : [], st: started && (ln || g[5] === 2) ? (ln ? wkStat(p, ln, w) : "<span>Did not play</span>") : "", tip: started && ln ? ln : "", pts, pj, over: !!g && g[5] === 2, live: !!started && g[5] !== 2, bye: g === null };
+  return { a, b, line, full, two: `<span class="fit" data-fm=".8">${!g || !started ? String(line).replace(/ AM /, "a ").replace(/ PM /, "p ") : g[5] === 1 ? `<u class="lv">${esc(String(g[6]).replace(/ - /, " "))}</u> ${esc(wkScore(g, team).split(" ")[1])}` : line}</span>`, st: started && (ln || g[5] === 2) ? (ln ? wkStat(p, ln, w) : ["Did not play"]) : [], tip: started && ln ? ln : "", pts, pj, over: !!g && g[5] === 2, live: !!started && g[5] !== 2, bye: g === null };
 }
 const wkExp = (p, w) => (WK.d[w] ? pjLive(p, w).m : 0);
 // the small number under his points: his projection, live while his game is on
@@ -6309,8 +6249,8 @@ function mtSeasonCells(p) {
   if (p.kind === "rookie") { const c = cstatsFor(p.pkey), y = c && c[1] && c[1][c[1].length - 1], n = (v) => (+v || 0).toLocaleString(); if (!y) return null; return p.pos === "QB" ? [["Pass", n(y[5])], ["TD", n(y[6])]] : p.pos === "RB" ? [["Rush", n(y[9])], ["TD", n(y[10])]] : [["Rec yds", n(y[12])], ["TD", n(y[13])]]; }
   const L = nflLeagueRow(p.id); return L && L.fp26 != null ? [["Points", f1(L.fp26)], ...(L.rk26 ? [["Rank", p.pos + L.rk26]] : [])] : null;
 }
-// phones: one classic roster row, the same everywhere: spot button, headshot, name, game, points
-function mtRowP(p, R, z, past) {
+// one classic roster row, the same everywhere: spot button, headshot, name, game, points
+function mtRow(p, R, z, past) {
   const f = past ? { html: "", isNew: false } : mtFlags(p, R), l = mtLook(p), now = !!past || R.mode === "now", x = now ? wkRow(p, past || wkCur()) : null, inj = past ? "" : mtInj(p), lbl = isSlot(z) ? (z.startsWith("FLEX") ? "FLX" : SLOT_LABEL[z]) : p.pos; // under Bench, Taxi and IR the box says what he plays, in his position's color
   const lock = !past && now && wkLocked(p), [a0, b0] = x && x.a ? [x.full, ""] : mtLines(p), line = x && x.a ? x.full : p.kind === "rookie" ? `${esc(p.team || "")} · Pick ${esc(p.slot)}` : b0, cells = x && x.a ? "" : mtCells(mtSeasonCells(p));
   let v = "", v2 = ""; if (x) { v = wkPts(x.pts); v2 = wkSub(p, x, past || wkCur()); } else if (!now) { const L = nflLeagueRow(p.id), q = L ? [L.fp26, L.gp26] : WK.idx && WK.idx.ssn[wkId(p)]; v = q && q[1] ? (q[0] / q[1]).toFixed(1) : "–"; }
@@ -6319,24 +6259,8 @@ function mtRowP(p, R, z, past) {
   return `<div class="mt-r${plCls(p, !isSlot(z))}${x && x.a ? " wk" : ""}${past ? "" : " mtp"}${selChip === p.id ? " sel" : ""}${f.isNew ? " new" : ""}${lock ? " lk" : ""}${x && x.live ? " onair" : ""}" data-id="${esc(p.id)}"${mtOpen(p)} tabindex="0" style="--pc:${MTPC[p.pos]}${plSt(p)}">
     ${past ? `<span class="${cls}">${lbl}</span>` : `<button class="${cls}" data-grip="${esc(p.id)}" aria-label="${lock ? `${esc(p.name)} is locked` : `Move ${esc(p.name)}`}" title="${lock ? "Locked: his game has started" : "Tap, then tap where he goes. Or drag."}">${lock ? MTLOCK : ""}${lbl}</button>`}
     <span class="mt-fc">${rosterFace(p).replace(/ data-open="[^"]*"/, "").replace(/ title="[^"]*"/, "")}</span>
-    <div class="mt-rn"><div class="mt-n1 fit"><b>${esc(p.name)}</b>${isSlot(z) && z.startsWith("FLEX") ? `<em class="ptag">${esc(p.pos)}</em>` : ""}${inj}${f.html}</div><span class="mt-l1 fit" data-fm=".88">${a0}</span>${x && x.stp && x.stp.length ? `<span class="mt-sl">${x.stp.map((t) => `<span>${t}</span>`).join("")}</span>` : ""}<span class="mt-l2 fit">${b0}</span><span class="mt-l3 fit" data-fm=".88"${x && x.tip ? ` title="${esc(x.tip)}"` : ""}>${line}</span></div>
+    <div class="mt-rn"><div class="mt-n1 fit"><b>${esc(p.name)}</b>${isSlot(z) && z.startsWith("FLEX") ? `<em class="ptag">${esc(p.pos)}</em>` : ""}${inj}${f.html}</div><span class="mt-l1 fit" data-fm=".88">${a0}</span>${x && x.st && x.st.length ? `<span class="mt-sl">${x.st.map((t) => `<span>${t}</span>`).join("")}</span>` : ""}<span class="mt-l2 fit">${b0}</span><span class="mt-l3 fit" data-fm=".88"${x && x.tip ? ` title="${esc(x.tip)}"` : ""}>${line}</span></div>
     ${cells}<span ${wkBoxAt(p, x)}>${v}${v2}</span></div>`;
-}
-// the four lines every desktop player row shares: name and score, position and projection, game, numbers (styles in pr.css)
-const prSc = (v) => (v == null ? "–" : (+v).toFixed(2));
-const prBody = (o) => `<span class="mt-n1 pr-n fit" data-fm=".72">${o.name}</span><span class="pr-m"><em style="--pc:${MTPC[o.p.pos] || "#c9d1de"}">${esc(o.p.pos)}</em>${o.sub ? `<i></i><span class="fit">${o.sub}</span>` : ""}${o.inj || ""}</span><span ${o.box}>${o.v}${o.pj || "<small>&nbsp;</small>"}</span><span class="pr-g">${o.game || ""}</span>${o.st ? `<span class="pr-s">${o.st}</span>` : ""}`;
-// one classic roster row, the same everywhere: spot button, headshot, name, game, points
-function mtRow(p, R, z, past) {
-  if (mtPhone()) return mtRowP(p, R, z, past);
-  const f = past ? { html: "", isNew: false } : mtFlags(p, R), l = mtLook(p), now = !!past || R.mode === "now", x = now ? wkRow(p, past || wkCur()) : null, inj = past ? "" : mtInj(p), lbl = isSlot(z) ? (z.startsWith("FLEX") ? "FLX" : SLOT_LABEL[z]) : p.pos; // under Bench, Taxi and IR the box says what he plays, in his position's color
-  const lock = !past && now && wkLocked(p), wk = !!(x && x.a), [a0, b0] = wk ? [x.two, p.team && p.pos !== "DEF" ? esc(p.team) : ""] : mtLines(p);
-  let v = "", v2 = ""; if (x) { v = prSc(x.pts); v2 = wkSub(p, x, past || wkCur()); } else if (!now) { const L = nflLeagueRow(p.id), q = L ? [L.fp26, L.gp26] : WK.idx && WK.idx.ssn[wkId(p)]; v = q && q[1] ? (q[0] / q[1]).toFixed(1) : "–"; }
-  
-  const cls = `mt-g p-${isSlot(z) ? (z.startsWith("FLEX") ? "FLX" : SLOT_LABEL[z]) : `${p.pos} pbx`}`;
-  return `<div class="mt-r pr${plCls(p, !isSlot(z))}${wk ? " wk" : ""}${past ? "" : " mtp"}${selChip === p.id ? " sel" : ""}${f.isNew ? " new" : ""}${lock ? " lk" : ""}${x && x.live ? " onair" : ""}" data-id="${esc(p.id)}"${mtOpen(p)} tabindex="0" style="--pc:${MTPC[p.pos]}${plSt(p)}">
-    ${past ? `<span class="${cls}">${lbl}</span>` : `<button class="${cls}" data-grip="${esc(p.id)}" aria-label="${lock ? `${esc(p.name)} is locked` : `Move ${esc(p.name)}`}" title="${lock ? "Locked: his game has started" : "Tap, then tap where he goes. Or drag."}">${lock ? MTLOCK : ""}${lbl}</button>`}
-    <span class="mt-fc">${rosterFace(p).replace(/ data-open="[^"]*"/, "").replace(/ title="[^"]*"/, "")}</span>
-    ${prBody({ p, name: `<b>${esc(p.name)}</b>${f.html}`, sub: wk ? b0 : p.pos === "DEF" ? "" : b0, inj, box: wkBoxAt(p, x), v, pj: v2, game: a0, st: wk ? x.st : "" })}</div>`;
 }
 const mtHead = (t, s) => `<div class="mt-h"><h3>${t}</h3>${s ? `<span>${s}</span>` : ""}</div>`;
 function mtRail(r, n, tone) { return `<span class="mt-rail" role="img" aria-label="${ord(r)} of ${n}">${Array.from({ length: n }, (_, i) => `<i${i + 1 === r ? ` class="on ${tone || (r <= n / 3 ? "g" : r <= (2 * n) / 3 ? "m" : "b")}"` : ""}></i>`).join("")}</span>`; }
@@ -6768,8 +6692,7 @@ function mtMatchup(R, w, rid = LG.myRid) {
   const PO = { QB: 0, RB: 1, WR: 2, TE: 3, K: 4, DEF: 5 }, srt = (l) => l.slice().sort((a, b) => (PO[a.pos] ?? 9) - (PO[b.pos] ?? 9) || (d.pts[wkId(b)] || 0) - (d.pts[wkId(a)] || 0) || (d.pj[wkId(b)] || 0) - (d.pj[wkId(a)] || 0));
   const num = (p) => { const x = p && wkRow(p, w); return x && x.pts != null ? +x.pts : null; };
   const cell = (p, them, lose, win, flx) => { if (!p) return `<div class="mt-vc pl q${them ? " r" : ""} none"><span class="mt-vt">Empty</span></div>`; const l = mtLook(p), x = wkRow(p, w) || {}, inj = w === wkCur() ? mtInj(p) : "";
-    if (mtPhone()) return `<div class="mt-vc${plCls(p, flx === undefined)}${them ? " r" : ""}${x.live ? " onair" : ""}"${mtOpen(p)} tabindex="0" style="--pc:${MTPC[p.pos] || "#c9d1de"}"><span class="mt-fc">${rosterFace(p).replace(/ title="[^"]*"/, "")}<em class="ps">${esc(p.pos)}</em>${inj}</span><span class="mt-vt"><span class="mt-n1 fit"><b><span class="fn">${esc(p.name)}</span><span class="sn">${esc(mtShort(p))}</span></b><em class="ptag${flx ? " fx" : ""}">${esc(p.pos)}</em>${inj}</span><span class="mt-l3 fit" data-fm=".78"${x.tip ? ` title="${esc(x.tip)}"` : ""}>${x.full || ""}</span><span class="mt-l4">${x.twop || ""}</span></span>${wkStHtml(x.stp)}<span ${wkBoxAt(p, x)}>${wkPts(x.pts)}${wkSub(p, x, w) || "<small>&nbsp;</small>"}</span></div>`;
-    return `<div class="mt-vc pr${plCls(p, flx === undefined)}${them ? " r" : ""}${x.live ? " onair" : ""}"${mtOpen(p)} tabindex="0" style="--pc:${MTPC[p.pos] || "#c9d1de"}"><span class="mt-fc">${rosterFace(p).replace(/ title="[^"]*"/, "")}</span>${prBody({ p, name: `<b><span class="fn">${esc(p.name)}</span><span class="sn">${esc(mtShort(p))}</span></b>`, sub: p.team && p.pos !== "DEF" ? esc(p.team) : "", inj, box: wkBoxAt(p, x), v: prSc(x.pts), pj: wkSub(p, x, w), game: x.two || "", st: x.st })}</div>`; };
+    return `<div class="mt-vc${plCls(p, flx === undefined)}${them ? " r" : ""}${x.live ? " onair" : ""}"${mtOpen(p)} tabindex="0" style="--pc:${MTPC[p.pos] || "#c9d1de"}"><span class="mt-fc">${rosterFace(p).replace(/ title="[^"]*"/, "")}<em class="ps">${esc(p.pos)}</em>${inj}</span><span class="mt-vt"><span class="mt-n1 fit"><b><span class="fn">${esc(p.name)}</span><span class="sn">${esc(mtShort(p))}</span></b><em class="ptag${flx ? " fx" : ""}">${esc(p.pos)}</em>${inj}</span><span class="mt-l3 fit" data-fm=".78"${x.tip ? ` title="${esc(x.tip)}"` : ""}>${x.full || ""}</span><span class="mt-l4">${x.two || ""}</span></span>${wkStHtml(x.st)}<span ${wkBoxAt(p, x)}>${wkPts(x.pts)}${wkSub(p, x, w) || "<small>&nbsp;</small>"}</span></div>`; };
   const rows = SLOTS.map((s, i) => { const a = mine[i], b = B.st[i], x = num(a), y = num(b), both = x != null && y != null, k = s.startsWith("FLEX") ? "FLX" : SLOT_LABEL[s]; return `<div class="mt-v">${cell(a, false, both && x < y, both && x > y, k === "FLX")}<span class="mt-g p-${k}">${k}</span>${cell(b, true, both && y < x, both && y > x, k === "FLX")}</div>`; }).join("");
   // bench, taxi squad and injured reserve, each facing off by position; when one side runs out at a spot, that half stays blank.
   // Sleeper only says who is on taxi right now, so a finished week keeps everyone who didn't start in one list
@@ -10139,6 +10062,6 @@ renderBoard(); $("#srcs").innerHTML = emptyState();
   addEventListener("keydown", (ev) => { if ((ev.key === "Enter" || ev.key === " ") && !ev.repeat && document.activeElement !== document.body) { const e = pick(document.activeElement); if (e) kill(draw(e), false); } }, true);
 })();
 </script>
-<script type="module" src="live.js?v=6743c28791"></script>
+<script type="module" src="live.js?v=6dac0d7da1"></script>
 </body>
 </html>

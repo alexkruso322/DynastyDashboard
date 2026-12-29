@@ -20,13 +20,13 @@ export const results = (raw) => Object.fromEntries(raw.map((m) => { const o = op
 // who is hurt right now: Sleeper sends every player's status along with his projection
 export const injuries = (proj) => Object.fromEntries(Object.entries(proj || {}).filter(([, x]) => x.player && x.player.injury_status && (x.player.team || x.team)).map(([id, x]) => [id, x.player.injury_status]));
 export function buildDoc({ w, raw, stats, proj, own, sc, ids, old }) { // "old" fills in a stat line only while its source hasn't answered yet
-  const did = maker(ids), d = { w, t: {}, pts: {}, pj: {}, ln: {}, own: {}, n: {}, c: {}, tg: {} }, of = opp(raw);
+  const did = maker(ids), d = { w, t: {}, pts: {}, pj: {}, ln: {}, own: {}, n: {}, c: {} }, of = opp(raw);
   for (const m of raw) {
     const o = of(m), pl = (m.players || []).map(String); d.t[String(m.roster_id)] = { p: tot(m), o: o ? o.roster_id : null, st: (m.starters || []).map((x) => (String(x) !== "0" ? did(x) : "")), pl: pl.map(did) };
     for (const i of pl) {
       const k = did(i), def = /^[A-Z]+$/.test(i), q = ids.p[i] || (old && old.n[k]) || ["Player " + i, "", ""], pos = def ? "DEF" : q[1], x = stats && stats[i], z = proj && proj[i], s = (x && x.stats) || {};
       d.pts[k] = (m.players_points || {})[i] ?? 0; d.n[k] = [def && old && old.n[k] ? old.n[k][0] : def && ids.d[i] ? ids.d[i] : q[0], pos, def ? i : (z && z.team) || (x && x.team) || q[2] || ""];
-      if (stats) { const L = s.off_snp || s.gp || pos === "K" || pos === "DEF" ? (Object.keys(s).length ? line(s, pos) : "") : ""; if (L) { d.ln[k] = L; d.c[k] = cells(s, pos); if (s.rec_tgt) d.tg[k] = Math.round(s.rec_tgt); } } else if (old && old.ln[k]) { d.ln[k] = old.ln[k]; if (old.c[k]) d.c[k] = old.c[k]; if (old.tg && old.tg[k]) d.tg[k] = old.tg[k]; }
+      if (stats) { const L = s.off_snp || s.gp || pos === "K" || pos === "DEF" ? (Object.keys(s).length ? line(s, pos) : "") : ""; if (L) { d.ln[k] = L; d.c[k] = cells(s, pos); } } else if (old && old.ln[k]) { d.ln[k] = old.ln[k]; if (old.c[k]) d.c[k] = old.c[k]; }
       if (proj) { if (z && z.stats && Object.keys(z.stats).length) d.pj[k] = r1(score(z.stats, sc)); } else if (old && old.pj[k] != null) d.pj[k] = old.pj[k];
       if (own) { if (own[i]) d.own[k] = [up(own[i].owned), up(own[i].started)]; } else if (old && old.own[k]) d.own[k] = old.own[k];
     }
