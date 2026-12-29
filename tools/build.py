@@ -30,9 +30,8 @@ window.addEventListener("dd-status", () => renderRefresh());
 sub('Open the board from its claude.ai link while signed in.', 'Try reloading the page.'); sub("Ask Claude to pull your Sleeper rosters.", 'Try reloading the page.')
 sub("Reset to Claude's plan", 'Reset placements')
 rex(r'    <h2 class="sec" style="margin-top:26px">Add a source</h2>\n    <p class="lead">[^\n]*\n', ''); sub('id="addbox"', 'id="addbox" hidden')
-# ---- 3. leave out league money ----
-rex(r'const H_BUYIN = \{[^\n]*\};', 'const H_BUYIN = {};'); rex(r'// Extra money paid into[^\n]*\nconst H_EXTRA = \{[^\n]*\};\n//[^\n]*\n', 'const H_EXTRA = {};\n')
-sub(', ["money", "Money"]', '', 2); sub(' money: hsMoney,', ''); rex(r'// ---- 5\. money ----.*?(?=// ---- 6\. )', '', flags=re.S)
+# ---- 3. league money: the owner asked for the Money tab on the site (Dec 29, 2026). It stays out of the other history tabs ----
+rex(r'// Extra money paid into[^\n]*\n', '')
 rex(r'<div class="hs-pz"><span>Prize</span>.*?</b></div>', ''); sub(', ["Net money", "", "lb:net", k === "net"]]', ']'); sub(', `<b class="${hsUp(a.net)}">${hUsd(a.net, true)}</b>`] })), "lb")', '] })), "lb")')
 sub(', ["Net money", hUsd(me.net, true), rk((a) => a.net)]]', ']'); sub(' Net money covers paid-out seasons.', ''); sub(' ["Net money", a.net, x.net, (v) => hUsd(v, true)],', '')
 rex(r'\$\{stat\("Net money".*?hsUp\(a\.net\)\)\}', ''); sub('["Lineup", "m0"], ["Money"]]', '["Lineup", "m0"]]'); rex(r', m\.by\[f\.y\]\.done \? `<b class.*?Pending</span>`\] \}\)\)\);', '] })));'); sub('hs-strip six"', 'hs-strip five"')

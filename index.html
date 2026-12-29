@@ -3331,14 +3331,14 @@ background:linear-gradient(90deg,var(--pc,#5b6780) 4px,transparent 4px),linear-g
 @media (max-width:720px){.pf-tb.gl .tmc i{left:-11px}.pf-tb.gl .off .tmc{line-height:17px}.pf-tb.gl .off .tmc img{height:18px}.pf-tb.gl .off .pf-or{margin-top:1px;font-size:10.5px;line-height:11.5px}.pf-tb.gl .off .pf-or em{font-size:10px;line-height:11px}}
 .npf{margin:2px 0 14px;text-align:center;font-size:13.5px;line-height:1.6;color:#b4bdcc}.npf i{display:inline-block;width:1px;height:11px;margin:0 11px;background:rgba(255,255,255,.25);vertical-align:-1px}@media (max-width:640px){.npf i{margin:0 7px}}
 </style>
-<link rel="icon" type="image/png" href="brand/favicon.png?v=1970b1a8f2"><link rel="apple-touch-icon" href="brand/icon-180.png?v=1970b1a8f2"><link rel="manifest" href="brand/app.webmanifest"><meta name="theme-color" content="#10141f"><meta name="apple-mobile-web-app-title" content="Dynasty"><meta property="og:title" content="Dynasty Dashboard"><meta property="og:description" content="Live scores, matchups, rankings and stats for the league."><meta property="og:image" content="https://alexkruso322.github.io/DynastyDashboard/brand/share.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="brand/favicon.png?v=bc927615a9"><link rel="apple-touch-icon" href="brand/icon-180.png?v=bc927615a9"><link rel="manifest" href="brand/app.webmanifest"><meta name="theme-color" content="#10141f"><meta name="apple-mobile-web-app-title" content="Dynasty"><meta property="og:title" content="Dynasty Dashboard"><meta property="og:description" content="Live scores, matchups, rankings and stats for the league."><meta property="og:image" content="https://alexkruso322.github.io/DynastyDashboard/brand/share.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="site.css?v=1970b1a8f2">
+<link rel="stylesheet" href="site.css?v=bc927615a9">
 </head>
 <body>
 <header class="top">
   <div class="hrow">
-    <div class="ttl"><h1><img class="logo" src="brand/logo.webp?v=1970b1a8f2"\1 draggable="false"></h1><div class="sub">Phi Psi Sports Guys · 1QB · 2 Flex · 12 teams</div></div>
+    <div class="ttl"><h1><img class="logo" src="brand/logo.webp?v=bc927615a9"\1 draggable="false"></h1><div class="sub">Phi Psi Sports Guys · 1QB · 2 Flex · 12 teams</div></div>
     <div class="meta" id="meta"><span class="muted">Loading…</span></div>
   </div>
   <nav class="tabs" id="tabs" aria-label="Main">
@@ -3602,11 +3602,11 @@ const Engine = (() => {
 
 
 </script>
-<script src="photos-extra.js?v=1970b1a8f2"></script><script src="photos.js?v=1970b1a8f2"></script><script src="backgrounds.js?v=1970b1a8f2"></script><script src="site.js?v=1970b1a8f2"></script><script src="logos.js?v=1970b1a8f2"></script>
-<script src="cstats-extra.js?v=1970b1a8f2"></script>
-<script src="nflx.js?v=1970b1a8f2"></script>
-<script src="nfladv.js?v=1970b1a8f2"></script>
-<script src="ages.js?v=1970b1a8f2"></script>
+<script src="photos-extra.js?v=bc927615a9"></script><script src="photos.js?v=bc927615a9"></script><script src="backgrounds.js?v=bc927615a9"></script><script src="site.js?v=bc927615a9"></script><script src="logos.js?v=bc927615a9"></script>
+<script src="cstats-extra.js?v=bc927615a9"></script>
+<script src="nflx.js?v=bc927615a9"></script>
+<script src="nfladv.js?v=bc927615a9"></script>
+<script src="ages.js?v=bc927615a9"></script>
 <script>
 (() => {
 "use strict";
@@ -4767,7 +4767,7 @@ function setPast(y) {
   PAST = y || null; try { if (PAST) sessionStorage.setItem("rhPast", PAST); else sessionStorage.removeItem("rhPast"); } catch (e) {}
   renderClassUi(); renderPast(); if (PAST && (location.hash || "").slice(1) !== "board") location.hash = "board";
 }
-async function loadRH() { if (RH) return RH; try { const r = await fetch("rookie-hist.json?v=1970b1a8f2"); RH = await r.json(); } catch (e) { RH = {}; } return RH; }
+async function loadRH() { if (RH) return RH; try { const r = await fetch("rookie-hist.json?v=bc927615a9"); RH = await r.json(); } catch (e) { RH = {}; } return RH; }
 function renderPast() { rkDraw(); }
 // ---------- Draft insights (past classes 2022–2026) ----------
 let INS = { pos: "ALL", cls: ["2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"], src: "league", sel: {}, s3: "ALL" };
@@ -7889,7 +7889,7 @@ const HISTDATA = {"meta":{"slots":{"2021":{"1":2,"2":12,"3":3,"4":4,"5":1,"6":9,
 // Raw data: HISTDATA (inlined at build: seasons 2021-2026 snapshot + player list), optionally
 // overridden for the live season by the db doc hist/current (same format, own px list).
 let hTrN = 15, HISTCUR = null, HX = null, hSub = "over", hSeason = null, hWeek = null, hBox = null, hTradeF = { season: "all", owner: "all", sort: "new" }, hDraftS = null, hH2H = null, hSort = { k: "titles", d: -1 };
-const H_SUBS = [["overview", "Overview"], ["trophy", "Trophy room"], ["seasons", "Seasons"], ["power", "Power curve"], ["trades", "Trades"], ["grades", "Report cards"], ["h2h", "Head-to-head"], ["drafts", "Drafts"], ["records", "Records"]];
+const H_SUBS = [["overview", "Overview"], ["trophy", "Trophy room"], ["seasons", "Seasons"], ["power", "Power curve"], ["trades", "Trades"], ["grades", "Report cards"], ["h2h", "Head-to-head"], ["drafts", "Drafts"], ["records", "Records"], ["money", "Money"]];
 const hNorm = (n) => String(n || "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g, "").replace(/[^a-z0-9]/g, "");
 let PF_IX = null;
 function pfResolve(name) {
@@ -8059,7 +8059,7 @@ function hOwnerTag(H, uid, extra = "") { const me = uid === H.me; return `<span 
 /*HS-JS*/
 // ===== League History: 14 tabs. Header, rows, menus and brackets share My Team / My League styles. =====
 const HS = { y: null, m: null, cmp: null, a: null, b: null, iso: null, box: null, wk: null, wm: "s", op: {}, rg: "game", dc: "pos", pos: "ALL", wy: "all", heat: "pow", lb: { k: "titles", d: -1 }, n: 12 };
-const HS_TABS = [["over", "Overview"], ["champs", "Champions"], ["seasons", "Seasons"], ["playoffs", "Playoffs"], ["trades", "Trades"], ["drafts", "Drafts"], ["managers", "Managers"], ["rivals", "Rivalries"], ["records", "Records"], ["players", "Players"], ["waivers", "Waivers"], ["power", "Power & Luck"], ["coach", "Coaching"]];
+const HS_TABS = [["over", "Overview"], ["champs", "Champions"], ["seasons", "Seasons"], ["playoffs", "Playoffs"], ["money", "Money"], ["trades", "Trades"], ["drafts", "Drafts"], ["managers", "Managers"], ["rivals", "Rivalries"], ["records", "Records"], ["players", "Players"], ["waivers", "Waivers"], ["power", "Power & Luck"], ["coach", "Coaching"]];
 // ---- small pieces ----
 const hsCup = (n = 18) => `<svg class="hs-cup" viewBox="0 0 24 24" width="${n}" height="${n}" aria-hidden="true"><path d="M6.5 3h11v2H21v3.2A4.3 4.3 0 0 1 16.9 12.5 5.3 5.3 0 0 1 13.2 15v2.8H16V21H8v-3.2h2.8V15a5.3 5.3 0 0 1-3.7-2.5A4.3 4.3 0 0 1 3 8.200V5h3.500zm0 4H5v1.200c0 .9.6 1.7 1.5 2zm11 0v3.200c.9-.3 1.5-1.1 1.5-2V7z" fill="currentColor"/></svg>`;
 const hsMd = (n) => `<i class="hs-md g${n}" title="${["", "Champion", "Runner-up", "Third place"][n]}">${n}</i>`;
@@ -8272,6 +8272,42 @@ function hsPlayoffs(H) {
   ${hsSec("Playoff résumés", "Every game in the winners bracket, placement games included. Difference compares playoff scoring with the regular season.", tbl)}
   <div class="hs-2">${hsSec("Biggest upsets", "Ranked by seed gap", ups.map((x) => li(x.y, H.uidOf(x.y, x.w), `${ord(sd(x.y, x.w))} seed beat ${ord(sd(x.y, x.l))} seed ${esc(H.nmR(x.y, x.l))} · ${rd(x)}`, `${hPts(x.ws)}–${hPts(x.ls)}`)).join(""))}${hsSec("Top seeds knocked out early", "A top-two seed that lost its first game", ch.reverse().map(([yy, t, f]) => li(yy, t.uid, `${hsWL(t.w, t.l)}, ${ord(t.seed)} seed · lost to ${esc(H.nmR(yy, f.w))}`, `${hPts(f.ls)}–${hPts(f.ws)}`)).join("") || `<p class="mt-none">It hasn't happened.</p>`)}</div>`;
 }
+// ---- 5. money ----
+function hsMoney(H) {
+  const { owners, rows } = histMoney(H), M = owners.slice().sort((a, b) => b.sNet - a.sNet || b.won - a.won), D = rows.filter((r) => r.done), L = rows.find((r) => !r.done), me = M.find((a) => a.uid === H.me), $ = (v) => "$" + Math.round(v).toLocaleString(), LY = L ? L.y : D[D.length - 1].y, pot = L || D[D.length - 1], thru = D[D.length - 1].y;
+  const cell = (l, v, s, c = "") => `<div class="mt-sm"><span>${l}</span><b class="${c}">${v}</b><em>${s}</em></div>`;
+  const strip = me ? `<div class="mt-season hs-strip">${cell("Your net", hUsd(me.sNet, true), `through ${thru}`, hsUp(me.sNet))}${cell("Paid in", $(me.sPaid), L && me.pending ? `plus ${$(me.pending)} for ${L.y}` : "all time")}${cell("Won", $(me.won), [me.firsts && `${me.firsts} title${me.firsts > 1 ? "s" : ""}`, me.seconds && `${me.seconds} second`, me.thirds && `${me.thirds} third`].filter(Boolean).join(", ") || "no payouts yet")}${cell("All-time rank", ord(1 + M.filter((a) => a.sNet > me.sNet).length), `of ${M.length} managers`)}${cell(`${pot.y} pot`, $(pot.pot), L ? "paid after Week 17" : "paid out", "gold")}</div>` : "";
+  // live pot
+  const s = H.S[pot.y], al = hsAlive(H, pot.y), bar = `<div class="hs-pot">${[0, 1, 2].map((i) => `<div class="g${i + 1}" style="flex:${pot.pay[i]}"><span>${["1st", "2nd", "3rd"][i]}</span><b>${$(pot.pay[i])}</b></div>`).join("")}</div>`;
+  let live = "";
+  if (L && al.length) { const oc = (a, p) => { if (!a.pl.includes(p)) return `<span class="no">–</span>`; const o = M.find((x) => x.uid === a.uid), yr = (p ? L.pay[p - 1] : 0) - o.by[L.y].paid; return `<b class="${hsUp(yr)}">${hUsd(yr, true)}</b><small>${hUsd(o.sNet + yr, true)}<span class="m0"> all-time</span></small>`; }, any = [1, 2, 3, 0].filter((p) => al.some((a) => a.pl.includes(p)));
+    live = `<p class="hs-note">Still alive: ${al.length} teams. Next: <b>${hsNextTxt(H, L.y)}</b>${s.weeks.length + 1 <= s.po + 2 ? ` in Week ${s.weeks.length + 1}` : ""}.</p>${hsTbl([["Still alive", "l"], ...any.map((p) => [p ? `<span class="hs-th">${hsMd(p)}${ord(p)}</span>` : "4th"])], al.map((a) => ({ H, u: a.uid, c: [hsM(H, a.uid, `${hsWL(a.t.w, a.t.l)} · ${ord(a.t.seed)} seed`), ...any.map((p) => oc(a, p))] })), "pot")}<p class="mt-fine">What each team would make on ${L.y}, after its ${$(L.b)} buy-in, and where that leaves its all-time total.${me && me.by[L.y] && !al.some((a) => a.uid === H.me) ? ` You're out, so ${L.y} costs you ${$(me.by[L.y].paid)} and takes your all-time net to <b>${hUsd(me.sNet - me.by[L.y].paid, true)}</b>.` : ""}</p>`; }
+  else if (!L) live = `<div class="hs-paid">${[pot.champ, pot.runner, pot.third].map((r, i) => (r ? `<div>${hsMd(i + 1)}${hsM(H, H.uidOf(pot.y, r))}${hsP($(pot.pay[i]), "g")}</div>` : "")).join("")}</div>`;
+  else live = `<p class="hs-note">Everyone is still in it. The field is set after Week ${s.po - 1}.</p>`;
+  // money race
+  const dy = D.map((r) => r.y), S = M.filter((a) => a.sPaid).map((a) => { let c = 0, b = false; const f = dy.findIndex((y) => a.by[y]); return { u: a.uid, v: [f === 0 ? 0 : null, ...dy.map((y, i) => { if (a.by[y]) { c += a.by[y].net; b = true; return c; } return !b && i === f - 1 ? 0 : null; })], gold: [0, ...dy.map((y) => a.by[y] && a.by[y].place === 1)] }; });
+  const chart = hsLines(H, { S, x: ["Start", ...dy], step: innerWidth <= 720 ? 1000 : 500, base: 0, f: (v) => hUsd(v, true), lead: S[0], flat: true, skip: 1, label: "Running profit and loss by season" });
+  const pc = (a, y) => { const c = a.by[y]; if (!c) return `<i class="hs-h na">–</i>`; if (!c.done) return `<i class="hs-h pend">−$${c.paid}</i>`; return `<i class="hs-h" style="background:${c.net > 0 ? `color-mix(in srgb,#128f70 ${Math.round(45 + 55 * Math.min(1, c.net / 1300))}%,#232c3f)` : c.net < 0 ? `color-mix(in srgb,#b8453d ${Math.round(28 + 52 * Math.min(1, -c.net / 425))}%,#232c3f)` : "#232c3f"}">${c.place ? hsMd(c.place) : ""}${hUsd(c.net, true)}</i>`; };
+  const earn = hsTbl([["", "n"], ["Manager", "l"], ["Paid in", "m0"], ["Won"], ["Net"], ["ROI", "m0"], ["Finishes", "m0"]], M.map((a, i) => ({ H, u: a.uid, key: "e" + a.uid, c: [i + 1, hsM(H, a.uid), $(a.sPaid), a.won ? $(a.won) : "–", `<b class="${hsUp(a.sNet)}">${hUsd(a.sNet, true)}</b>`, a.sPaid ? (a.sRoi > 0 ? "+" : a.sRoi < 0 ? "−" : "") + Math.abs(Math.round(a.sRoi * 100)) + "%" : "–", `<span class="hs-ic">${hsMd(1).repeat(a.firsts)}${hsMd(2).repeat(a.seconds)}${hsMd(3).repeat(a.thirds)}${a.firsts + a.seconds + a.thirds ? "" : "–"}</span>`],
+    more: () => `<div class="hs-br">${rows.filter((r) => a.by[r.y]).map((r) => { const c = a.by[r.y]; return `<div><h5>${hsY(r.y)}</h5><span>Paid ${$(c.paid)}</span><span>${c.done ? `Won ${$(c.won)}` : "Pending"}</span><b class="${c.done ? hsUp(c.net) : ""}">${hUsd(c.net, true)}</b></div>`; }).join("")}<div class="tot"><h5>A season</h5><span>${a.seasons - (a.pending ? 1 : 0)} settled</span><span>on average</span><b class="${hsUp(a.sNet)}">${a.seasons - (a.pending ? 1 : 0) ? hUsd(a.sNet / (a.seasons - (a.pending ? 1 : 0)), true) : "–"}</b></div></div>` })));
+  const sum = (y) => M.reduce((t, a) => t + (a.by[y] ? a.by[y].net : 0), 0);
+  const led = `<div class="hs-tw"><table class="hs-t led"><thead><tr><th class="l">Manager</th>${rows.map((r) => `<th>${hsY(r.y)}</th>`).join("")}<th>Net</th></tr></thead><tbody>${M.map((a) => `<tr class="${hsRow(H, a.uid)}"><td class="l">${hsM(H, a.uid)}</td>${rows.map((r) => `<td>${pc(a, r.y)}</td>`).join("")}<td><b class="${hsUp(a.sNet)}">${hUsd(a.sNet, true)}</b></td></tr>`).join("")}</tbody><tfoot><tr><td class="l">Everyone added up</td>${rows.map((r) => `<td>${r.done ? `<b>${hUsd(sum(r.y))}</b>` : `<span class="no">Pending</span>`}</td>`).join("")}<td><b>${hUsd(M.reduce((t, a) => t + a.sNet, 0))}</b></td></tr></tfoot></table></div>`;
+  const pay = `<div class="hs-py">${rows.slice().reverse().map((r) => `<article class="${r.done ? "" : "nowy"}"><h4>${hsY(r.y)}</h4><strong>${$(r.pot)}</strong><span>${$(r.b)} buy-in${r.extra ? `<br>+${$(r.extra)} from ${Object.keys(r.ex).map((u) => esc(H.nm(u))).join(", ")}` : "<br>&nbsp;"}</span>${[r.champ, r.runner, r.third].map((q, i) => `<div>${hsMd(i + 1)}${q && r.done ? hsT(H, H.uidOf(r.y, q)) : `<span class="no">Pending</span>`}<b>${$(r.pay[i])}</b></div>`).join("")}</article>`).join("")}</div>`;
+  // facts
+  const F = [], fx = (t, u, v, d) => u && F.push(`<article class="${u === H.me ? "me" : ""}"><h4>${t}</h4>${hsP(v, "g")}<div class="hs-aww">${hsChip(H, u)}${hsT(H, u)}</div><small>${d}</small></article>`), big = D.slice().sort((a, b) => b.pay[0] - a.pay[0])[0], roi = M.filter((a) => a.sPaid).sort((a, b) => b.sRoi - a.sRoi)[0];
+  fx("Biggest payday", H.uidOf(big.y, big.champ), $(big.pay[0]), `${big.y} title`); fx("Best return", roi.uid, `+${Math.round(roi.sRoi * 100)}%`, `${$(roi.won)} won on ${$(roi.sPaid)} paid`);
+  const pw = M.filter((a) => a.sPaid).map((a) => ({ a, w: Object.keys(a.by).filter((y) => a.by[y].done).reduce((t, y) => t + Object.values(H.S[y].teams).find((q) => q.uid === a.uid).w, 0) })).filter((x) => x.w).map((x) => ({ ...x, v: x.a.sPaid / x.w })).sort((a, b) => a.v - b.v), c0 = pw[0], c1 = pw[pw.length - 1];
+  fx("Cheapest wins", c0.a.uid, `$${c0.v.toFixed(2)}`, `per win · ${$(c0.a.sPaid)} for ${c0.w} wins`); fx("Priciest wins", c1.a.uid, `$${c1.v.toFixed(2)}`, `per win · ${$(c1.a.sPaid)} for ${c1.w} wins`);
+  const dr = M.map((a) => { let b = 0, c = 0, e = null; dy.forEach((y) => { if (!a.by[y]) return; if (a.by[y].won) c = 0; else { c++; if (c > b) { b = c; e = y; } } }); return { a, b, e }; }).sort((x, z) => z.b - x.b || x.a.won - z.a.won), dn = dr.filter((x) => x.b === dr[0].b && !x.a.won); const d0 = dn[0] || dr[0];
+  fx("Longest wait for a payout", d0.a.uid, `${d0.b} seasons`, dn.length > 1 ? `also ${dn.slice(1).map((x) => esc(H.nm(x.a.uid))).join(", ")}` : "in a row without one");
+  const ms = hsPG(H).filter((g) => g.p === 3 && g.ws != null && H.S[g.y].done).sort((a, b) => a.ws - a.ls - (b.ws - b.ls))[0]; if (ms) fx("Closest miss", H.uidOf(ms.y, ms.l), hPts(ms.ws - ms.ls), `points from ${$(D.find((r) => r.y === ms.y).pay[2])} · lost the ${ms.y} 3rd place game to ${esc(H.nmR(ms.y, ms.w))}`);
+  const xs = rows.filter((r) => r.extra).map((r) => `In ${r.y}, ${Object.entries(r.ex).map(([u, v]) => `${esc(H.nm(u))} paid ${$(v)} extra`).join(", ")}, so the pot was ${$(r.pot)}.`).join(" ");
+  return `<section class="hs-first">${strip}</section>${hsSec(L ? `The ${LY} pot, live` : `The ${LY} payout`, `${$(pot.pot)} from ${pot.n} teams`, bar + live)}
+  ${hsSec("Money race", `Running profit and loss through ${thru}. Gold dots are titles. Dotted lines are managers who left. Tap one to follow it.`, chart)}
+  ${hsSec("Career earnings", `Settled seasons only, through ${thru}. Tap a row for each season.`, earn)}
+  ${hsSec("Season ledger", `Winnings minus buy-in.${L ? ` ${L.y} buy-ins are in but not counted in Net yet.` : ""}`, led)}${hsSec("Payout history", "", pay)}${hsSec("Money facts", "Settled seasons only", `<div class="hs-aw m">${F.join("")}</div>`)}
+  <details class="mt-det hs-rules"><summary>How payouts work ${MTCHEV}</summary><div><p>Everyone pays the same buy-in and the whole pot goes to the top three.</p><p>From 2021 to 2023, first place got 8 buy-ins, second got 3 and third got 1. Since 2024 the pot is split 55%, 30% and 15%.</p><p>${xs}</p></div></details>`;
+}
 // ---- 6. trades ----
 function hsItem(i) {
   if (i.kind === "faab") return `<div class="hs-li"><span class="lg-pb">$</span><span class="hs-mt"><b>${esc(i.name)}</b></span></div>`; const v = i.val ? hsP(fmtV(i.val)) : hsP("0", "z");
@@ -8421,7 +8457,7 @@ function hsCoach(H) {
   <div class="hs-2">${hsSec("Closest games ever", "", cl.map((g) => li(g, `beat ${esc(H.nm(g.ou))} ${hPts(g.pts)}–${hPts(g.opp)} · ${hsW(g.y, g.wk)}`, "+" + hPts(g.m))).join(""))}${hsSec("Highest scores that lost", "", rb.map((g) => li(g, `lost to ${esc(H.nm(g.ou))}, ${hPts(g.opp)} · ${hsW(g.y, g.wk)}`, hPts(g.pts), "r")).join(""))}</div>`;
 }
 // ---- page ----
-const HS_FN = { over: hsOver, champs: hsChamps, seasons: hsSeasons, playoffs: hsPlayoffs, trades: hsTradesTab, drafts: hsDrafts, managers: hsManagers, rivals: hsRivals, records: hsRecords, players: hsPlayers, waivers: hsWaivers, power: hsPower, coach: hsCoach };
+const HS_FN = { over: hsOver, champs: hsChamps, seasons: hsSeasons, playoffs: hsPlayoffs, money: hsMoney, trades: hsTradesTab, drafts: hsDrafts, managers: hsManagers, rivals: hsRivals, records: hsRecords, players: hsPlayers, waivers: hsWaivers, power: hsPower, coach: hsCoach };
 let hsRetry = 0;
 function renderHistory() {
   const el = $("#histview"); if (!el) return; const H = hx();
@@ -8536,8 +8572,9 @@ function hxByU(H) {
   return (H._byu = B);
 }
 // ---------- Money ----------
-const H_BUYIN = {};
-const H_EXTRA = {};
+const H_BUYIN = { 2021: 50, 2022: 100, 2023: 150, 2024: 200, 2025: 225, 2026: 250 };
+const H_EXTRA = { 2024: { "1000225879475163136": 200 }, 2025: { "1186354963907571712": 200 } };
+// 2021-2023: same multiples of the buy-in as 2021 ($400/$150/$50 on $50 = 8x/3x/1x). 2024 on: 55% / 30% / 15% of the pot.
 const hSplit = (y, pot, b) => (+y >= 2024 ? [0.55, 0.3, 0.15].map((f) => Math.round(pot * f)) : [8, 3, 1].map((m) => m * b));
 const hUsd = (v, sign) => (sign && v > 0 ? "+" : v < 0 ? "−" : "") + "$" + Math.abs(Math.round(v)).toLocaleString();
 function histMoney(H) {
@@ -10000,6 +10037,6 @@ renderBoard(); $("#srcs").innerHTML = emptyState();
   addEventListener("keydown", (ev) => { if ((ev.key === "Enter" || ev.key === " ") && !ev.repeat && document.activeElement !== document.body) { const e = pick(document.activeElement); if (e) kill(draw(e), false); } }, true);
 })();
 </script>
-<script type="module" src="live.js?v=1970b1a8f2w16"></script>
+<script type="module" src="live.js?v=bc927615a9"></script>
 </body>
 </html>
