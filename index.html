@@ -3517,14 +3517,14 @@ background:linear-gradient(90deg,var(--pc,#5b6780) 4px,transparent 4px),linear-g
 @media (max-width:720px){.pf-tb.gl .tmc i{left:-11px}.pf-tb.gl .off .tmc{line-height:17px}.pf-tb.gl .off .tmc img{height:18px}.pf-tb.gl .off .pf-or{margin-top:1px;font-size:10.5px;line-height:11.5px}.pf-tb.gl .off .pf-or em{font-size:10px;line-height:11px}}
 .npf{margin:2px 0 14px;text-align:center;font-size:13.5px;line-height:1.6;color:#b4bdcc}.npf i{display:inline-block;width:1px;height:11px;margin:0 11px;background:rgba(255,255,255,.25);vertical-align:-1px}@media (max-width:640px){.npf i{margin:0 7px}}
 </style>
-<link rel="icon" type="image/png" href="brand/favicon.png?v=8f53d1a539"><link rel="apple-touch-icon" href="brand/icon-180.png?v=8f53d1a539"><link rel="manifest" href="brand/app.webmanifest"><meta name="theme-color" content="#10141f"><meta name="apple-mobile-web-app-title" content="Dynasty"><meta property="og:title" content="Dynasty Dashboard"><meta property="og:description" content="Live scores, matchups, rankings and stats for the league."><meta property="og:image" content="https://alexkruso322.github.io/DynastyDashboard/brand/share.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="brand/favicon.png?v=2c6be26ddf"><link rel="apple-touch-icon" href="brand/icon-180.png?v=2c6be26ddf"><link rel="manifest" href="brand/app.webmanifest"><meta name="theme-color" content="#10141f"><meta name="apple-mobile-web-app-title" content="Dynasty"><meta property="og:title" content="Dynasty Dashboard"><meta property="og:description" content="Live scores, matchups, rankings and stats for the league."><meta property="og:image" content="https://alexkruso322.github.io/DynastyDashboard/brand/share.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="site.css?v=8f53d1a539">
+<link rel="stylesheet" href="site.css?v=2c6be26ddf">
 </head>
 <body>
 <header class="top">
   <div class="hrow">
-    <div class="ttl"><h1><img class="logo" src="brand/logo.webp?v=8f53d1a539"\1 draggable="false"></h1><div class="sub">Phi Psi Sports Guys · 1QB · 2 Flex · 12 teams</div></div>
+    <div class="ttl"><h1><img class="logo" src="brand/logo.webp?v=2c6be26ddf"\1 draggable="false"></h1><div class="sub">Phi Psi Sports Guys · 1QB · 2 Flex · 12 teams</div></div>
     <div class="meta" id="meta"><span class="muted">Loading…</span></div>
   </div>
   <nav class="tabs" id="tabs" aria-label="Main">
@@ -3788,11 +3788,11 @@ const Engine = (() => {
 
 
 </script>
-<script src="photos-extra.js?v=8f53d1a539"></script><script src="photos.js?v=8f53d1a539"></script><script src="backgrounds.js?v=8f53d1a539"></script><script src="site.js?v=8f53d1a539"></script><script src="logos.js?v=8f53d1a539"></script>
-<script src="cstats-extra.js?v=8f53d1a539"></script>
-<script src="nflx.js?v=8f53d1a539"></script>
-<script src="nfladv.js?v=8f53d1a539"></script>
-<script src="ages.js?v=8f53d1a539"></script>
+<script src="photos-extra.js?v=2c6be26ddf"></script><script src="photos.js?v=2c6be26ddf"></script><script src="backgrounds.js?v=2c6be26ddf"></script><script src="site.js?v=2c6be26ddf"></script><script src="logos.js?v=2c6be26ddf"></script>
+<script src="cstats-extra.js?v=2c6be26ddf"></script>
+<script src="nflx.js?v=2c6be26ddf"></script>
+<script src="nfladv.js?v=2c6be26ddf"></script>
+<script src="ages.js?v=2c6be26ddf"></script>
 <script>
 (() => {
 "use strict";
@@ -4953,7 +4953,7 @@ function setPast(y) {
   PAST = y || null; try { if (PAST) sessionStorage.setItem("rhPast", PAST); else sessionStorage.removeItem("rhPast"); } catch (e) {}
   renderClassUi(); renderPast(); if (PAST && (location.hash || "").slice(1) !== "board") location.hash = "board";
 }
-async function loadRH() { if (RH) return RH; try { const r = await fetch("rookie-hist.json?v=8f53d1a539"); RH = await r.json(); } catch (e) { RH = {}; } return RH; }
+async function loadRH() { if (RH) return RH; try { const r = await fetch("rookie-hist.json?v=2c6be26ddf"); RH = await r.json(); } catch (e) { RH = {}; } return RH; }
 function renderPast() { rkDraw(); }
 // ---------- Draft insights (past classes 2022–2026) ----------
 let INS = { pos: "ALL", cls: ["2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"], src: "league", sel: {}, s3: "ALL" };
@@ -8947,6 +8947,7 @@ const AM = {
   coe: ["Catch rate over expected", "p", 1, "RWT", "pbp (nflfastR cp)", "Receptions minus expected receptions (nflfastR completion probability), per target."],
   yacoe: ["YAC over expected / rec", "d2", 1, "RWT", "pbp (xYAC)", "Yards after catch minus nflfastR expected YAC, per reception."],
   recepa: ["Receiving EPA / target", "d2", 1, "RWT", "pbp", "Expected points added per target."],
+  rcsucc: ["Receiving success rate", "p", 1, "RWT", "pbp", "Share of targets with positive EPA."],
   sep: ["Avg separation (yds)", "d2", 1, "WT", "Next Gen Stats", "Distance to nearest defender at catch or incompletion, on targeted plays only."],
   cush: ["Avg cushion (yds)", "d2", 0, "WT", "Next Gen Stats", "Distance to nearest defender at the snap."],
   rzts: ["Red-zone target share", "p", 1, "RWT", "pbp", "Share of team targets inside the 20."],
@@ -9038,6 +9039,7 @@ const ADV_PRESETS = {
     ["WR9", "Fantasy production vs underlying efficiency", "fpg", "ypd", "tgt", "age", ["Efficiency ahead of production", "Earned production", "Limited", "Production ahead of efficiency"], "Who is producing because of efficiency vs because of volume or TDs."],
     ["WR10", "Air yards share vs receiving EPA", "ashare", "recepa", "tgt", "age", null, "Big downfield role vs what it is actually worth."],
     ["WR11", "Development: last season vs this season", "prev:ypd", "ypd", "tgt", "age", null, "Above the diagonal improved; below declined.", "diag"],
+    ["WR12", "Points added per target vs success rate", "recepa", "rcsucc", "tgt", "age", ["Steady, small gains", "Steady and explosive", "Little of either", "Boom or bust"], "How much each target is worth vs how often a target helps the offense."],
   ],
   RB: [
     ["RB1", "Opportunity vs rushing talent", "oshare", "ryoe", "car", "age", ["Underutilized talent", "Elite", "Limited value", "Volume-dependent"], "Efficient backups and committee backs who could take over a starting role."],
@@ -9229,10 +9231,10 @@ const AN_PER = [["2026", "2026 season"], ["2026L5", "Last 5 weeks"], ["2025", "2
 const AN_X = `<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 const anSm = () => innerWidth <= 720, anMin = (o) => ADV_MIN[o.info.pos], anOwn = (o) => (o.rid != null ? lgName(o.rid) : "Free agent"), anLc = (s) => (/^(TD|NFL)/.test(s) ? s : s[0].toLowerCase() + s.slice(1));
 // plain names; the technical name stays in the explanation
-const AN_NM = { fpg: "Fantasy points a game", fp: "Fantasy points", xfpg: "Expected points a game", fpoeg: "Points vs. expected a game", fpoe: "Points vs. expected", tdoe: "TDs vs. expected", wopr: "Weighted target share", tpd: "Targets per pass play", ypd: "Receiving yards per pass play", fdpd: "First downs per pass play", adot: "Target depth", ypt: "Yards per target", coe: "Catch rate vs. expected", yacoe: "Yards after catch vs. expected", recepa: "Points added per target", sep: "Separation (yards)", cush: "Cushion (yards)", brkr: "Tackles broken per catch", car: "Rush attempts", ypc: "Yards per carry", ryoe: "Rush yards vs. expected per carry", rpoe: "Runs that beat expectation", box8: "Stacked-box rate", ttlos: "Time to the line (seconds)", ybca: "Yards before contact", ycoa: "Yards after contact", brka: "Tackles broken per carry", rsucc: "Successful run rate", stuff: "Stuffed run rate", repa: "Points added per rush", oshare: "Share of team touches", tch: "Touches a game", tdpg: "TDs a game", dbg: "Dropbacks a game", qepa: "Points added per dropback", cpoe: "Completion % vs. expected", ngcpoe: "Completion % vs. expected (tracking)", qsucc: "Successful dropback rate", padot: "Throw depth", ttt: "Time to throw (seconds)", aggr: "Tight-window throw rate", p2s: "Sacks when pressured", intr: "Interception rate", tdr: "Touchdown rate", badr: "Bad throw rate", ontgt: "On-target throw rate", ptime: "Time in the pocket (seconds)", pfpg: "Passing points a game", rfpg: "Rushing points a game", desr: "Rush attempts a game", exp: "Years in the NFL", ktc: "Market value", sus: "Staying power score", gap: "Model vs. market" };
+const AN_NM = { fpg: "Fantasy points a game", fp: "Fantasy points", xfpg: "Expected points a game", fpoeg: "Points vs. expected a game", fpoe: "Points vs. expected", tdoe: "TDs vs. expected", wopr: "Weighted target share", tpd: "Targets per pass play", ypd: "Receiving yards per pass play", fdpd: "First downs per pass play", adot: "Target depth", ypt: "Yards per target", coe: "Catch rate vs. expected", yacoe: "Yards after catch vs. expected", recepa: "Points added per target", rcsucc: "Successful target rate", sep: "Separation (yards)", cush: "Cushion (yards)", brkr: "Tackles broken per catch", car: "Rush attempts", ypc: "Yards per carry", ryoe: "Rush yards vs. expected per carry", rpoe: "Runs that beat expectation", box8: "Stacked-box rate", ttlos: "Time to the line (seconds)", ybca: "Yards before contact", ycoa: "Yards after contact", brka: "Tackles broken per carry", rsucc: "Successful run rate", stuff: "Stuffed run rate", repa: "Points added per rush", oshare: "Share of team touches", tch: "Touches a game", tdpg: "TDs a game", dbg: "Dropbacks a game", qepa: "Points added per dropback", cpoe: "Completion % vs. expected", ngcpoe: "Completion % vs. expected (tracking)", qsucc: "Successful dropback rate", padot: "Throw depth", ttt: "Time to throw (seconds)", aggr: "Tight-window throw rate", p2s: "Sacks when pressured", intr: "Interception rate", tdr: "Touchdown rate", badr: "Bad throw rate", ontgt: "On-target throw rate", ptime: "Time in the pocket (seconds)", pfpg: "Passing points a game", rfpg: "Rushing points a game", desr: "Rush attempts a game", exp: "Years in the NFL", ktc: "Market value", sus: "Staying power score", gap: "Model vs. market" };
 const anNm = (k) => (k.startsWith("prev:") ? "Last season: " + anLc(anNm(k.slice(5))) : AN_NM[k] || (AM[k] || [k])[0]);
-const AN_GRP = [["Scores and market", ["tal", "opp", "eff", "brk", "sus", "dyn", "gap", "ktc"]], ["Fantasy points", ["fpg", "fp", "xfpg", "fpoeg", "fpoe", "tdoe", "pfpg", "rfpg", "rectd", "rtd", "tdpg"]], ["Role and volume", ["snap", "oshare", "tshare", "ashare", "wopr", "tgt", "tpd", "car", "cshare", "tch", "db", "dbg", "desr", "rzts", "eztgt", "gl", "rzc", "deeppct", "deeprate", "g"]], ["Receiving", ["ypd", "fdpd", "ypt", "ctch", "coe", "yacoe", "recepa", "sep", "cush", "adot", "drop", "brkr"]], ["Rushing", ["ryoe", "rpoe", "ypc", "ybca", "ycoa", "brka", "rsucc", "expl", "stuff", "repa", "box8", "ttlos"]], ["Passing", ["qepa", "qsucc", "cpoe", "ngcpoe", "ontgt", "badr", "intr", "tdr", "padot", "aggr", "ttt", "ptime", "pressr", "p2s", "sackr"]], ["About him", ["age", "exp"]]];
-const AN_MAP = [["tpd", "ypd", "fdpd", "tshare", "tgt", "wopr", "ashare", "oshare", "rzts", "eztgt"], ["ypd", "ypt", "recepa"], ["fpg", "fp", "xfpg", "fpoeg", "fpoe", "tdoe", "tdpg", "rectd", "rtd", "pfpg", "rfpg", "tch"], ["car", "cshare", "oshare", "tch", "gl", "rzc", "rtd"], ["pressr", "p2s", "sackr"], ["cpoe", "ngcpoe", "ontgt", "badr"], ["qepa", "qsucc", "tdr", "intr"], ["ryoe", "ypc", "rpoe", "repa", "rsucc", "expl", "stuff", "ybca", "ycoa"], ["dbg", "db"], ["desr", "rfpg", "car"], ["ctch", "coe"]];
+const AN_GRP = [["Scores and market", ["tal", "opp", "eff", "brk", "sus", "dyn", "gap", "ktc"]], ["Fantasy points", ["fpg", "fp", "xfpg", "fpoeg", "fpoe", "tdoe", "pfpg", "rfpg", "rectd", "rtd", "tdpg"]], ["Role and volume", ["snap", "oshare", "tshare", "ashare", "wopr", "tgt", "tpd", "car", "cshare", "tch", "db", "dbg", "desr", "rzts", "eztgt", "gl", "rzc", "deeppct", "deeprate", "g"]], ["Receiving", ["ypd", "fdpd", "ypt", "ctch", "coe", "yacoe", "recepa", "rcsucc", "sep", "cush", "adot", "drop", "brkr"]], ["Rushing", ["ryoe", "rpoe", "ypc", "ybca", "ycoa", "brka", "rsucc", "expl", "stuff", "repa", "box8", "ttlos"]], ["Passing", ["qepa", "qsucc", "cpoe", "ngcpoe", "ontgt", "badr", "intr", "tdr", "padot", "aggr", "ttt", "ptime", "pressr", "p2s", "sackr"]], ["About him", ["age", "exp"]]];
+const AN_MAP = [["tpd", "ypd", "fdpd", "tshare", "tgt", "wopr", "ashare", "oshare", "rzts", "eztgt"], ["ypd", "ypt", "recepa"], ["recepa", "rcsucc"], ["fpg", "fp", "xfpg", "fpoeg", "fpoe", "tdoe", "tdpg", "rectd", "rtd", "pfpg", "rfpg", "tch"], ["car", "cshare", "oshare", "tch", "gl", "rzc", "rtd"], ["pressr", "p2s", "sackr"], ["cpoe", "ngcpoe", "ontgt", "badr"], ["qepa", "qsucc", "tdr", "intr"], ["ryoe", "ypc", "rpoe", "repa", "rsucc", "expl", "stuff", "ybca", "ycoa"], ["dbg", "db"], ["desr", "rfpg", "car"], ["ctch", "coe"]];
 function anMath(x, y, pos) { // do the two stats share the same ingredients?
   if (x.startsWith("prev:") || y.startsWith("prev:")) return false; const ex = (k, d = 0) => { const s = { tal: advTalW(pos), opp: ADV_OPP[pos], eff: ADV_EFF[pos] }[k]; if (s) return s.map((z) => z[0]).concat(k); if (d > 2) return [k]; const c = { brk: ["tal", "opp", "age"], sus: ["opp", "fpoeg", "tdoe"], dyn: ["tal", "opp", "age", "brk", "sus"], gap: ["dyn", "ktc"] }[k]; return c ? c.flatMap((z) => ex(z, d + 1)).concat(k) : [k]; };
   const A = ex(x), B = ex(y), sc = AN_SC.includes(x) || AN_SC.includes(y); return A.some((k) => B.includes(k)) || (!sc && AN_MAP.some((g) => g.includes(x) && g.includes(y)));
@@ -9245,6 +9247,7 @@ const AN_CH = {
   WR5: ["Opportunity", "Big target shares that keep drives moving. Top right is a true No. 1."], WR6: ["Fantasy points", "Above the gold line he scores more than his chances usually bring. Below it, less.", AN_DG], WR7: ["Young players", "How well he produces for his age. Top left tends to hold the most dynasty value.", AN_AG],
   WR8: ["Talent", "Who catches more than he should, given how hard his targets are.", ["Reliable on short targets", "Reliable on deep targets", "Unreliable on short targets", "Unreliable on deep targets"]], WR9: ["Fantasy points", "Whose points are backed by efficiency, and whose lean on volume or touchdowns."],
   WR10: ["Opportunity", "Who has the big downfield role, and what it's worth.", ["Small deep role, pays off", "Big deep role, pays off", "Small deep role, little back", "Big deep role, little back"]], WR11: ["Efficiency", "Above the gold line he improved on last season. Below it, he slipped.", AN_YY],
+  WR12: ["Efficiency", "How much his targets are worth (EPA), and how often one helps the offense. Top right is best."],
   RB1: ["Opportunity", "Backs who beat expectations. Top left could earn a bigger role."], RB2: ["Talent", "How much is the blocking, and how much is the runner."], RB3: ["Efficiency", "Steady gains against big plays. Top right does both."], RB4: ["Opportunity", "Backs who earn targets, including some who don't play much."],
   RB5: ["Talent", "Who breaks tackles and keeps moving after contact.", ["Powers through contact", "Hardest to bring down", "Goes down easily", "Breaks tackles, short gains"]], RB6: ["Efficiency", "Who still produces when defenses crowd the line.", ["Produces against light boxes", "Produces against stacked boxes", "Struggles against light boxes", "Struggles against stacked boxes"]],
   RB7: ["Fantasy points", "Touchdowns against goal-line work. Above the line scores more than usual for his chances.", ["More TDs than usual", "Goal-line finisher", "Few chances, few TDs", "Fewer TDs than usual"]], RB8: ["Fantasy points", "Above the gold line he scores more than his chances usually bring. Below it, less.", AN_DG],
@@ -10353,6 +10356,6 @@ renderBoard(); $("#srcs").innerHTML = emptyState();
   addEventListener("keydown", (ev) => { if ((ev.key === "Enter" || ev.key === " ") && !ev.repeat && document.activeElement !== document.body) { const e = pick(document.activeElement); if (e) kill(draw(e), false); } }, true);
 })();
 </script>
-<script type="module" src="live.js?v=8f53d1a539"></script>
+<script type="module" src="live.js?v=2c6be26ddf"></script>
 </body>
 </html>

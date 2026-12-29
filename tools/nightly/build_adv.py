@@ -115,7 +115,7 @@ def agg_period(y, weeks):
     g = t.groupby("receiver_player_id")
     R = pd.DataFrame({
         "tgt": g.size(), "rec": g.complete_pass.sum(), "recyd": g.receiving_yards.sum(), "rectd": g.pass_touchdown.sum(),
-        "air": g.air_yards.sum(), "rec1d": g.first_down.sum(), "recepa": g.epa.sum(), "coe": g.catch_oe.mean(),
+        "air": g.air_yards.sum(), "rec1d": g.first_down.sum(), "recepa": g.epa.sum(), "rcsucc": g.success.mean(), "coe": g.catch_oe.mean(),
         "yacoe_sum": g.yacoe.sum(), "rztgt": g.yl.apply(lambda s: (s <= 20).sum()),
         "eztgt": g.apply(lambda d: ((d.air_yards >= d.yl) & d.air_yards.notna()).sum(), include_groups=False),
         "xfp_rec": g.x.sum(), "fp_rec": g.fp_rec.sum(), "xtd_rec": g.xtd.sum(), "deep": g.air_yards.apply(lambda s: (s >= 20).sum()),
@@ -172,6 +172,7 @@ def agg_period(y, weeks):
             o["coe"] = z(rr.coe)
             o["yacoe"] = rr.yacoe_sum / rr.rec if rr.rec else None
             o["recepa"] = rr.recepa / rr.tgt if rr.tgt else None
+            o["rcsucc"] = z(rr.rcsucc)
             o["ypd"] = rr.recyd / G["t_drop"] if G["t_drop"] else None  # YPRR proxy
             o["tpd"] = rr.tgt / G["t_drop"] if G["t_drop"] else None   # TPRR proxy
             o["fdpd"] = rr.rec1d / G["t_drop"] if G["t_drop"] else None
