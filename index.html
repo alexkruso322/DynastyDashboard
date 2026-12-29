@@ -3379,6 +3379,20 @@ background:linear-gradient(90deg,var(--pc,#5b6780) 4px,transparent 4px),linear-g
 }
 @media (max-width:374px){.mt .dz-r.zq .mt-wt{font-size:12px;gap:4px;padding:0 4px}.mt .zq-ln{font-size:11.5px}.zq-ln s{margin:0 5px 3px}.mt .zq-hb .hv-menu button{font-size:11.5px}}
 .rs-tp{position:absolute;top:12px;z-index:5;width:262px;box-sizing:border-box;padding:0;border-radius:12px;pointer-events:none}.rs-tp[hidden]{display:none}.rs .rs-tp .tp.zs-r{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;gap:12px;margin:0;padding:8px 12px 8px 14px;text-align:left}.rs-tp p{margin:0;padding:9px 6px;text-align:center;font:500 13px Inter}.rs-tp p b{font-weight:700;color:#fff}.rs-tp p s{display:inline-block;width:3px;height:3px;margin:0 9px 3px;border-radius:50%;background:#6f83ad}
+/* the small box a dot opens */
+#rsbox{display:none}#rsbox.on{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(4,8,20,.72);overscroll-behavior:contain;touch-action:none;animation:rsbf .16s ease-out}@keyframes rsbf{from{opacity:0}}
+.mt.rk.rs.rsb{width:100%;min-height:0;height:auto;outline:none;max-width:362px;margin:0;padding:0 0 12px;box-sizing:border-box;border-radius:14px;overflow:hidden;background:repeating-linear-gradient(118deg,rgba(255,255,255,.022) 0 1.5px,transparent 1.5px 8px),linear-gradient(180deg,#142a5e,#0a1534);box-shadow:0 0 0 1.5px #f2b632,0 24px 70px rgba(0,0,0,.7);text-align:center;touch-action:manipulation}
+.rsb .top.zs-r{--w:86px;display:grid;grid-template-columns:62px minmax(0,1fr) 34px;align-items:center;gap:14px;height:82px;min-height:0;margin:0;padding:0 8px 0 16px;border-radius:0!important;box-shadow:none;text-align:left}.mt.rsb .top .rk-fc,.mt.rsb .top .rk-fc .av.pav{width:62px!important;height:62px!important}.rsb .top .rk-wm{left:auto;right:40px;width:100px;background-size:90px auto;opacity:.24}
+.rsb .top .rk-nm b{font:800 19px/26px Poppins;color:#fff}.rsb .top .rk-sb{margin-top:3px}.rsb .top .rk-sb span.fit{font:600 13px/18px Inter;color:#e6ecf8}.mt.rsb .rs-x{position:relative;z-index:2;display:grid;place-items:center;align-self:start;width:34px;height:34px;margin-top:6px;padding:0;border:0;border-radius:50%;background:rgba(5,10,26,.6);color:#fff}
+.rsb .pk{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:5px;padding:12px 8px 11px}.rsb .pk>div{min-width:0}.rsb .pk .hv-n{display:block;font-size:42px;line-height:42px}.rsb .pk small{margin-left:3px;font:700 12px Poppins;color:#c5d3ec}.rsb .pk span{display:block;margin-top:3px;font:600 12px/16px Inter;color:#c5d3ec;white-space:nowrap}.rsb .pk .rsng{display:block;font:800 14px/42px Poppins;color:#fff;white-space:nowrap}
+.rsb .gr{position:relative;isolation:isolate;margin-bottom:18px;padding:0 13px;font:800 13px/30px Poppins;color:#0a1228;white-space:nowrap}.rsb .gr:before{content:"";position:absolute;inset:0 2px;z-index:-1;border-radius:6px;transform:skewX(-12deg);background:var(--g)}.rsb .gr[data-w]{color:#fff}
+.rsb :is(.tl,.sn){display:flex;justify-content:center;gap:6px;padding:0 12px}.rsb .tl>div{flex:0 0 calc((100% - 12px)/3);display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;height:72px;box-sizing:border-box;padding:0 4px;border-radius:9px;background:linear-gradient(180deg,#060d20,#0a1430);box-shadow:inset 0 0 0 1.5px rgba(140,160,210,.28)}.rsb :is(.tl,.sn) :is(span,em){display:block;max-width:100%;font:600 11.5px/16px Inter;font-style:normal;color:#b7c5de;white-space:nowrap}.rsb .tl .hv-n{max-width:100%;font-size:23px;line-height:25px}.rsb .tl .u b{font:800 13.5px/25px Poppins;color:#fff;white-space:nowrap}
+.rsb .sn{margin-top:6px}.rsb .sn>div{flex:0 0 calc((100% - 18px)/4);min-width:0;height:64px;box-sizing:border-box;padding-top:5px;border-radius:9px;background:#0a1430;box-shadow:inset 0 0 0 1px rgba(140,160,210,.25)}.rsb .sn .hv-n{display:block;font-size:19px;line-height:21px}.rsb .sn em{color:#e6ecf8}.rsb .sn .st{box-shadow:inset 0 0 0 1.5px #3ecf8e}
+.mt.rsb .go{position:relative;isolation:isolate;display:block;width:200px;height:38px;margin:12px auto 0;padding:0;border:0;background:none;font:700 14px Poppins;color:#1a1204;cursor:pointer}.rsb .go:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:7px;transform:skewX(-12deg);background:linear-gradient(180deg,#ffdd78,#f2b632 55%,#dd9718)}
+@media (min-width:761px){.mt.rk.rs.rsb{max-width:440px;padding-bottom:16px}.rsb .top.zs-r{--w:100px;height:96px;grid-template-columns:72px minmax(0,1fr) 34px}.mt.rsb .top .rk-fc,.mt.rsb .top .rk-fc .av.pav{width:72px!important;height:72px!important}.rsb .top .rk-nm b{font-size:23px;line-height:31px}.rsb .pk{padding:16px 14px 14px}.rsb .pk .hv-n{font-size:50px;line-height:50px}.rsb .pk span{font-size:13px}.rsb :is(.tl,.sn){padding:0 16px}.rsb .tl>div{height:80px}.rsb .tl .hv-n{font-size:27px;line-height:30px}.rsb :is(.tl,.sn) :is(span,em){font-size:12.5px}.rsb .sn>div{height:70px}.rsb .sn .hv-n{font-size:22px;line-height:25px}}
+@media (max-width:374px){.rsb .pk .hv-n{font-size:37px}.rsb .pk span{font-size:11.5px}.rsb .gr{padding:0 10px;font-size:12px}}
+.mt.rsb .top .rk-sb>:first-child{font-size:11.5px}@media (max-width:374px){.rsb .pk .rsng{font-size:12.5px}.rsb .pk{gap:2px;padding-left:5px;padding-right:5px}.rsb .pk span{letter-spacing:-.15px}}
+.rsb .pk span{margin-left:-7px;margin-right:-7px}@media (max-width:760px){.rsb .pk span.ln{font-size:11.5px;letter-spacing:-.25px}}@media (max-width:374px){.rsb .pk span.ln{margin-left:-10px;margin-right:-10px;font-size:11.2px;letter-spacing:-.35px}}
 /* ===== player profiles ===== */
 #drawer:has(.pf-h){--ln:#26314a;--cd:#141b29;overflow:clip;max-width:760px;padding:0 20px 20px}
 #drawer:has(.pf-h)>.x{top:12px;right:12px;color:#fff;background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.3)}
@@ -3503,14 +3517,14 @@ background:linear-gradient(90deg,var(--pc,#5b6780) 4px,transparent 4px),linear-g
 @media (max-width:720px){.pf-tb.gl .tmc i{left:-11px}.pf-tb.gl .off .tmc{line-height:17px}.pf-tb.gl .off .tmc img{height:18px}.pf-tb.gl .off .pf-or{margin-top:1px;font-size:10.5px;line-height:11.5px}.pf-tb.gl .off .pf-or em{font-size:10px;line-height:11px}}
 .npf{margin:2px 0 14px;text-align:center;font-size:13.5px;line-height:1.6;color:#b4bdcc}.npf i{display:inline-block;width:1px;height:11px;margin:0 11px;background:rgba(255,255,255,.25);vertical-align:-1px}@media (max-width:640px){.npf i{margin:0 7px}}
 </style>
-<link rel="icon" type="image/png" href="brand/favicon.png?v=863f0389b2"><link rel="apple-touch-icon" href="brand/icon-180.png?v=863f0389b2"><link rel="manifest" href="brand/app.webmanifest"><meta name="theme-color" content="#10141f"><meta name="apple-mobile-web-app-title" content="Dynasty"><meta property="og:title" content="Dynasty Dashboard"><meta property="og:description" content="Live scores, matchups, rankings and stats for the league."><meta property="og:image" content="https://alexkruso322.github.io/DynastyDashboard/brand/share.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="brand/favicon.png?v=8f53d1a539"><link rel="apple-touch-icon" href="brand/icon-180.png?v=8f53d1a539"><link rel="manifest" href="brand/app.webmanifest"><meta name="theme-color" content="#10141f"><meta name="apple-mobile-web-app-title" content="Dynasty"><meta property="og:title" content="Dynasty Dashboard"><meta property="og:description" content="Live scores, matchups, rankings and stats for the league."><meta property="og:image" content="https://alexkruso322.github.io/DynastyDashboard/brand/share.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="site.css?v=863f0389b2">
+<link rel="stylesheet" href="site.css?v=8f53d1a539">
 </head>
 <body>
 <header class="top">
   <div class="hrow">
-    <div class="ttl"><h1><img class="logo" src="brand/logo.webp?v=863f0389b2"\1 draggable="false"></h1><div class="sub">Phi Psi Sports Guys · 1QB · 2 Flex · 12 teams</div></div>
+    <div class="ttl"><h1><img class="logo" src="brand/logo.webp?v=8f53d1a539"\1 draggable="false"></h1><div class="sub">Phi Psi Sports Guys · 1QB · 2 Flex · 12 teams</div></div>
     <div class="meta" id="meta"><span class="muted">Loading…</span></div>
   </div>
   <nav class="tabs" id="tabs" aria-label="Main">
@@ -3774,11 +3788,11 @@ const Engine = (() => {
 
 
 </script>
-<script src="photos-extra.js?v=863f0389b2"></script><script src="photos.js?v=863f0389b2"></script><script src="backgrounds.js?v=863f0389b2"></script><script src="site.js?v=863f0389b2"></script><script src="logos.js?v=863f0389b2"></script>
-<script src="cstats-extra.js?v=863f0389b2"></script>
-<script src="nflx.js?v=863f0389b2"></script>
-<script src="nfladv.js?v=863f0389b2"></script>
-<script src="ages.js?v=863f0389b2"></script>
+<script src="photos-extra.js?v=8f53d1a539"></script><script src="photos.js?v=8f53d1a539"></script><script src="backgrounds.js?v=8f53d1a539"></script><script src="site.js?v=8f53d1a539"></script><script src="logos.js?v=8f53d1a539"></script>
+<script src="cstats-extra.js?v=8f53d1a539"></script>
+<script src="nflx.js?v=8f53d1a539"></script>
+<script src="nfladv.js?v=8f53d1a539"></script>
+<script src="ages.js?v=8f53d1a539"></script>
 <script>
 (() => {
 "use strict";
@@ -4939,7 +4953,7 @@ function setPast(y) {
   PAST = y || null; try { if (PAST) sessionStorage.setItem("rhPast", PAST); else sessionStorage.removeItem("rhPast"); } catch (e) {}
   renderClassUi(); renderPast(); if (PAST && (location.hash || "").slice(1) !== "board") location.hash = "board";
 }
-async function loadRH() { if (RH) return RH; try { const r = await fetch("rookie-hist.json?v=863f0389b2"); RH = await r.json(); } catch (e) { RH = {}; } return RH; }
+async function loadRH() { if (RH) return RH; try { const r = await fetch("rookie-hist.json?v=8f53d1a539"); RH = await r.json(); } catch (e) { RH = {}; } return RH; }
 function renderPast() { rkDraw(); }
 // ---------- Draft insights (past classes 2022–2026) ----------
 let INS = { pos: "ALL", cls: ["2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"], src: "league", sel: {}, s3: "ALL" };
@@ -5291,7 +5305,7 @@ function rsScatter(rows) {
   const sm = rsSm(), W = Math.round(rsW()), H = sm ? 330 : 430, P = { l: sm ? 24 : 34, r: 8, t: 12, b: 30 }, xm = Math.max(60, ...rows.map((x) => x.slot)), ym = Math.max(5, Math.ceil(Math.max(...rows.map((x) => x.ppg), 1) / 5) * 5), X = (v) => P.l + ((v - 0.2) / (xm - 0.4 + 0.8)) * (W - P.l - P.r), Y = (v) => H - P.b - (v / ym) * (H - P.t - P.b);
   let g = ""; for (let y = 0; y <= ym; y += 5) g += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(y)}" y2="${Y(y)}" class="rs-gr"/><text x="${P.l - 7}" y="${Y(y) + 4}" text-anchor="end" class="rs-ax">${y}</text>`;
   for (let r = 0; r < 5; r++) g += `${r ? `<line x1="${X(r * 12 + 0.5)}" x2="${X(r * 12 + 0.5)}" y1="${P.t}" y2="${H - P.b}" class="rs-rl"/>` : ""}<text x="${(X(r * 12 + 1) + X(r * 12 + 12)) / 2}" y="${H - 9}" text-anchor="middle" class="rs-ax">${sm ? "Rd" : "Round"} ${r + 1}</text>`;
-  const fq = rows.map((x) => ({ x: x.slot, y: x.ppg })), f = insFit(fq), tc = INS.pos === "ALL" ? "#c5d3ec" : MTPC[INS.pos]; if (f && fq.length >= 6) { const a = Math.min(...fq.map((z) => z.x)), b = Math.max(...fq.map((z) => z.x)); g += `<line x1="${X(a)}" y1="${Y(Math.max(0, f[0] + f[1] * a))}" x2="${X(b)}" y2="${Y(Math.max(0, f[0] + f[1] * b))}" stroke="${tc}" stroke-width="2" stroke-dasharray="7 6" opacity=".7"/>`; }
+  const fq = rows.map((x) => ({ x: x.slot, y: x.ppg })), f = (RSV.fit = insFit(fq)), tc = INS.pos === "ALL" ? "#c5d3ec" : MTPC[INS.pos]; if (!(fq.length >= 6)) RSV.fit = null; if (f && fq.length >= 6) { const a = Math.min(...fq.map((z) => z.x)), b = Math.max(...fq.map((z) => z.x)); g += `<line x1="${X(a)}" y1="${Y(Math.max(0, f[0] + f[1] * a))}" x2="${X(b)}" y2="${Y(Math.max(0, f[0] + f[1] * b))}" stroke="${tc}" stroke-width="2" stroke-dasharray="7 6" opacity=".7"/>`; }
   const VS = { smash: [8.5, 1], hit: [6.5, 1], rising: [6, 0.95], mixed: [4.5, 0.5], bust: [4.5, 0.42], tbd: [4.5, 0.55] }, od = ["tbd", "bust", "mixed", "rising", "hit", "smash"], K = Math.min(1.7, Math.max(1, Math.pow(260 / Math.max(1, rows.length), 0.35))) * (sm ? 0.68 : 1);
   RSV.pts = rows; const P2 = rows.map((x, i) => ({ x, i, cx: X(x.slot), cy: Y(Math.max(0, x.ppg)), r: (VS[x.v] || VS.tbd)[0] * K })); P2.slice().sort((a, b) => od.indexOf(a.x.v) - od.indexOf(b.x.v)).forEach((p) => { g += `<circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${RS_VC[p.x.v] || RS_VC.tbd}" fill-opacity="${(VS[p.x.v] || VS.tbd)[1]}" stroke="#0c1630" stroke-width="1.5" data-rsd="${p.i}"/>`; });
   const B = [], big = P2.filter((p) => p.r > 5.5 * K), nm = (n) => { const a = n.replace(/ (Jr\.?|Sr\.?|II|III|IV)$/, "").split(" "); return a.slice(1).join(" ") || n; }; // name the best scorers and the best late picks
@@ -5471,19 +5485,35 @@ function rsFit() { const el = $("#rs"); if (el && el.offsetParent) mtFit(el); }
 function renderRStats() {
   const el = $("#insview"); if (!el) return; if (!RH) { el.innerHTML = '<div class="empty"><div class="spin"></div>Loading…</div>'; loadRH().then(() => renderRStats()); return; }
   if (!$("#rs")) { el.innerHTML = `<div class="mt rk rs" id="rs"><div id="rs-head"></div><div id="rs-bar"></div><div id="rs-bd"></div></div>`; const r = $("#rs"); r.onclick = rsClick; r.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches('[role="button"]')) { e.preventDefault(); rsClick(e); } }; r.onchange = (e) => { const k = e.target.dataset.rsf; if (!k) return; const sy = scrollY; ARX.f[k] = e.target.value; rsDraw(); window.scrollTo(0, sy); const s = document.querySelector(`#rs [data-rsf="${k}"]`); if (s) s.focus({ preventScroll: true }); }; r.addEventListener("toggle", (e) => { const d = e.target; if (!d.dataset || !d.dataset.k) return; const was = !!RSV.open[d.dataset.k]; RSV.open[d.dataset.k] = d.open; if (d.dataset.k === "log" && d.open && !was) { const sy = scrollY; rsDraw(); window.scrollTo(0, sy); } }, true); r.addEventListener("mouseover", (e) => { const c = e.target.closest && e.target.closest("[data-rsd]"); if (c && matchMedia("(hover:hover)").matches) rsTip(+c.dataset.rsd); }); r.addEventListener("mouseout", (e) => { if (e.target.closest && e.target.closest("[data-rsd]")) rsTip(null); }); }
-  if (document.querySelector("#rs .mt-pop:not([hidden])")) return; rsDraw();
+  if (RSV.box || document.querySelector("#rs .mt-pop:not([hidden])")) return; rsDraw();
 }
 function rsTip(i) { // mouse only: who the dot is, before you click it
-  const t = $("#rs-tip"); if (!t) return; document.querySelectorAll("#rs circle.on").forEach((c) => c.classList.remove("on")); if (i == null || !RSV.pts[i]) { t.hidden = true; return; }
+  const t = $("#rs-tip"); if (!t || RSV.box) return; document.querySelectorAll("#rs circle.on").forEach((c) => c.classList.remove("on")); if (i == null || !RSV.pts[i]) { t.hidden = true; return; }
   const c = document.querySelector(`#rs circle[data-rsd="${i}"]`), W = t.parentElement.clientWidth, X = +c.getAttribute("cx"), w = 262, x = RSV.pts[i]; c.classList.add("on");
   t.innerHTML = `<div class="zs-r tp${rsPw(x)}">${zsWm}${rsFace(x)}<div class="rk-nm"><b class="fit">${esc(x.n)}</b><div class="rk-sb">${rkPos(x.pos)}<span>${x.y} class</span></div></div></div><p>Pick <b>${rsSlot(x)}</b><s></s><b>${x.gp ? x.ppg.toFixed(1) : "–"}</b> PPG<s></s><b style="color:${RS_VC[x.v]}">${INS_VL[x.v] || "–"}</b></p>`; t.hidden = false; t.style.left = `${X > W - w - 40 ? X - w - 22 : X + 22}px`;
 }
+// ---- one rookie pick at a glance: where he went, what he became. Everything else is in his full profile ----
+function rsBox(i) {
+  const x = RSV.pts[i], c = document.querySelector(`#rs circle[data-rsd="${i}"]`); if (!x) return; let m = $("#rsbox"); if (!m) { m = document.createElement("div"); m.id = "rsbox"; document.body.appendChild(m); }
+  const lg = INS.src === "league" && !x.px, f = RSV.fit, typ = f ? Math.max(0, f[0] + f[1] * x.slot) : null, tn = x.t ? TDT[nflAbbr(x.t)] || x.t : "No current team", was = document.activeElement, can = x.pid && nflCan(x.pid);
+  const tile = (l, v, s) => `<div><span>${l}</span><b class="hv-n fit">${v}</b><em class="fit">${s}</em></div>`, big = (v, s) => `<div>${v}<span class="fit${s.length > 22 ? " ln" : ""}">${s}</span></div>`;
+  const T = [x.nfl ? tile("NFL draft", `#${x.nfl}`, x.nflr ? `Round ${x.nflr}` : "") : `<div class="u"><span>NFL draft</span><b class="fit">Undrafted</b></div>`, x.best && x.best[0] ? tile("Best finish", x.pos + x.best[0], x.best[1]) : "", x.cr ? tile("Class rank", `#${x.cr}`, x.cpr ? `${x.pos}${x.cpr} in ${x.y}` : `${x.y} class`) : ""].filter(Boolean);
+  const S = x.gp ? x.ss.slice(-4) : [];
+  m.innerHTML = `<div class="mt rk rs rsb" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(x.n)}"><div class="zs-r top${rsPw(x)}">${zsWm}${rsFace(x)}<div class="rk-nm"><b class="fit">${esc(x.n)}</b><div class="rk-sb">${rkPos(x.pos)}<span class="fit">${esc(tn)}</span></div></div><button class="rs-x" data-bx="x" aria-label="Close"><svg viewBox="0 0 12 12" width="13" height="13"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+    <div class="pk">${big(`<b class="hv-n">${rsSlot(x)}</b>`, lg ? (x.by ? x.by.startsWith("Unowned") ? "Drafted by a former team" : `Drafted by ${esc(x.by)}` : "Our draft") : "Draft-time ranking")}<i class="gr" style="--g:${RS_VC[x.v] || RS_VC.tbd}"${x.v === "tbd" || !INS_VL[x.v] ? ' data-w="1"' : ""}>${x.v === "tbd" ? "Too early" : INS_VL[x.v] || "Too early"}</i>${x.gp ? big(`<b class="hv-n">${x.ppg.toFixed(1)}<small>PPG</small></b>`, typ == null ? "Career average" : `Typical pick here: ${typ.toFixed(1)}`) : big(`<b class="rsng">No games yet</b>`, typ == null ? "" : `Typical pick here: ${typ.toFixed(1)}`)}</div>
+    <div class="tl n${T.length}">${T.join("")}</div>${S.length ? `<div class="sn">${S.map((q) => `<div class="${"32".includes(insTierOf(x.pos, q[3])[0]) ? "st" : ""}"><span>${q[0]}</span><b class="hv-n">${(+q[2]).toFixed(1)}</b><em>${q[3] ? x.pos + q[3] : "Unranked"}</em></div>`).join("")}</div>` : ""}${can ? `<button class="go" data-bx="p">Full profile</button>` : ""}</div>`;
+  rsTip(null); RSV.box = 1; if (c) c.classList.add("on"); m.classList.add("on"); mtFit(m);
+  const close = () => { m.classList.remove("on"); RSV.box = 0; document.removeEventListener("keydown", k, true); document.querySelectorAll("#rs circle.on").forEach((z) => z.classList.remove("on")); if (was && was.isConnected && was !== document.body) was.focus({ preventScroll: true }); }, k = (e) => { if (e.key === "Escape") { e.stopPropagation(); close(); } };
+  m.onclick = (e) => { const b = e.target.closest("[data-bx]"); if (e.target !== m && !b) return; close(); if (b && b.dataset.bx === "p") openNfl(x.pid); };
+  document.addEventListener("keydown", k, true); m.firstElementChild.focus({ preventScroll: true });
+}
+addEventListener("hashchange", () => { const m = $("#rsbox.on"); if (m) m.click(); });
 function rsClick(e) {
   const nf = e.target.closest("[data-nfl]"); if (nf) { e.stopPropagation(); openNfl(nf.dataset.nfl); return; }
   const op = e.target.closest("[data-open]"); if (op) { e.stopPropagation(); if (CLASS !== CLASSES[0]) setClass(CLASSES[0], true); openPlayer(op.dataset.open); return; }
-  let d = e.target.closest("[data-rsd]"); const sv = !d && e.target.closest(".rs-plot svg"); // a dot opens his full profile; a near miss on a phone counts for the closest dot
+  let d = e.target.closest("[data-rsd]"); const sv = !d && e.target.closest(".rs-plot svg"); // a dot opens the small box; a near miss on a phone counts for the closest dot
   if (sv && !matchMedia("(hover:hover)").matches) { let m = 22; sv.querySelectorAll("circle[data-rsd]").forEach((c) => { const b = c.getBoundingClientRect(), q = Math.hypot(b.left + b.width / 2 - e.clientX, b.top + b.height / 2 - e.clientY); if (q < m) { m = q; d = c; } }); }
-  if (d) { const x = RSV.pts[+d.dataset.rsd]; rsTip(null); if (x && x.pid && nflCan(x.pid)) { e.stopPropagation(); openNfl(x.pid); } return; }
+  if (d) { const x = RSV.pts[+d.dataset.rsd]; rsTip(null); if (x) { e.stopPropagation(); rsBox(+d.dataset.rsd); } return; }
   const t = e.target.closest("[data-rs]"), p = e.target.closest("[data-rsp]"); if (p && !(t && p.contains(t))) { const g = RSG[+p.dataset.rsp]; if (g) rsPanel(g.t, g.s, g.rows); return; } if (!t || t.disabled) return;
   const c = t.dataset.rs[0], v = t.dataset.rs.slice(2), sy = scrollY, pn = t.closest(".dz-p"), pt = pn ? pn.scrollTop : 0; mtPops(null);
   if (c === "z") { if (v === "done") return; INS.cls = INS_YRS.slice(); INS.src = "league"; INS.mgr = ""; }
@@ -10323,6 +10353,6 @@ renderBoard(); $("#srcs").innerHTML = emptyState();
   addEventListener("keydown", (ev) => { if ((ev.key === "Enter" || ev.key === " ") && !ev.repeat && document.activeElement !== document.body) { const e = pick(document.activeElement); if (e) kill(draw(e), false); } }, true);
 })();
 </script>
-<script type="module" src="live.js?v=863f0389b2"></script>
+<script type="module" src="live.js?v=8f53d1a539"></script>
 </body>
 </html>
