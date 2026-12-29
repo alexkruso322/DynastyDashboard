@@ -33,7 +33,6 @@ rex(r'    <h2 class="sec" style="margin-top:26px">Add a source</h2>\n    <p clas
 # ---- 3. league money: the owner asked for the Money tab on the site (Dec 29, 2026). It stays out of the other history tabs ----
 rex(r'// Extra money paid into[^\n]*\n', '')
 sub('const HSMON = true;', 'const HSMON = false;')
-rex(r'\$\{stat\("Net money".*?hsUp\(a\.net\)\)\}', ''); sub('["Lineup", "m0"], ["Money"]]', '["Lineup", "m0"]]'); rex(r', m\.by\[f\.y\]\.done \? `<b class.*?Pending</span>`\] \}\)\)\);', '] })));'); sub('hs-strip six"', 'hs-strip five"')
 # ---- 4. news: headlines and links only ----
 def headlines(m):
     x = m[0]; return re.sub(r'(\["\d{4}-\d\d-\d\d","[^"]*",\d,"(?:[^"\\]|\\.)*"),"(?:[^"\\]|\\.)*"', r'\1,""', x)
