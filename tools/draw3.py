@@ -279,14 +279,29 @@ elif KIND=='coliseum':
     for x,y in((628,t2+3),(662,t1-1),(727,t1),(764,t2+12.6),(790,t2-3.4)): ivy(x,y-.6,16,1.7)
     # a column left standing on its own in the gap
     x=700; y=t1; rect(x-3,y-1.6,6,1.6,rgb(ST[3])); c.rectangle(x-1.9,y-15,3.8,13.4); c.set_source(lg(x-1.9,0,x+1.9,0,(0,MD,1),(.3,LT,1),(1,DK,1))); c.fill(); [line([(x+v,y-14.4),(x+v,y-2)],.18,DK,.7) for v in(-1.1,-.3,.5,1.2)]; poly([(x-1.9,y-15),(x-1.7,y-16.6),(x-.4,y-15.8),(x+.6,y-17.4),(x+1.9,y-15.4)],rgb(ST[3])); [line([(x-1.9,y-v),(x+1.9,y-v)],.25,DK,.7) for v in(5.4,10)]
+    # a second, smaller bite on the left: a sheer drop, one statue's niche still standing in the middle, then a long ragged climb. its own random stream, so nothing else in the picture moves
+    keep=q; q=random.Random(41); P_=lambda x,f,d:(x,f(x)+d); b2=[(294,-9),P_(296,A3,-1),P_(298,A3,5),P_(303,A3,5.8),P_(304,A2,-5),P_(307.5,A2,-4.2),P_(308.5,A2,4.6),P_(314,A2,5.6),P_(315,A2,12.6),P_(329,A2,13.6),P_(330.6,A2,-.6),P_(334,A2,-1.4),P_(335.4,A2,-6.4),P_(341.5,A2,-5.2),P_(343,A2,-1.8),P_(349.4,A2,-.8),P_(350.6,A2,9.4),P_(364,A2,8.4),P_(366,A2,3),P_(378,A2,2),P_(380,A2,-4.2),P_(390,A2,-5),P_(392,A3,8),P_(404,A3,7),P_(406,A3,3.4),P_(416,A3,2.6),P_(421,A3,-1),(423,-9)]
+    c.save(); c.set_line_join(C.LINE_JOIN_MITER)
+    for w_,co in ((5.4,DK),(4.2,rgb('#b8935c' if DAY else '#2f2639'))): c.move_to(*b2[1]); [c.line_to(*p) for p in b2[2:-1]]; c.set_line_width(w_); c.set_source_rgb(*co); c.stroke()
+    for a,b in zip(b2[2:-3],b2[3:-2]):
+        for t in np.linspace(.15,.85,3): x,y=a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t; w=q.uniform(1.3,2.8); rect(x-w/2+q.uniform(-1.2,1.2),y+q.uniform(-1,1.4),w,q.uniform(1,1.6),rgb(q.choice(ST)),.9)
+    c.move_to(*b2[0]); [c.line_to(*p) for p in b2[1:]]; c.close_path(); c.set_operator(C.OPERATOR_CLEAR); c.fill(); c.set_operator(C.OPERATOR_OVER); c.restore()
+    for a,b in zip(b2[1:-1],b2[2:-1]):
+        if abs(b[0]-a[0])>abs(b[1]-a[1]): line([a,b],.8,LT,.95)
+        else: line([a,b],.4,LT if b[1]>a[1] else SH,.6)
+    y=A2(320)+13; c.save(); c.translate(321.5,y-1.5); c.rotate(.1); c.rectangle(-5,-1.6,10,3.2); c.set_source(lg(0,-1.6,0,1.6,(0,LT,1),(.45,MD,1),(1,DK,1))); c.fill(); [line([(-4.6,v),(4.6,v)],.18,DK,.6) for v in(-.6,.2,.9)]; line([(1.6,-1.6),(1.2,1.6)],.3,DK,.9); c.restore()  # a fallen column
+    for x,f,d,w,h in((353,A2,9.2,4.4,2.8),(359,A2,8.8,3,1.9),(370,A2,2.7,3.6,2.4),(384,A2,-4.6,2.6,1.8),(396,A3,7.6,4,2.6),(310,A2,5,2.4,1.7),(409,A3,3.1,2.4,1.6)):
+        y=f(x)+d; poly([(x,y),(x+.6,y-h),(x+w,y-h+.5),(x+w+.4,y)],rgb(ST[1])); line([(x+.6,y-h),(x+w,y-h+.5)],.45,LT); poly([(x+w-.9,y-h+.5),(x+w,y-h+.5),(x+w+.4,y),(x+w-.4,y)],DK,.7)
+    for x,f,d in((305.5,A2,-4),(326,A2,13),(346.5,A2,-1.2),(374,A2,2.2),(401,A3,7)): ivy(x,f(x)+d-.4,14,1.6)
+    q=keep
     # seats run right up to the arcade
     band(lambda x:A0(x)-1.8,lambda x:A0(x)+1.2,rgb(ST[3])); deck(wall,A0,16,2.7,*((1.10,.78) if DAY else (1.15,.58)),5); tunnels(wall,A0,.56,.76,0,3.0); shade(A0,wall,[(0,.42),(.14,.14),(.4,.01),(1,0)]); curve(A0,2,rgb(ST[3]),1,-.7); curve(A0,.6,LT,1,-1.7); curve(A0,.5,SH,.6,.6)
     if not DAY:
         for x,k,m in bays():
-            if k=='ban' and not 600<x<840: y=A3(x); poly([(x-3.4,y-4.6),(x+3.4,y-4.6),(x+1.8,y-1.8),(x+1.4,y),(x-1.4,y),(x-1.8,y-1.8)],rgb('#2a1c26')); flame(x,y-4.4,2.6)
+            if k=='ban' and not 600<x<840 and x!=340: y=A3(x); poly([(x-3.4,y-4.6),(x+3.4,y-4.6),(x+1.8,y-1.8),(x+1.4,y),(x-1.4,y),(x-1.8,y-1.8)],rgb('#2a1c26')); flame(x,y-4.4,2.6)
     else:
         for x,k,m in bays():
-            if k=='ban' and not 600<x<840: y=A3(x); poly([(x-3.4,y-4.6),(x+3.4,y-4.6),(x+1.8,y-1.8),(x+1.4,y),(x-1.4,y),(x-1.8,y-1.8)],rgb('#7a5c3a')); line([(x-3.4,y-4.6),(x+3.4,y-4.6)],.6,LT)
+            if k=='ban' and not 600<x<840 and x!=340: y=A3(x); poly([(x-3.4,y-4.6),(x+3.4,y-4.6),(x+1.8,y-1.8),(x+1.4,y),(x-1.4,y),(x-1.8,y-1.8)],rgb('#7a5c3a')); line([(x-3.4,y-4.6),(x+3.4,y-4.6)],.6,LT)
     for x in(68+34,238+34,408+34,646+34,816+34,986+34):
         y=lv(7,4)(x)-1; bank(x,y,6,2,pole=(t1 if x==680 else A3(x)-.6))
 field_side()
