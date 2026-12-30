@@ -1,6 +1,6 @@
 // Rosters, records, pick ownership and moves from Sleeper, in the shape the dashboard draws. Trade values are carried over
 // from the last KeepTradeCut update, because KeepTradeCut has no public feed. A new pickup has no value until the next one. No network here, so it can be tested on its own.
-import { maker } from "./live-data.js?v=725eba9c3d";
+import { maker } from "./live-data.js?v=dadc264d4a";
 const pts = (s, k) => Math.round(((s[k] || 0) + (s[k + "_decimal"] || 0) / 100) * 100) / 100, isDef = (i) => /^[A-Z]+$/.test(i);
 export function leagueDocs({ base, main, lottery, schedule, rosters, users, league, traded, ids, weeks = {}, winners, updated }) {
   const did = maker(ids), U = Object.fromEntries(users.map((u) => [u.user_id, u.display_name])), known = {}, old = Object.fromEntries(base.teams.map((t) => [t.rid, t]));
