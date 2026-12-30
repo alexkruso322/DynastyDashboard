@@ -3422,6 +3422,7 @@ background:linear-gradient(90deg,var(--pc,#5b6780) 4px,transparent 4px),linear-g
 .mt.rsb .top .rk-sb>:first-child{font-size:11.5px}@media (max-width:374px){.rsb .pk .rsng{font-size:12.5px}.rsb .pk{gap:2px;padding-left:5px;padding-right:5px}.rsb .pk span{letter-spacing:-.15px}}
 .rsb .pk span{margin-left:-7px;margin-right:-7px}@media (max-width:760px){.rsb .pk span.ln{font-size:11.5px;letter-spacing:-.25px}}@media (max-width:374px){.rsb .pk span.ln{margin-left:-10px;margin-right:-10px;font-size:11.2px;letter-spacing:-.35px}}
 .rs-ln{fill:none;stroke:#fff;stroke-width:1.2;stroke-opacity:.8;pointer-events:none}.rs circle.nm{stroke:#fff;stroke-width:1.5}
+.an .advldr{stroke:#fff;stroke-width:1.2;stroke-opacity:.75}
 /* ===== player profiles ===== */
 #drawer:has(.pf-h){--ln:#26314a;--cd:#141b29;overflow:clip;max-width:760px;padding:0 20px 20px}
 #drawer:has(.pf-h)>.x{top:12px;right:12px;color:#fff;background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.3)}
@@ -3546,14 +3547,14 @@ background:linear-gradient(90deg,var(--pc,#5b6780) 4px,transparent 4px),linear-g
 @media (max-width:720px){.pf-tb.gl .tmc i{left:-11px}.pf-tb.gl .off .tmc{line-height:17px}.pf-tb.gl .off .tmc img{height:18px}.pf-tb.gl .off .pf-or{margin-top:1px;font-size:10.5px;line-height:11.5px}.pf-tb.gl .off .pf-or em{font-size:10px;line-height:11px}}
 .npf{margin:2px 0 14px;text-align:center;font-size:13.5px;line-height:1.6;color:#b4bdcc}.npf i{display:inline-block;width:1px;height:11px;margin:0 11px;background:rgba(255,255,255,.25);vertical-align:-1px}@media (max-width:640px){.npf i{margin:0 7px}}
 </style>
-<link rel="icon" type="image/png" href="brand/favicon.png?v=b4623c0adf"><link rel="apple-touch-icon" href="brand/icon-180.png?v=b4623c0adf"><link rel="manifest" href="brand/app.webmanifest"><meta name="theme-color" content="#10141f"><meta name="apple-mobile-web-app-title" content="Dynasty"><meta property="og:title" content="Dynasty Dashboard"><meta property="og:description" content="Live scores, matchups, rankings and stats for the league."><meta property="og:image" content="https://alexkruso322.github.io/DynastyDashboard/brand/share.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="brand/favicon.png?v=bdca3df235"><link rel="apple-touch-icon" href="brand/icon-180.png?v=bdca3df235"><link rel="manifest" href="brand/app.webmanifest"><meta name="theme-color" content="#10141f"><meta name="apple-mobile-web-app-title" content="Dynasty"><meta property="og:title" content="Dynasty Dashboard"><meta property="og:description" content="Live scores, matchups, rankings and stats for the league."><meta property="og:image" content="https://alexkruso322.github.io/DynastyDashboard/brand/share.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="site.css?v=b4623c0adf">
+<link rel="stylesheet" href="site.css?v=bdca3df235">
 </head>
 <body>
 <header class="top">
   <div class="hrow">
-    <div class="ttl"><h1><img class="logo" src="brand/logo.webp?v=b4623c0adf"\1 draggable="false"></h1><div class="sub">Phi Psi Sports Guys · 1QB · 2 Flex · 12 teams</div></div>
+    <div class="ttl"><h1><img class="logo" src="brand/logo.webp?v=bdca3df235"\1 draggable="false"></h1><div class="sub">Phi Psi Sports Guys · 1QB · 2 Flex · 12 teams</div></div>
     <div class="meta" id="meta"><span class="muted">Loading…</span></div>
   </div>
   <nav class="tabs" id="tabs" aria-label="Main">
@@ -3817,11 +3818,11 @@ const Engine = (() => {
 
 
 </script>
-<script src="photos-extra.js?v=b4623c0adf"></script><script src="photos.js?v=b4623c0adf"></script><script src="backgrounds.js?v=b4623c0adf"></script><script src="site.js?v=b4623c0adf"></script><script src="logos.js?v=b4623c0adf"></script>
-<script src="cstats-extra.js?v=b4623c0adf"></script>
-<script src="nflx.js?v=b4623c0adf"></script>
-<script src="nfladv.js?v=b4623c0adf"></script>
-<script src="ages.js?v=b4623c0adf"></script>
+<script src="photos-extra.js?v=bdca3df235"></script><script src="photos.js?v=bdca3df235"></script><script src="backgrounds.js?v=bdca3df235"></script><script src="site.js?v=bdca3df235"></script><script src="logos.js?v=bdca3df235"></script>
+<script src="cstats-extra.js?v=bdca3df235"></script>
+<script src="nflx.js?v=bdca3df235"></script>
+<script src="nfladv.js?v=bdca3df235"></script>
+<script src="ages.js?v=bdca3df235"></script>
 <script>
 (() => {
 "use strict";
@@ -4978,7 +4979,7 @@ function setPast(y) {
   PAST = y || null; try { if (PAST) sessionStorage.setItem("rhPast", PAST); else sessionStorage.removeItem("rhPast"); } catch (e) {}
   renderClassUi(); renderPast(); if (PAST && (location.hash || "").slice(1) !== "board") location.hash = "board";
 }
-async function loadRH() { if (RH) return RH; try { const r = await fetch("rookie-hist.json?v=b4623c0adf"); RH = await r.json(); } catch (e) { RH = {}; } return RH; }
+async function loadRH() { if (RH) return RH; try { const r = await fetch("rookie-hist.json?v=bdca3df235"); RH = await r.json(); } catch (e) { RH = {}; } return RH; }
 function renderPast() { rkDraw(); }
 // ---------- Draft insights (past classes 2022–2026) ----------
 let INS = { pos: "ALL", cls: ["2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"], src: "league", sel: {}, s3: "ALL" };
@@ -5326,47 +5327,56 @@ function rsBar() {
 }
 const rsSec = () => { const L = RS_SEC[INS.tab]; return L ? ((RSV.sec && RSV.sec[INS.tab]) || L[0][0]) : ""; };
 // ---- 1. draft picks ----
+// ---- names on dot charts: every name sits in open space, never on a dot, with a line out to its own dot ----
+function lbGrid(D, B, X) { // which spots on the chart are taken by dots (or by buttons)
+  const c = 2, gw = Math.ceil(B.r / c) + 3, gh = Math.ceil(B.b / c) + 3, O = new Uint8Array(gw * gh), S = new Int32Array(gw * gh), set = (x, y) => { if (x >= 0 && y >= 0 && x < gw - 1 && y < gh - 1) O[y * gw + x] = 1; };
+  D.forEach((q) => { const r = q.r + 2.2, a = Math.floor((q.x - r) / c), b = Math.floor((q.x + r) / c), d = Math.floor((q.y - r) / c), e = Math.floor((q.y + r) / c); for (let y = d; y <= e; y++) for (let x = a; x <= b; x++) { const nx = Math.max(x * c, Math.min(q.x, x * c + c)), ny = Math.max(y * c, Math.min(q.y, y * c + c)); if (Math.hypot(nx - q.x, ny - q.y) < r) set(x, y); } });
+  (X || []).forEach((b) => { for (let y = Math.floor(b[1] / c); y <= b[3] / c; y++) for (let x = Math.floor(b[0] / c); x <= b[2] / c; x++) set(x, y); });
+  for (let y = 1; y < gh; y++) for (let x = 1; x < gw; x++) S[y * gw + x] = O[(y - 1) * gw + x - 1] + S[y * gw + x - 1] + S[(y - 1) * gw + x] - S[(y - 1) * gw + x - 1];
+  return { at: (x, y) => O[Math.floor(y / c) * gw + Math.floor(x / c)] || 0, free: (b) => { const x0 = Math.floor(b[0] / c), x1 = Math.min(gw - 1, Math.ceil(b[2] / c)), y0 = Math.floor(b[1] / c), y1 = Math.min(gh - 1, Math.ceil(b[3] / c)); return S[y1 * gw + x1] - S[y0 * gw + x1] - S[y1 * gw + x0] + S[y0 * gw + x0] === 0; } };
+}
+function lbNear(G, p, w, h, B) { let m = Infinity; for (let y = B.t; y + h <= B.b; y += 4) for (let x = B.l; x + w <= B.r; x += 6) { const d = Math.hypot(Math.max(x, Math.min(x + w, p.x)) - p.x, Math.max(y, Math.min(y + h, p.y)) - p.y) - p.r; if (d < m && d >= 4 && G.free([x, y, x + w, y + h])) m = d; } return m; }
+function lbPlace(L, D, B, h, X, steps) { // L: [{x, y, r, w}], most important first. D: every dot. Returns a box and a line for each name, or null when there's no clean spot
+  const G = lbGrid(D, B, X), over = (a, b, g) => a[0] < b[2] + g && a[2] > b[0] - g && a[1] < b[3] + g && a[3] > b[1] - g;
+  const side = (ax, ay, bx, by, cx, cy) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax), cross = (a, b) => side(...a, b[0], b[1]) * side(...a, b[2], b[3]) < 0 && side(...b, a[0], a[1]) * side(...b, a[2], a[3]) < 0;
+  const thru = (s, b) => { let t0 = 0, t1 = 1; const dx = s[2] - s[0], dy = s[3] - s[1]; for (const [p, q] of [[-dx, s[0] - b[0] + 1.5], [dx, b[2] + 1.5 - s[0]], [-dy, s[1] - b[1] + 1.5], [dy, b[3] + 1.5 - s[1]]]) { if (!p) { if (q < 0) return false; } else { const r = q / p; if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } } } return t0 < t1; };
+  const near = (s, x, y) => { const dx = s[2] - s[0], dy = s[3] - s[1], k = Math.max(0, Math.min(1, ((x - s[0]) * dx + (y - s[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(s[0] + k * dx - x, s[1] + k * dy - y); };
+  L.forEach((p, n) => { const C = [], w = p.w; for (let y = B.t; y + h <= B.b; y += 4) for (let x = B.l; x + w <= B.r; x += 6) {
+      const b = [x, y, x + w, y + h]; if (!G.free(b)) continue; const ex = Math.max(x + 3, Math.min(x + w - 3, p.x)), ey = Math.max(y, Math.min(y + h, p.y)), u = Math.hypot(ex - p.x, ey - p.y) || 1, d = u - p.r; if (d < 5 || d > 230) continue;
+      const ux = (ex - p.x) / u, uy = (ey - p.y) / u, v = [p.x + ux * p.r, p.y + uy * p.r, ex, ey]; let c = d + d * d * 0.004; for (let k = p.r + 5; k < u - 2; k += 5) if (G.at(p.x + ux * k, p.y + uy * k)) c += 3;
+      C.push({ b, s: v, c, z: [Math.min(x, v[0]), Math.min(y, v[1]), Math.max(x + w, v[0]), Math.max(y + h, v[1])] }); }
+    p.C = C.sort((a, b) => a.c - b.c).slice(0, 1600); p.C.forEach((k) => { for (const q of L) if (q !== p && near(k.s, q.x, q.y) < q.r + 1.5) k.c += 260; }); p.C.sort((a, b) => a.c - b.c); p.n = n; p.at = null; });
+  const A = L.filter((l) => l.C.length); if (!A.length) return L.map(() => null);
+  const pair = (a, b) => (!over(a.z, b.z, 3) ? 0 : (over(a.b, b.b, 3) ? 900 : 0) + (thru(a.s, b.b) || thru(b.s, a.b) ? 600 : 0) + (cross(a.s, b.s) ? 380 : 0)), cost = (l, k) => { let c = k.c; for (const m of A) if (m !== l && m.at) c += pair(k, m.at); return c; };
+  const pick = (l) => { let best = null, bc = Infinity; for (const k of l.C) { if (k.c >= bc) break; const c = cost(l, k); if (c < bc) { bc = c; best = k; } } l.at = best; };
+  A.slice().sort((a, b) => a.y - b.y).forEach(pick); let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, keep = () => A.map((l) => l.at);
+  let top = keep(), cur = A.reduce((t, l) => t + (cost(l, l.at) + l.at.c) / 2, 0), tb = cur; const NN = A.length > 4 ? steps || 16000 : 400; // shuffle names around, settling as it cools, and keep the best layout seen
+  for (let n = 0; n < NN; n++) { const T = 220 * Math.pow(0.012, n / NN), l = A[Math.floor(rnd() * A.length)], r = rnd(), k = l.C[Math.floor(r * r * Math.min(900, l.C.length))]; if (k === l.at || k.c - l.at.c > 900) continue; const dk = cost(l, k) - cost(l, l.at); if (dk < 0 || rnd() < Math.exp(-dk / T)) { l.at = k; cur += dk; if (cur < tb - 0.5) { tb = cur; top = keep(); } } }
+  A.forEach((l, q) => (l.at = top[q])); for (let n = 0; n < 4; n++) A.forEach(pick);
+  const ok = []; A.slice().sort((a, b) => a.n - b.n).forEach((l) => { if (ok.some((m) => over(l.at.b, m.at.b, 0) || thru(l.at.s, m.at.b) || thru(m.at.s, l.at.b))) l.at = null; else ok.push(l); });
+  A.filter((l) => !l.at).sort((a, b) => a.n - b.n).forEach((l) => { let b = null, bc = Infinity; for (const k of l.C) { if (k.c >= bc) break; let c = k.c, bad = false; for (const m of ok) { if (over(k.b, m.at.b, 1) || thru(k.s, m.at.b) || thru(m.at.s, k.b)) { bad = true; break; } if (cross(k.s, m.at.s)) c += 120; } if (!bad && c < bc) { bc = c; b = k; } } if (b) { l.at = b; ok.push(l); } }); // second chance for a name that lost its spot
+  return L.map((l) => l.at);
+}
 const RS_MAXN = 20; // never more names than this on a rookie chart
-function rsWho(P2, f) { // who gets a name: the best picks, the best late finds, then the biggest first-round misses
+function rsWho(P2, f, near) { // who gets a name: the best picks, the best late finds, then the biggest first-round misses that have open space close by
   if (P2.length <= RS_MAXN) return P2.slice(); const out = [], add = (L, n) => { for (const p of L) { if (n <= 0 || out.length >= RS_MAXN) return; if (!out.includes(p)) { out.push(p); n--; } } }, val = (p) => p.x.ppg + p.x.slot * 0.12, ex = (p) => p.x.ppg - (f ? f[0] + f[1] * p.x.slot : 0);
-  const good = P2.filter((p) => ["smash", "hit", "rising"].includes(p.x.v)); add(good.slice().sort((a, b) => val(b) - val(a)), 14); add(good.filter((p) => p.x.slot > 24).sort((a, b) => ex(b) - ex(a)), 3); add(P2.filter((p) => p.x.v === "bust" && p.x.slot <= 12).sort((a, b) => ex(a) - ex(b)), 3); add(P2.slice().sort((a, b) => val(b) - val(a)), RS_MAXN); return out;
+  const good = P2.filter((p) => ["smash", "hit", "rising"].includes(p.x.v)); add(good.slice().sort((a, b) => val(b) - val(a)), 14); add(good.filter((p) => p.x.slot > 24).sort((a, b) => ex(b) - ex(a)), 3); add(P2.filter((p) => p.x.v === "bust" && p.x.slot <= 12).sort((a, b) => ex(a) - ex(b)).slice(0, 6).filter((p) => near(p) < 70), 3); add(P2.slice().sort((a, b) => val(b) - val(a)), RS_MAXN); return out;
 }
 let RS_NMC = {};
 function rsNames(P2, B, f) { const k = B.r + "|" + B.b + "|" + P2.map((p) => p.i + ":" + p.x.n + p.cx.toFixed(0) + "," + p.cy.toFixed(0) + p.x.v).join(";"); return RS_NMC.k === k ? RS_NMC.v : (RS_NMC = { k, v: rsPlace(P2, B, f) }).v; } // redraws reuse the last layout
-function rsPlace(P2, B, f) { // places each name in open space and ties it to its dot, without names or lines running into each other
-  const W2 = rsWho(P2, f), nmd = new Set(W2.map((p) => p.i)), ln = (n) => { const a = n.replace(/ (Jr\.?|Sr\.?|II|III|IV)$/, "").split(" "); return a.slice(1).join(" ") || n; }, h = 17;
-  const L = W2.map((p) => { const t0 = ln(p.x.n), t = W2.some((q) => q !== p && ln(q.x.n) === t0) ? p.x.n[0] + ". " + t0 : t0; return { p, t, w: anTw(t) + 11 }; });
-  const hit = (b, x, y, r) => x > b[0] - r && x < b[2] + r && y > b[1] - r && y < b[3] + r, over = (a, b, g) => a[0] < b[2] + g && a[2] > b[0] - g && a[1] < b[3] + g && a[3] > b[1] - g;
-  const side = (ax, ay, bx, by, cx, cy) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax), cross = (a, b) => side(...a, b[0], b[1]) * side(...a, b[2], b[3]) < 0 && side(...b, a[0], a[1]) * side(...b, a[2], a[3]) < 0;
-  const thru = (s, b) => { let t0 = 0, t1 = 1; const dx = s[2] - s[0], dy = s[3] - s[1]; for (const [p, q] of [[-dx, s[0] - b[0]], [dx, b[2] - s[0]], [-dy, s[1] - b[1]], [dy, b[3] - s[1]]]) { if (!p) { if (q < 0) return false; } else { const r = q / p; if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; } else { if (r < t0) return false; if (r < t1) t1 = r; } } } return t0 < t1; };
-  const near = (s, x, y) => { const dx = s[2] - s[0], dy = s[3] - s[1], k = Math.max(0, Math.min(1, ((x - s[0]) * dx + (y - s[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(s[0] + k * dx - x, s[1] + k * dy - y); };
-  const NM = P2.filter((p) => nmd.has(p.i)), gw = Math.ceil(B.r / 3) + 2, gh = Math.ceil(B.b / 3) + 2, S = new Float32Array(gw * gh); // running totals of how much each area of the chart would lose if a name covered it
-  P2.forEach((q) => { if (!nmd.has(q.i)) S[(Math.min(gh - 2, Math.floor(q.cy / 3)) + 1) * gw + Math.min(gw - 2, Math.floor(q.cx / 3)) + 1] += ["smash", "hit", "rising"].includes(q.x.v) ? 26 : 4; });
-  for (let y = 1; y < gh; y++) for (let x = 1; x < gw; x++) S[y * gw + x] += S[y * gw + x - 1] + S[(y - 1) * gw + x] - S[(y - 1) * gw + x - 1];
-  const cov = (b) => { const a = Math.floor(b[0] / 3), c = Math.min(gw - 1, Math.ceil(b[2] / 3)), d = Math.floor(b[1] / 3), e = Math.min(gh - 1, Math.ceil(b[3] / 3)); return S[e * gw + c] - S[d * gw + c] - S[e * gw + a] + S[d * gw + a]; };
-  L.forEach((l) => { // every open spot for this name, cheapest first
-    const { p, w } = l, C = []; for (let y = B.t; y + h <= B.b; y += 5) for (let x = B.l; x + w <= B.r; x += 7) {
-      const b = [x, y, x + w, y + h], ex = Math.max(x + 3, Math.min(x + w - 3, p.cx)), ey = Math.max(y, Math.min(y + h, p.cy)), u = Math.hypot(ex - p.cx, ey - p.cy) || 1, d = u - p.r; if (d < 5 || d > 170) continue;
-      const v = [p.cx + ((ex - p.cx) / u) * p.r, p.cy + ((ey - p.cy) / u) * p.r, ex, ey]; let c = d + d * d * 0.006 + cov(b), bad = false;
-      for (const q of NM) { if (q === p) continue; if (hit(b, q.cx, q.cy, q.r + 2)) { bad = true; break; } if (near(v, q.cx, q.cy) < q.r + 1.5) c += 420; }
-      if (!bad) C.push({ b, s: v, c, z: [Math.min(x, v[0]), Math.min(y, v[1]), Math.max(x + w, v[0]), Math.max(y + h, v[1])] }); } l.C = C.sort((a, b) => a.c - b.c).slice(0, 700); l.at = null; });
-  const A = L.filter((l) => l.C.length), pair = (a, b) => (!over(a.z, b.z, 3) ? 0 : (over(a.b, b.b, 2) ? 900 : 0) + (thru(a.s, b.b) || thru(b.s, a.b) ? 600 : 0) + (cross(a.s, b.s) ? 380 : 0)), cost = (l, k) => { let c = k.c; for (const m of A) if (m !== l && m.at) c += pair(k, m.at); return c; };
-  const pick = (l) => { let best = null, bc = Infinity; for (const k of l.C) { if (k.c >= bc) break; const c = cost(l, k); if (c < bc) { bc = c; best = k; } } l.at = best; l.bc = bc; };
-  A.slice().sort((a, b) => a.p.cy - b.p.cy).forEach(pick); let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, tot = () => A.reduce((t, l) => t + l.at.c + (cost(l, l.at) - l.at.c) / 2, 0), keep = () => A.map((l) => l.at);
-  let top = keep(), tb = tot(); const NN = A.length > 5 ? 14000 : 600; let cur = tb; // shuffle names around, settling as it cools, and keep the best layout seen
-  for (let n = 0; n < NN; n++) { const T = 220 * Math.pow(0.012, n / NN), l = A[Math.floor(rnd() * A.length)], r = rnd(), k = l.C[Math.floor(r * r * l.C.length)]; if (k === l.at) continue; const dl = k.c - l.at.c - 0, dk = dl < 900 ? cost(l, k) - cost(l, l.at) : 9e9; if (dk < 0 || rnd() < Math.exp(-dk / T)) { l.at = k; cur += dk; if (cur < tb - 0.5) { tb = cur; top = keep(); } } }
-  A.forEach((l, q) => (l.at = top[q])); for (let n = 0; n < 4; n++) A.forEach(pick); A.forEach((l) => (l.bc = cost(l, l.at)));
-  const ok = []; L.filter((l) => l.at).sort((a, b) => a.bc - b.bc).forEach((l) => { if (!ok.some((m) => over(l.at.b, m.at.b, 0) || thru(l.at.s, m.at.b) || thru(m.at.s, l.at.b))) ok.push(l); }); // a name that can't be placed cleanly is left off
-  nmd.clear(); ok.forEach((l) => nmd.add(l.p.i)); const n1 = (v) => v.toFixed(1);
-  return { nmd, lb: { lines: ok.map(({ at: { s } }) => `<path class="rs-ln" d="M${n1(s[0])} ${n1(s[1])}L${n1(s[2])} ${n1(s[3])}"/>`).join(""), tags: ok.map(({ p, t, w, at: { b } }) => `<g class="zs-lb" data-rsd="${p.i}"><rect x="${n1(b[0])}" y="${n1(b[1])}" width="${n1(w)}" height="${h}" rx="4"/><rect x="${n1(b[0])}" y="${n1(b[1])}" width="3" height="${h}" rx="1.5" style="fill:${MTPC[p.x.pos]}"/><text x="${n1(b[0] + w / 2 + 1.5)}" y="${n1(b[1] + 12.7)}" text-anchor="middle">${esc(t)}</text></g>`).join("") } };
+function rsPlace(P2, B, f, no) {
+  const ln = (n) => { const a = n.replace(/ (Jr\.?|Sr\.?|II|III|IV)$/, "").split(" "); return a.slice(1).join(" ") || n; }, h = 17, D = P2.map((p) => ({ x: p.cx, y: p.cy, r: p.r })), G = lbGrid(D, B), W2 = rsWho(P2, f, (p) => (no && no.has(p.i) ? Infinity : lbNear(G, { x: p.cx, y: p.cy, r: p.r }, anTw(ln(p.x.n)) + 11, h, B)));
+  const L = W2.map((p) => { const t0 = ln(p.x.n), t = W2.some((q) => q !== p && ln(q.x.n) === t0) ? p.x.n[0] + ". " + t0 : t0; return { p, t, x: p.cx, y: p.cy, r: p.r, w: anTw(t) + 11 }; }), R = lbPlace(L, D, B, h), ok = L.map((l, i) => ({ ...l, at: R[i] })).filter((l) => l.at), n1 = (v) => v.toFixed(1), far = P2.length > RS_MAXN ? L.filter((l, i) => l.p.x.v === "bust" && (!R[i] || Math.hypot(R[i].s[2] - R[i].s[0], R[i].s[3] - R[i].s[1]) > 80)) : [];
+  if (far.length && (!no || no.n < 3)) { const N = new Set([...(no || []), ...far.map((l) => l.p.i)]); N.n = ((no && no.n) || 0) + 1; return rsPlace(P2, B, f, N); } // a miss whose name would need a line across the chart gives its spot to someone else
+  return { nmd: new Set(ok.map((l) => l.p.i)), miss: L.length - ok.length, lb: { lines: ok.map(({ at: { s } }) => `<path class="rs-ln" d="M${n1(s[0])} ${n1(s[1])}L${n1(s[2])} ${n1(s[3])}"/>`).join(""), tags: ok.map(({ p, t, w, at: { b } }) => `<g class="zs-lb" data-rsd="${p.i}"><rect x="${n1(b[0])}" y="${n1(b[1])}" width="${n1(w)}" height="${h}" rx="4"/><rect x="${n1(b[0])}" y="${n1(b[1])}" width="3" height="${h}" rx="1.5" style="fill:${MTPC[p.x.pos]}"/><text x="${n1(b[0] + w / 2 + 1.5)}" y="${n1(b[1] + 12.7)}" text-anchor="middle">${esc(t)}</text></g>`).join("") } };
 }
 function rsScatter(rows) {
-  const sm = rsSm(), W = Math.round(rsW()), H = sm ? 384 : 470, P = { l: sm ? 24 : 34, r: 8, t: 12, b: 30 }, xm = Math.max(60, ...rows.map((x) => x.slot)), ym = Math.max(5, Math.ceil(Math.max(...rows.map((x) => x.ppg), 1) / 5) * 5), X = (v) => P.l + ((v - 0.2) / (xm - 0.4 + 0.8)) * (W - P.l - P.r), Y = (v) => H - P.b - (v / ym) * (H - P.t - P.b);
+  const sm = rsSm(), W = Math.round(rsW()), H = sm ? 408 : 490, P = { l: sm ? 24 : 34, r: 8, t: sm ? 32 : 30, b: 30 }, xm = Math.max(60, ...rows.map((x) => x.slot)), ym = Math.max(5, Math.ceil(Math.max(...rows.map((x) => x.ppg), 1) / 5) * 5), X = (v) => P.l + ((v - 0.2) / (xm - 0.4 + 0.8)) * (W - P.l - P.r), Y = (v) => H - P.b - (v / ym) * (H - P.t - P.b);
   let g = ""; for (let y = 0; y <= ym; y += 5) g += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(y)}" y2="${Y(y)}" class="rs-gr"/><text x="${P.l - 7}" y="${Y(y) + 4}" text-anchor="end" class="rs-ax">${y}</text>`;
   for (let r = 0; r < 5; r++) g += `${r ? `<line x1="${X(r * 12 + 0.5)}" x2="${X(r * 12 + 0.5)}" y1="${P.t}" y2="${H - P.b}" class="rs-rl"/>` : ""}<text x="${(X(r * 12 + 1) + X(r * 12 + 12)) / 2}" y="${H - 9}" text-anchor="middle" class="rs-ax">${sm ? "Rd" : "Round"} ${r + 1}</text>`;
   const fq = rows.map((x) => ({ x: x.slot, y: x.ppg })), f = (RSV.fit = insFit(fq)), tc = INS.pos === "ALL" ? "#c5d3ec" : MTPC[INS.pos]; if (!(fq.length >= 6)) RSV.fit = null; if (f && fq.length >= 6) { const a = Math.min(...fq.map((z) => z.x)), b = Math.max(...fq.map((z) => z.x)); g += `<line x1="${X(a)}" y1="${Y(Math.max(0, f[0] + f[1] * a))}" x2="${X(b)}" y2="${Y(Math.max(0, f[0] + f[1] * b))}" stroke="${tc}" stroke-width="2" stroke-dasharray="7 6" opacity=".7"/>`; }
   const VS = { smash: [8.5, 1], hit: [6.5, 1], rising: [6, 0.95], mixed: [4.5, 0.5], bust: [4.5, 0.42], tbd: [4.5, 0.55] }, od = ["tbd", "bust", "mixed", "rising", "hit", "smash"], K = Math.min(1.7, Math.max(1, Math.pow(260 / Math.max(1, rows.length), 0.35))) * (sm ? 0.68 : 1);
-  RSV.pts = rows; const P2 = rows.map((x, i) => ({ x, i, cx: X(x.slot), cy: Y(Math.max(0, x.ppg)), r: (VS[x.v] || VS.tbd)[0] * K })); const { nmd, lb } = rsNames(P2, { l: P.l + 2, r: W - 3, t: 3, b: H - P.b - 1 }, f), dot = (p, c) => `<circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${RS_VC[p.x.v] || RS_VC.tbd}" fill-opacity="${c ? 1 : (VS[p.x.v] || VS.tbd)[1]}" ${c ? 'class="nm"' : 'stroke="#0c1630" stroke-width="1.5"'} data-rsd="${p.i}"/>`;
+  RSV.pts = rows; const P2 = rows.map((x, i) => ({ x, i, cx: X(x.slot), cy: Y(Math.max(0, x.ppg)), r: (VS[x.v] || VS.tbd)[0] * K })); const { nmd, lb } = rsNames(P2, { l: P.l + 2, r: W - 3, t: 4, b: H - P.b - 1 }, f), dot = (p, c) => `<circle cx="${p.cx.toFixed(1)}" cy="${p.cy.toFixed(1)}" r="${p.r.toFixed(1)}" fill="${RS_VC[p.x.v] || RS_VC.tbd}" fill-opacity="${c ? 1 : (VS[p.x.v] || VS.tbd)[1]}" ${c ? 'class="nm"' : 'stroke="#0c1630" stroke-width="1.5"'} data-rsd="${p.i}"/>`;
   const ods = P2.slice().sort((a, b) => od.indexOf(a.x.v) - od.indexOf(b.x.v)); g += ods.filter((p) => !nmd.has(p.i)).map((p) => dot(p)).join("") + lb.lines + ods.filter((p) => nmd.has(p.i)).map((p) => dot(p, 1)).join("");
   return `<div class="rs-plot zs-pl"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Career points a game by rookie draft pick">${g}${lb.tags}</svg><div class="an-tip rs-tp" id="rs-tip" hidden></div></div><div class="rs-lg">${[["smash", "Smash"], ["hit", "Hit"], ["rising", "Rising"], ["mixed", "Mixed"], ["bust", "Bust"], ["tbd", "Too early"]].map(([v, l]) => `<span><i style="background:${RS_VC[v]}"></i>${l}</span>`).join("")}<span class="ln"><u style="border-color:${tc}"></u>Typical ${INS.pos === "ALL" ? "pick" : INS.pos}</span></div>`;
 }
@@ -9450,15 +9460,10 @@ function anScatter(rows, W, H) {
   let lead = "", lab = "";
   if (ADVS.labels) {
     const ls = (n) => n.split(" ").filter((w) => !/^(Jr\.?|Sr\.?|II|III|IV|V)$/.test(w)), L = [...want], full = inV.length <= 26, dup = {}; L.forEach((p) => { const w = ls(p.o.info.n).slice(1).join(" "); dup[w] = (dup[w] || 0) + 1; });
-    const boxes = [], segs = [], cross = (s, b) => { for (let i = 1; i < 6; i++) { const u = i / 6, x = s[0] + (s[2] - s[0]) * u, y = s[1] + (s[3] - s[1]) * u; if (x > b[0] && x < b[2] && y > b[1] && y < b[3]) return true; } return false; }, h = 19;
-    L.sort((a, b) => wt(b) - wt(a)).forEach((p) => {
-      const o = p.o, a = ls(o.info.n), sn = a.slice(1).join(" "), nm = full || vit.has(p) ? o.info.n : dup[sn] > 1 ? a[0][0] + ". " + sn : sn, w = anTw(nm) + 17; let best = null, bc = vit.has(p) ? 1e6 : 150;
-      for (const gap of [3, 9, 18, 30, 44, 60, 80, 104, 130]) { if (gap >= bc) break; for (let k = 0; k < 16; k++) { const t = (k * Math.PI) / 8, ux = Math.cos(t), uy = Math.sin(t), tx = Math.abs(ux) < 0.01 ? 0 : Math.sign(ux) * Math.min(w / 2, Math.abs(ux) * (w / 2) * 1.35), cx = p.cx + ux * (R + gap) + tx, cy = p.cy + uy * (R + gap) + (Math.abs(uy) < 0.01 ? 0 : (uy * h) / 2), b = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
-        if (b[0] < m.l + 2 || b[2] > W - 3 || b[1] < m.t || b[3] > H - m.b - 1 || boxes.some((c) => b[0] < c[2] + 3 && b[2] > c[0] - 3 && b[1] < c[3] + 2 && b[3] > c[1] - 2)) continue;
-        let c = gap + (k % 8 ? 2 : 0); for (const q of inV) { if (q === p) { continue; } const nx = Math.max(b[0], Math.min(q.cx, b[2])), ny = Math.max(b[1], Math.min(q.cy, b[3])), d = Math.hypot(nx - q.cx, ny - q.cy), qr = q.r + 1; if (d < qr) { c += (1 - d / qr) * (q.r === R ? 60 : 16) + (q.r === R ? 14 : 3); if (c >= bc) break; } } if (c >= bc) continue;
-        const ex = Math.max(b[0], Math.min(p.cx, b[2])), ey = Math.max(b[1], Math.min(p.cy, b[3])), s = [p.cx, p.cy, ex, ey]; if (gap > 9) for (const z of boxes) if (cross(s, z)) c += 40; for (const z of segs) if (cross(z, b)) c += 26; if (c < bc) { bc = c; best = { b, s, gap }; } } }
-      if (!best) return; boxes.push(best.b); if (best.gap > 6) { segs.push(best.s); lead += `<line x1="${best.s[0].toFixed(1)}" y1="${best.s[1].toFixed(1)}" x2="${best.s[2].toFixed(1)}" y2="${best.s[3].toFixed(1)}" class="advldr${dim(p) ? " dim" : ""}"/>`; }
-      const c = o.id === pin ? "#ff4db8" : S.has(o.id) ? anCol(o.id) : advMine(o) ? "#f2b632" : ""; lab += `<g class="anl${dim(p) ? " dim" : ""}" data-l="${esc(o.id)}"><rect x="${best.b[0].toFixed(1)}" y="${best.b[1].toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="4" class="advlbx"${c ? ` style="stroke:${c}"` : ""}/><rect x="${best.b[0].toFixed(1)}" y="${best.b[1].toFixed(1)}" width="3.5" height="${h}" rx="1.5" fill="${zsTmC(o.tm)}"/><text x="${((best.b[0] + best.b[2]) / 2 + 1.5).toFixed(1)}" y="${(best.b[1] + 13.5).toFixed(1)}" text-anchor="middle" class="advlb">${esc(nm)}</text></g>`; });
+    const h = 19, zw = (ADVS.zoom ? 4 : 3) * 45 + 18, Q = L.sort((a, b) => wt(b) - wt(a)).map((p) => { const a = ls(p.o.info.n), sn = a.slice(1).join(" "), nm = full || vit.has(p) ? p.o.info.n : dup[sn] > 1 ? a[0][0] + ". " + sn : sn; return { p, nm, x: p.cx, y: p.cy, r: p.r, w: anTw(nm) + 17 }; });
+    const R1 = lbPlace(Q, inV.map((p) => ({ x: p.cx, y: p.cy, r: p.r })), { l: m.l + 2, r: W - 3, t: m.t, b: H - m.b - 1 }, h, [[W - zw, H - 94, W, H - 26]], Math.min(9000, 380 * Q.length)), n1 = (v) => v.toFixed(1);
+    Q.forEach(({ p, nm, w }, i) => { const at = R1[i], o = p.o; if (!at) return; const { b, s } = at; lead += `<line x1="${n1(s[0])}" y1="${n1(s[1])}" x2="${n1(s[2])}" y2="${n1(s[3])}" class="advldr${dim(p) ? " dim" : ""}"/>`;
+      const c = o.id === pin ? "#ff4db8" : S.has(o.id) ? anCol(o.id) : advMine(o) ? "#f2b632" : ""; lab += `<g class="anl${dim(p) ? " dim" : ""}" data-l="${esc(o.id)}"><rect x="${n1(b[0])}" y="${n1(b[1])}" width="${n1(w)}" height="${h}" rx="4" class="advlbx"${c ? ` style="stroke:${c}"` : ""}/><rect x="${n1(b[0])}" y="${n1(b[1])}" width="3.5" height="${h}" rx="1.5" fill="${zsTmC(o.tm)}"/><text x="${n1((b[0] + b[2]) / 2 + 1.5)}" y="${n1(b[1] + 13.5)}" text-anchor="middle" class="advlb">${esc(nm)}</text></g>`; });
   }
   const html = `<svg id="advsvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif" role="img" aria-label="${esc(anNm(X))} against ${esc(anLc(anNm(Y)))} for ${pts.length} ${AN_WHO[ADVS.pos]}"><defs><clipPath id="anclip"><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/></clipPath>${[...lgs].map((k) => `<symbol id="lg-${k}" viewBox="0 0 20 20"><image href="${logoUri(k)}" width="20" height="20" preserveAspectRatio="xMidYMid meet"/></symbol>`).join("")}</defs>${g}${lead}${dots}${cl(gp)}${lab}<g id="an-hot"></g><rect id="advzr" width="0" height="0" fill="rgba(179,140,255,.12)" stroke="#b38cff" stroke-dasharray="4 3" style="display:none"/></svg>`;
   return { html, pts, inV, st, R, mxv, myv, dims: { W, H, m, x0, x1, y0, y1 } };
@@ -10501,6 +10506,6 @@ renderBoard(); $("#srcs").innerHTML = emptyState();
   addEventListener("keydown", (ev) => { if ((ev.key === "Enter" || ev.key === " ") && !ev.repeat && document.activeElement !== document.body) { const e = pick(document.activeElement); if (e) kill(draw(e), false); } }, true);
 })();
 </script>
-<script type="module" src="live.js?v=b4623c0adf"></script>
+<script type="module" src="live.js?v=bdca3df235"></script>
 </body>
 </html>
