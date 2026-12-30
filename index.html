@@ -3685,14 +3685,14 @@ background:linear-gradient(90deg,var(--pc,#5b6780) 4px,transparent 4px),linear-g
 @media (max-width:720px){.pf-tb.gl .tmc i{left:-11px}.pf-tb.gl .off .tmc{line-height:17px}.pf-tb.gl .off .tmc img{height:18px}.pf-tb.gl .off .pf-or{margin-top:1px;font-size:10.5px;line-height:11.5px}.pf-tb.gl .off .pf-or em{font-size:10px;line-height:11px}}
 .npf{margin:2px 0 14px;text-align:center;font-size:13.5px;line-height:1.6;color:#b4bdcc}.npf i{display:inline-block;width:1px;height:11px;margin:0 11px;background:rgba(255,255,255,.25);vertical-align:-1px}@media (max-width:640px){.npf i{margin:0 7px}}
 </style>
-<link rel="icon" type="image/png" href="brand/favicon.png?v=18713c7bef"><link rel="apple-touch-icon" href="brand/icon-180.png?v=18713c7bef"><link rel="manifest" href="brand/app.webmanifest"><meta name="theme-color" content="#10141f"><meta name="apple-mobile-web-app-title" content="Dynasty"><meta property="og:title" content="Dynasty Dashboard"><meta property="og:description" content="Live scores, matchups, rankings and stats for the league."><meta property="og:image" content="https://alexkruso322.github.io/DynastyDashboard/brand/share.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="brand/favicon.png?v=d346cc618e"><link rel="apple-touch-icon" href="brand/icon-180.png?v=d346cc618e"><link rel="manifest" href="brand/app.webmanifest"><meta name="theme-color" content="#10141f"><meta name="apple-mobile-web-app-title" content="Dynasty"><meta property="og:title" content="Dynasty Dashboard"><meta property="og:description" content="Live scores, matchups, rankings and stats for the league."><meta property="og:image" content="https://alexkruso322.github.io/DynastyDashboard/brand/share.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="site.css?v=18713c7bef">
+<link rel="stylesheet" href="site.css?v=d346cc618e">
 </head>
 <body>
 <header class="top">
   <div class="hrow">
-    <div class="ttl"><h1><img class="logo" src="brand/logo.webp?v=18713c7bef"\1 draggable="false"></h1><div class="sub">Phi Psi Sports Guys · 1QB · 2 Flex · 12 teams</div></div>
+    <div class="ttl"><h1><img class="logo" src="brand/logo.webp?v=d346cc618e"\1 draggable="false"></h1><div class="sub">Phi Psi Sports Guys · 1QB · 2 Flex · 12 teams</div></div>
     <div class="meta" id="meta"><span class="muted">Loading…</span></div>
   </div>
   <nav class="tabs" id="tabs" aria-label="Main">
@@ -3956,11 +3956,11 @@ const Engine = (() => {
 
 
 </script>
-<script src="photos-extra.js?v=18713c7bef"></script><script src="photos.js?v=18713c7bef"></script><script src="backgrounds.js?v=18713c7bef"></script><script src="site.js?v=18713c7bef"></script><script src="logos.js?v=18713c7bef"></script>
-<script src="cstats-extra.js?v=18713c7bef"></script>
-<script src="nflx.js?v=18713c7bef"></script>
-<script src="nfladv.js?v=18713c7bef"></script>
-<script src="ages.js?v=18713c7bef"></script>
+<script src="photos-extra.js?v=d346cc618e"></script><script src="photos.js?v=d346cc618e"></script><script src="backgrounds.js?v=d346cc618e"></script><script src="site.js?v=d346cc618e"></script><script src="logos.js?v=d346cc618e"></script>
+<script src="cstats-extra.js?v=d346cc618e"></script>
+<script src="nflx.js?v=d346cc618e"></script>
+<script src="nfladv.js?v=d346cc618e"></script>
+<script src="ages.js?v=d346cc618e"></script>
 <script>
 (() => {
 "use strict";
@@ -5117,7 +5117,7 @@ function setPast(y) {
   PAST = y || null; try { if (PAST) sessionStorage.setItem("rhPast", PAST); else sessionStorage.removeItem("rhPast"); } catch (e) {}
   renderClassUi(); renderPast(); if (PAST && (location.hash || "").slice(1) !== "board") location.hash = "board";
 }
-async function loadRH() { if (RH) return RH; try { const r = await fetch("rookie-hist.json?v=18713c7bef"); RH = await r.json(); } catch (e) { RH = {}; } return RH; }
+async function loadRH() { if (RH) return RH; try { const r = await fetch("rookie-hist.json?v=d346cc618e"); RH = await r.json(); } catch (e) { RH = {}; } return RH; }
 function renderPast() { rkDraw(); }
 // ---------- Draft insights (past classes 2022–2026) ----------
 let INS = { pos: "ALL", cls: ["2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"], src: "league", sel: {}, s3: "ALL" };
@@ -7551,7 +7551,7 @@ const NN_TAG = { inj: ["Injury", "#ef6b6b"], game: ["Game", "#3ecf8e"], fan: ["F
 const NNEWS = {}, NNEWS_WAIT = {};
 function nnewsLoad(id, cb) { const b = "b" + String(id).slice(-1); if (NNEWS[b] !== undefined || !db) return; if (NNEWS_WAIT[b]) { NNEWS_WAIT[b].push(cb); return; } NNEWS_WAIT[b] = [cb]; const done = (v) => { NNEWS[b] = v; const q = NNEWS_WAIT[b] || []; NNEWS_WAIT[b] = null; q.forEach((f) => { try { f(); } catch (e) {} }); }; db.doc("nnews/" + b).get().then((d) => done(d.exists ? dclone(d.data()) : {})).catch(() => done({})); }
 function nnTags(h, kind) { const t = []; const x = String(h);
-  if (/\((?:[a-z' ]+\/)*(?:ankle|knee|hamstring|shoulder|concussion|foot|toe|hip|groin|calf|quad\w*|back|ribs?|neck|thumb|finger|hand|elbow|wrist|illness|abdomen|oblique|heel|chest|head|leg|shin|fibula|achilles|arm|core|stinger|undisclosed)(?:\/[a-z' ]+)*\)|injured reserve|concussion protocol|surgery|\bMRI\b|ruled out|torn (?:ACL|MCL)|sprain|injury/i.test(x)) t.push("inj");
+  if (/\((?:[a-z' ]+\/)*(?:ankle|knee|hamstring|shoulder|concussion|foot|toe|hip|groin|calf|quad\w*|back|ribs?|neck|thumb|finger|hand|elbow|wrist|illness|abdomen|oblique|heel|chest|head|leg|shin|fibula|achilles|arm|core|stinger|undisclosed)(?:\/[a-z' ]+)*\)|injured reserve|concussion protocol|surgery|\bMRI\b|ruled out|torn (?:ACL|MCL)|sprain|contusion|fracture|\bstrain|day-to-day|sidelined|\binjured\b|injury/i.test(x)) t.push("inj");
   if (/\d+-\d+ (?:overtime )?(?:win|loss|tie|victory|defeat)|rushed \d|carried the ball|caught \w+ of|completed \d+ of|targets for|field-goal (?:attempt|tr)/i.test(x)) t.push("game");
   if (kind === "s" && /fantasy|pickups|rankings|start|\bsit\b|knockout|dynasty|lineup|facts vs/i.test(x)) t.push("fan");
   if (/pro bowl|all-pro|\bmvp\b|award|player of the (?:week|month)|\brecord\b/i.test(x)) t.push("award");
@@ -10459,7 +10459,7 @@ function sheroCollegeHtml(info) {
 function sheroNewsHtml(info, M) {
   const k = nflId(info.id); const own = SHERO_NEWS[k]; let N;
   if (!N) { const b = NNEWS["b" + k.slice(-1)]; if (b === undefined && db && info.pos !== "DEF") { nnewsLoad(k, () => { if (nKey != null && nflId(nKey) === k && nTab === "news") openNfl(nKey); }); return `<div class="empty"><div class="spin"></div>Loading news…</div>`; }
-    const raw = b && b.players && b.players[k]; if (raw && raw.length) { const up = String(b.updated || `${b.yr || 2026}-12-31`), yo = (d) => `${+up.slice(0, 4) - (d > up.slice(5) ? 1 : 0)}-${d}`; N = { items: raw.map((r) => (r.length <= 2 ? [yo(r[0]), nnTags(r[1], "u"), 0, r[1], "", "", "ESPN Fantasy", "u"] : [yo(r[0]), nnTags(r[2] + " " + r[3], "s"), r[1], r[2], r[3], r[4], r[5], "s"])) }; } }
+    const raw = b && b.players && b.players[k]; if (raw && raw.length) { const up = String(b.updated || `${b.yr || 2026}-12-31`), lim = new Date(Date.parse(up + "T12:00:00Z") + 3 * 864e5).toISOString(), yo = (d) => `${+lim.slice(0, 4) - (d > lim.slice(5, 10) ? 1 : 0)}-${d}`; /* stories carry month and day only */ N = { items: raw.map((r) => (r.length <= 2 ? [yo(r[0]), nnTags(r[1], "u"), 0, r[1], "", "", "ESPN Fantasy", "u"] : [yo(r[0]), nnTags(r[2] + " " + r[3], "s"), r[1], r[2], r[3], r[4], r[5], "s"])) }; } }
   if (!N && M && M.news && M.news.length) N = { items: M.news.map((n) => { const d = new Date(n.t); return [isNaN(d) ? String(n.t).slice(0, 10) : d.toISOString().slice(0, 10), nnTags(n.h, "u"), 0, n.h, "", "", "ESPN Fantasy", "u"]; }).sort((a, b) => (a[0] < b[0] ? 1 : -1)) };
   if (own) { const have = new Set(own.items.map((r) => r[3])); N = { items: [...own.items, ...((N && N.items) || []).filter((r) => !have.has(r[3]))] }; }
   const eid = SHERO_ESPN[k] || (M && M.espn) || ((NNEWS["b" + k.slice(-1)] || {}).espn || {})[k], link = eid && info.pos !== "DEF" ? `<p class="pf-src"><a href="https://www.espn.com/nfl/player/_/id/${esc(eid)}" target="_blank" rel="noopener">More on ESPN</a></p>` : "";
@@ -10674,6 +10674,6 @@ renderBoard(); $("#srcs").innerHTML = emptyState();
   addEventListener("keydown", (ev) => { if ((ev.key === "Enter" || ev.key === " ") && !ev.repeat && document.activeElement !== document.body) { const e = pick(document.activeElement); if (e) kill(draw(e), false); } }, true);
 })();
 </script>
-<script type="module" src="live.js?v=18713c7bef"></script>
+<script type="module" src="live.js?v=d346cc618e"></script>
 </body>
 </html>
