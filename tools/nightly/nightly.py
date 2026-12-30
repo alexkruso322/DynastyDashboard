@@ -2,7 +2,7 @@
 """Rebuilds the parts of the dashboard that come from open data: NFL stats, college stats, league history, news and draft order.
 usage: python3 nightly.py --site <repository> --prev <last run's files> --out <new files> [--only nfl,college,...] [--today YYYY-MM-DD]
 Each part runs on its own. If a source fails, or an answer looks wrong, that part keeps its last good files and its old date."""
-import argparse, collections, concurrent.futures as cf, datetime as dt, gzip, hashlib, json, os, re, shutil, subprocess, sys, time, traceback, urllib.error, urllib.request
+import argparse, collections, concurrent.futures as cf, datetime as dt, gzip, hashlib, json, os, re, shutil, subprocess, sys, time, traceback, urllib.error, urllib.parse, urllib.request
 A = argparse.ArgumentParser(); [A.add_argument('--' + k, required=True) for k in ('site', 'prev', 'out')]; A.add_argument('--only', default=''); A.add_argument('--today', default='')
 a = A.parse_args(); NOW = dt.datetime.now(dt.timezone.utc); STAMP = NOW.strftime('%Y-%m-%dT%H:%M:%SZ'); TODAY = a.today or (NOW - dt.timedelta(hours=6)).strftime('%Y-%m-%d')  # league time is US Central
 LG, SL, SC2, ES = '1356456985964331008', 'https://api.sleeper.app/v1', 'https://api.sleeper.com', 'https://site.web.api.espn.com/apis'
@@ -204,50 +204,95 @@ def lg():
 def prospects():  # name -> ESPN id, from everything the site already tracks
     def f():
         s = open(f'{a.site}/index.html', encoding='utf-8').read(); i = s.index('let CSTATS = ') + 13; C, _ = json.JSONDecoder().raw_decode(s[i:]); ids = {n: str(v[0]) for n, v in C.items() if v[0]}
-        for d in base('_gnew').values():
+        t = open(f'{a.site}/cstats-extra.js', encoding='utf-8').read(); docs = list(base('_gnew').values()) + json.JSONDecoder().raw_decode(t[t.index('concat(') + 7:])[0]
+        for d in docs:
             if d.get('cs'): ids[d['name']] = str(d['cs'][0])
         for w in base('_gweek').values():
             for n, r in w.get('season_rows', {}).items(): ids[n] = str(r[0])
         return ids
     return once('prospects', f)
+NUM = lambda v: float((re.search(r'-?\d+(\.\d+)?', str(v).replace(',', '')) or [0])[0])
+ORD = ['completions', 'passingAttempts', 'passingYards', 'passingTouchdowns', 'interceptions', 'sacks', 'adjQBR', 'rushingAttempts', 'rushingYards', 'rushingTouchdowns', 'longRushing', 'receptions', 'receivingYards', 'receivingTouchdowns', 'longReception']
+def glog(pid, y):  # one player's finished games of one season: (date, saved form, numbers, team id)
+    num = NUM
+    try: j = get(f'{ES}/common/v3/sports/football/college-football/athletes/{pid}/gamelog?season={y}')
+    except urllib.error.HTTPError as e:
+        if e.code == 404: return None
+        raise
+    names = j.get('names') or []; ev = j.get('events') or {}; rows = {}
+    if not isinstance(ev, dict): return None
+    for s in j.get('seasonTypes') or []:
+        if str(y) not in s.get('displayName', ''): continue
+        post = bool(re.search('post|bowl', s.get('displayName', ''), re.I))
+        for c in s['categories']:
+            if c.get('type') == 'total': continue
+            for e in c.get('events', []):
+                if e['eventId'] in ev: rows[e['eventId']] = {**dict(zip(names, e['stats'])), '_post': post}
+    out = []
+    for k, v in rows.items():
+        e = ev[k]; opp = e.get('opponent') or {}; own = (e.get('team') or {}); r = e.get('gameResult') or ''
+        if r not in ('W', 'L', 'T'): continue
+        d = dt.datetime.fromisoformat(e['gameDate'].replace('Z', '+00:00')) - dt.timedelta(hours=5); mine, his = (int(num(e['homeTeamScore'])), int(num(e['awayTeamScore']))) if str(own.get('id')) == str(e.get('homeTeamId')) else (int(num(e['awayTeamScore'])), int(num(e['homeTeamScore']))); g = [num(v.get(x, 0)) for x in ORD]
+        o = [fmt(x) if x else '' for x in g]
+        while o and o[-1] == '': o.pop()
+        out.append((d.strftime('%Y%m%d'), f"{d.strftime('%m%d')}|{'@' if e.get('atVs') == '@' else ''}{opp.get('abbreviation', '')}|{r}{max(mine, his)}-{min(mine, his)}|{'P|' if v['_post'] else ''}F|{','.join(o)}", g, own.get('id')))
+    return sorted(out)
+def tstat(t, y):  # a college team's season totals
+    num = NUM; C = get(f'{ES}/site/v2/sports/football/college-football/teams/{t}/statistics?season={y}')['results']['stats']['categories']; s = {x['name']: x for c in sorted(C, key=lambda c: c['name'] in ('passing', 'rushing')) for x in c['stats']}; v = lambda *k: next((int(num(s[x].get('value', s[x].get('displayValue')))) for x in k if x in s), 0)
+    return [v('passingAttempts'), v('completions'), v('netPassingYards', 'passingYards'), v('passingTouchdowns'), v('rushingAttempts'), v('rushingYards'), v('rushingTouchdowns'), v('sacks')]
+def srow(y, tm, g):  # a season line from its games
+    z = [sum(x[2][i] for x in g) for i in range(15)]; iv = lambda i: int(z[i])
+    return [y, tm, len(g), iv(0), iv(1), iv(2), iv(3), iv(4), iv(7), iv(8), iv(9), iv(11), iv(12), iv(13), sum(x[2][8] >= 200 for x in g), sum(x[2][12] >= 200 for x in g), sum(x[2][2] >= 400 for x in g)]
 @part('college')
 def college():
     y = SEASON; ids = prospects(); num = lambda v: float((re.search(r'-?\d+(\.\d+)?', str(v).replace(',', '')) or [0])[0])
-    ORD = ['completions', 'passingAttempts', 'passingYards', 'passingTouchdowns', 'interceptions', 'sacks', 'adjQBR', 'rushingAttempts', 'rushingYards', 'rushingTouchdowns', 'longRushing', 'receptions', 'receivingYards', 'receivingTouchdowns', 'longReception']; ab = {t['team']['id']: t['team']['abbreviation'] for t in get(f'{ES}/site/v2/sports/football/college-football/teams?limit=1000')['sports'][0]['leagues'][0]['teams']}
-    def one(n):
-        try: j = get(f'{ES}/common/v3/sports/football/college-football/athletes/{ids[n]}/gamelog?season={y}')
-        except urllib.error.HTTPError as e:
-            if e.code == 404: return n, None
-            raise
-        names = j.get('names') or []; ev = j.get('events') or {}; rows = {}
-        if not isinstance(ev, dict): return n, None
-        for s in j.get('seasonTypes') or []:
-            if str(y) not in s.get('displayName', ''): continue
-            for c in s['categories']:
-                if c.get('type') == 'total': continue
-                for e in c.get('events', []):
-                    if e['eventId'] in ev: rows[e['eventId']] = dict(zip(names, e['stats']))
-        out = []
-        for k, v in rows.items():
-            e = ev[k]; opp = e.get('opponent') or {}; own = (e.get('team') or {}); r = e.get('gameResult') or ''
-            if r not in ('W', 'L', 'T'): continue
-            d = dt.datetime.fromisoformat(e['gameDate'].replace('Z', '+00:00')) - dt.timedelta(hours=5); mine, his = (int(num(e['homeTeamScore'])), int(num(e['awayTeamScore']))) if str(own.get('id')) == str(e.get('homeTeamId')) else (int(num(e['awayTeamScore'])), int(num(e['homeTeamScore']))); g = [num(v.get(x, 0)) for x in ORD]
-            o = [fmt(x) if x else '' for x in g]
-            while o and o[-1] == '': o.pop()
-            out.append((d.strftime('%Y%m%d'), f"{d.strftime('%m%d')}|{'@' if e.get('atVs') == '@' else ''}{opp.get('abbreviation', '')}|{r}{max(mine, his)}-{min(mine, his)}|F|{','.join(o)}", g, own.get('id')))
-        return n, sorted(out)
+    ab = {t['team']['id']: t['team']['abbreviation'] for t in get(f'{ES}/site/v2/sports/football/college-football/teams?limit=1000')['sports'][0]['leagues'][0]['teams']}
+    one = lambda n: (n, glog(ids[n], y))
     R = dict(many(one, sorted(ids), 6)); act = {n: g for n, g in R.items() if g}; saved = {n for w in base('_gweek').values() for n in w['season_rows']}; need(len(act) >= .8 * len(saved), f'only {len(act)} players answered'); G, SR, TT, SAVED = {}, {}, {}, {}; [SAVED.update(w['season_rows']) for k, w in sorted(base('_gweek').items())]
-    def team(t):
-        C = get(f'{ES}/site/v2/sports/football/college-football/teams/{t}/statistics?season={y}')['results']['stats']['categories']; s = {x['name']: x for c in sorted(C, key=lambda c: c['name'] in ('passing', 'rushing')) for x in c['stats']}; v = lambda *k: next((int(num(s[x].get('value', s[x].get('displayValue')))) for x in k if x in s), 0)
-        return t, [v('passingAttempts'), v('completions'), v('netPassingYards', 'passingYards'), v('passingTouchdowns'), v('rushingAttempts'), v('rushingYards'), v('rushingTouchdowns'), v('sacks')]
+    team = lambda t: (t, tstat(t, y))
     TS = dict(many(team, sorted({g[-1][3] for g in act.values() if g[-1][3]}), 4))
     for n, g in act.items():
-        z = [sum(x[2][i] for x in g) for i in range(15)]; iv = lambda i: int(z[i]); T = g[-1][3]; G[n] = [x[1] for x in g]
-        SR[n] = [ids[n], [y, ab.get(T, ''), len(g), iv(0), iv(1), iv(2), iv(3), iv(4), iv(7), iv(8), iv(9), iv(11), iv(12), iv(13), sum(x[2][8] >= 200 for x in g), sum(x[2][12] >= 200 for x in g), sum(x[2][2] >= 400 for x in g)]]
+        T = g[-1][3]; G[n] = [x[1] for x in g]
+        SR[n] = [ids[n], srow(y, ab.get(T, ''), g)]
         old = SAVED.get(n)
         if old and old[1][0] == y and old[1][2] > len(g): SR[n] = old  # ESPN's log is missing a game we already have
         if T in TS and TS[T][0]: TT[n] = TS[T]
     W = base('_gweek'); W['auto'] = {'kind': 'gweek', 'season': y, 'games': G, 'season_rows': SR, 'team': TT, 'tfix': True, 'through': TODAY}; OUT['_gweek'] = W; return f"games through {max(g[-1][0] for g in act.values())}, {len(act)} players"
+
+pn = lambda x: re.sub(r'(jr|sr|iii|ii|iv|v)$', '', re.sub(r'[^a-z]', '', x.lower()))
+@part('newc')  # ranked prospects the dashboard has no college numbers for yet: find them on ESPN and take their whole history
+def newc():
+    have = {pn(n) for n in prospects()}; L = [t for t in json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/tracked.json')) if pn(t[0]) not in have]; prev = before('_gnew') or {}; G = {**base('_gnew')}; why = {}; ab = {t['team']['id']: t['team']['abbreviation'] for t in get(f'{ES}/site/v2/sports/football/college-football/teams?limit=1000')['sports'][0]['leagues'][0]['teams']}; TS = {}
+    CS = f'{ES}/common/v3/sports/football/college-football/athletes'; sch = lambda x: re.sub(r'[^a-z]', '', {'Cal': 'California', 'UC-Davis': 'UC Davis'}.get(x, re.sub(r' \(.*', '', x)).lower())
+    def find(t):  # the name, the position and the school all have to match
+        name, pos, school = t[:3]; seen = []
+        if len(t) > 3 and str(t[3]).isdigit(): return str(t[3]), None
+        for q in dict.fromkeys([name, re.sub(r'\s+(Jr\.?|Sr\.?|I{1,3}|IV|V)$', '', name), name.replace("'", ''), *t[3:]]):
+            try: R = get(f'{ES}/search/v2?limit=10&query=' + urllib.parse.quote(q), tries=2).get('results', [])
+            except Exception: continue
+            for pid in dict.fromkeys(m[1] for r in R for c in r.get('contents', []) for m in [re.search(r'~l:23~a:(\d+)', c.get('uid', ''))] if m):
+                try: b = get(f'{CS}/{pid}')['athlete']
+                except Exception: continue
+                tm, po = (b.get('team') or {}).get('displayName', ''), (b.get('position') or {}).get('abbreviation', ''); seen.append([pid, b.get('displayName'), po, tm])
+                if pn(b.get('displayName', '')) in {pn(x) for x in (name, *t[3:])} and sch(tm).startswith(sch(school)) and po in (pos, 'ATH', 'FB'): return pid, b
+        return None, seen
+    def one(t):
+        name = t[0]; k = re.sub(r'[^a-z]+', '-', name.lower()).strip('-'); old = prev.get(k); pid, b = (str(old['cs'][0]), None) if old and old.get('cs') else find(t)
+        if not pid: return name, k, None, b
+        b = b or get(f'{CS}/{pid}')['athlete']; g, c, tt = {}, [], {}
+        for y in range(SEASON - 4, SEASON + 1):
+            r = glog(pid, y)
+            if not r: continue
+            T = r[-1][3]; g[str(y)] = [x[1] for x in r]; c.append(srow(y, ab.get(str(T), (b.get('team') or {}).get('abbreviation', '')), r))
+            try: v = TS.setdefault((T, y), None) or tstat(T, y); TS[(T, y)] = v
+            except Exception: v = None
+            if v and v[0]: tt[str(y)] = v
+        if not c: return name, k, None, 'no college games: ' + pid
+        return name, k, {'kind': 'gfull', 'tfix': True, 'name': name, 'cs': [pid, c], 'gl': {'b': [b.get('displayHeight') or '', re.sub(r'\s*lbs$', '', b.get('displayWeight') or ''), b.get('displayExperience') or ''], 'u': '', 'g': g, 't': tt}}, None
+    for name, k, d, w in many(one, L, 5):
+        if d: G[k] = d
+        else: why[name] = w
+    OUT['_gnew'] = G; OUT['_newc'] = {'updated': TODAY, 'missing': why}; return f'{len(L) - len(why)} added, {len(why)} not found'
 
 # ---------------------------------------------------------------- news: headlines and links only
 CUT = lambda days: (dt.date.fromisoformat(TODAY) - dt.timedelta(days=days)).isoformat()
