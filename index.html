@@ -3547,14 +3547,14 @@ background:linear-gradient(90deg,var(--pc,#5b6780) 4px,transparent 4px),linear-g
 @media (max-width:720px){.pf-tb.gl .tmc i{left:-11px}.pf-tb.gl .off .tmc{line-height:17px}.pf-tb.gl .off .tmc img{height:18px}.pf-tb.gl .off .pf-or{margin-top:1px;font-size:10.5px;line-height:11.5px}.pf-tb.gl .off .pf-or em{font-size:10px;line-height:11px}}
 .npf{margin:2px 0 14px;text-align:center;font-size:13.5px;line-height:1.6;color:#b4bdcc}.npf i{display:inline-block;width:1px;height:11px;margin:0 11px;background:rgba(255,255,255,.25);vertical-align:-1px}@media (max-width:640px){.npf i{margin:0 7px}}
 </style>
-<link rel="icon" type="image/png" href="brand/favicon.png?v=6e30aefc77"><link rel="apple-touch-icon" href="brand/icon-180.png?v=6e30aefc77"><link rel="manifest" href="brand/app.webmanifest"><meta name="theme-color" content="#10141f"><meta name="apple-mobile-web-app-title" content="Dynasty"><meta property="og:title" content="Dynasty Dashboard"><meta property="og:description" content="Live scores, matchups, rankings and stats for the league."><meta property="og:image" content="https://alexkruso322.github.io/DynastyDashboard/brand/share.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="brand/favicon.png?v=cd45f39329"><link rel="apple-touch-icon" href="brand/icon-180.png?v=cd45f39329"><link rel="manifest" href="brand/app.webmanifest"><meta name="theme-color" content="#10141f"><meta name="apple-mobile-web-app-title" content="Dynasty"><meta property="og:title" content="Dynasty Dashboard"><meta property="og:description" content="Live scores, matchups, rankings and stats for the league."><meta property="og:image" content="https://alexkruso322.github.io/DynastyDashboard/brand/share.jpg?v=2"><meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="site.css?v=6e30aefc77">
+<link rel="stylesheet" href="site.css?v=cd45f39329">
 </head>
 <body>
 <header class="top">
   <div class="hrow">
-    <div class="ttl"><h1><img class="logo" src="brand/logo.webp?v=6e30aefc77"\1 draggable="false"></h1><div class="sub">Phi Psi Sports Guys · 1QB · 2 Flex · 12 teams</div></div>
+    <div class="ttl"><h1><img class="logo" src="brand/logo.webp?v=cd45f39329"\1 draggable="false"></h1><div class="sub">Phi Psi Sports Guys · 1QB · 2 Flex · 12 teams</div></div>
     <div class="meta" id="meta"><span class="muted">Loading…</span></div>
   </div>
   <nav class="tabs" id="tabs" aria-label="Main">
@@ -3818,11 +3818,11 @@ const Engine = (() => {
 
 
 </script>
-<script src="photos-extra.js?v=6e30aefc77"></script><script src="photos.js?v=6e30aefc77"></script><script src="backgrounds.js?v=6e30aefc77"></script><script src="site.js?v=6e30aefc77"></script><script src="logos.js?v=6e30aefc77"></script>
-<script src="cstats-extra.js?v=6e30aefc77"></script>
-<script src="nflx.js?v=6e30aefc77"></script>
-<script src="nfladv.js?v=6e30aefc77"></script>
-<script src="ages.js?v=6e30aefc77"></script>
+<script src="photos-extra.js?v=cd45f39329"></script><script src="photos.js?v=cd45f39329"></script><script src="backgrounds.js?v=cd45f39329"></script><script src="site.js?v=cd45f39329"></script><script src="logos.js?v=cd45f39329"></script>
+<script src="cstats-extra.js?v=cd45f39329"></script>
+<script src="nflx.js?v=cd45f39329"></script>
+<script src="nfladv.js?v=cd45f39329"></script>
+<script src="ages.js?v=cd45f39329"></script>
 <script>
 (() => {
 "use strict";
@@ -4979,7 +4979,7 @@ function setPast(y) {
   PAST = y || null; try { if (PAST) sessionStorage.setItem("rhPast", PAST); else sessionStorage.removeItem("rhPast"); } catch (e) {}
   renderClassUi(); renderPast(); if (PAST && (location.hash || "").slice(1) !== "board") location.hash = "board";
 }
-async function loadRH() { if (RH) return RH; try { const r = await fetch("rookie-hist.json?v=6e30aefc77"); RH = await r.json(); } catch (e) { RH = {}; } return RH; }
+async function loadRH() { if (RH) return RH; try { const r = await fetch("rookie-hist.json?v=cd45f39329"); RH = await r.json(); } catch (e) { RH = {}; } return RH; }
 function renderPast() { rkDraw(); }
 // ---------- Draft insights (past classes 2022–2026) ----------
 let INS = { pos: "ALL", cls: ["2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"], src: "league", sel: {}, s3: "ALL" };
@@ -10506,6 +10506,6 @@ renderBoard(); $("#srcs").innerHTML = emptyState();
   addEventListener("keydown", (ev) => { if ((ev.key === "Enter" || ev.key === " ") && !ev.repeat && document.activeElement !== document.body) { const e = pick(document.activeElement); if (e) kill(draw(e), false); } }, true);
 })();
 </script>
-<script type="module" src="live.js?v=6e30aefc77"></script>
+<script type="module" src="live.js?v=cd45f39329"></script>
 </body>
 </html>
