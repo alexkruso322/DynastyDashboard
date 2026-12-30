@@ -26,6 +26,9 @@ jobs:
           if git ls-remote --exit-code origin auto-data; then git fetch --depth 1 origin auto-data; git archive FETCH_HEAD | tar -x -C prev; fi
       - name: Rebuild
         run: python3 tools/nightly/nightly.py --site . --prev prev --out out
+      - name: Save finished weeks
+        continue-on-error: true
+        run: node tools/nightly/weekfiles.mjs . out/extra
       - name: Save, keeping only the newest copy
         run: |
           cd out; git init -q -b auto-data
