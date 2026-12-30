@@ -16,7 +16,7 @@
   // ---- nightly NFL numbers: this season's game logs, ranks, injuries and advanced stats, laid over the built-in player files ----
   let O = null; const lay = (id, L, nx) => { const o = O && O.p[id]; if (!o || !L) return L; if (o.g) L.g = o.g; if (o.lr) L.lr = o.lr; if ("inj" in o) L.inj = o.inj; if ("num" in o) L.num = o.num; if (nx && "team" in o && typeof L.tm === "string" && o.team) L.tm = o.team; return L; };
   const ready = Promise.all([newer("_nfl"), newer("_adv26")]).then(([n, a]) => {
-    if (n && n.p) { O = n; const X = window.NFLX; if (X && X.logs) { Object.keys(X.logs).forEach((id) => lay(id, X.logs[id], true)); X.through = n.through; X.updated = n.updated; } }
+    if (n && n.p) { O = n; const X = window.NFLX; if (X && X.logs) { Object.keys(X.logs).forEach((id) => lay(id, X.logs[id], true)); X.through = n.through; X.updated = n.updated; if (n.fpa) X.fpa = n.fpa; } }
     const A = window.NFLADV; if (a && a.S && A) { A.S[a.y] = a.S; A.thru[a.y] = a.thru; A.asof = a.asof; O = O || { p: {} }; O.adv = a.y; }
   }).catch((e) => console.warn("nightly NFL numbers", e));
   const shape = (n, v) => { if (!v || !O) return v; if (n.startsWith("nprof.") && v.p) Object.keys(v.p).forEach((id) => lay(id, v.p[id])); if (O.adv && n === "nadv.y" + O.adv) return { ...v, S: {} }; return v; };
