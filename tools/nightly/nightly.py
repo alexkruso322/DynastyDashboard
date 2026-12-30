@@ -2,7 +2,7 @@
 """Rebuilds the parts of the dashboard that come from open data: NFL stats, college stats, league history, news and draft order.
 usage: python3 nightly.py --site <repository> --prev <last run's files> --out <new files> [--only nfl,college,...] [--today YYYY-MM-DD]
 Each part runs on its own. If a source fails, or an answer looks wrong, that part keeps its last good files and its old date."""
-import argparse, collections, concurrent.futures as cf, datetime as dt, gzip, hashlib, json, os, re, shutil, subprocess, sys, time, traceback, urllib.error, urllib.parse, urllib.request
+import argparse, collections, concurrent.futures as cf, csv, datetime as dt, gzip, hashlib, io, json, os, re, shutil, subprocess, sys, time, traceback, urllib.error, urllib.parse, urllib.request
 A = argparse.ArgumentParser(); [A.add_argument('--' + k, required=True) for k in ('site', 'prev', 'out')]; A.add_argument('--only', default=''); A.add_argument('--today', default='')
 a = A.parse_args(); NOW = dt.datetime.now(dt.timezone.utc); STAMP = NOW.strftime('%Y-%m-%dT%H:%M:%SZ'); TODAY = a.today or (NOW - dt.timedelta(hours=6)).strftime('%Y-%m-%d')  # league time is US Central
 LG, SL, SC2, ES = '1356456985964331008', 'https://api.sleeper.app/v1', 'https://api.sleeper.com', 'https://site.web.api.espn.com/apis'
@@ -311,14 +311,17 @@ def news():
     y = int(TODAY[:4]); n0 = [0, 0]
     # NFL: every rostered player
     ros = {str(x) for t in once('ros', lambda: get(f'{SL}/league/{LG}/rosters')) for x in t['players'] or []}; P = players(); al = {v: k for k, v in base('nflstats.mine').get('alias', {}).items()}; X = js('nflx.js')['logs']; sh = {f'b{i}': before(f'nnews.b{i}') for i in range(10)}
+    try: IDS = {r['sleeper_id']: r['espn_id'] for r in csv.DictReader(io.StringIO(get('https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_playerids.csv', raw=True).decode())) if r['sleeper_id'].isdigit() and r['espn_id'].isdigit()}
+    except Exception: IDS = {}  # the public id list only fills gaps
+    eid = lambda i: (X.get(i) or {}).get('espn') or (P.get(i) or {}).get('espn_id') or IDS.get(i)
     def nf(i):
-        e = (X.get(i) or {}).get('espn') or (P.get(i) or {}).get('espn_id')
+        e = eid(i)
         if not e: return i, []
         try: return i, get(f'{ES}/fantasy/v2/games/ffl/news/players?playerId={e}&limit=25', tries=2).get('feed', [])
         except urllib.error.HTTPError as e: return i, [] if e.code == 404 else None
         except Exception: return i, None
     def nt(i):  # stories ESPN has tagged to him, the same source the prospects use
-        e = (X.get(i) or {}).get('espn') or (P.get(i) or {}).get('espn_id')
+        e = eid(i)
         if not e: return i, []
         try: return i, get(f'https://now.core.api.espn.com/v1/sports/news?athletes={e}&limit=30', tries=2).get('headlines', [])
         except Exception: return i, []
@@ -329,6 +332,7 @@ def news():
             u = rel(((f.get('links') or {}).get('web') or {}).get('href')); 
             if f.get('type') in ('Rotowire', 'Media') or (f.get('published') or '')[:10] < CUT(183) or not u.startswith('/') or '/story/' not in u or not f.get('headline') or u in seen: continue
             me = ((P.get(i) or {}).get('last_name') or '~~').lower() in f['headline'].lower(); cur.append([f['published'][5:10], 0 if me else 1, f['headline'], '', u, f.get('byline') or '']); seen.add(u); n0[0] += 1
+        if eid(i): b.setdefault('espn', {})[i] = str(eid(i))
         md = lambda r: ('0' if r[0] > TODAY[5:] else '1') + r[0]; cur = sorted(cur, key=md, reverse=True); own = [r for r in cur if len(r) < 3 or not r[1]][:20]; oth = [r for r in cur if len(r) > 2 and r[1]][:max(10, 25 - len(own))]; b['players'][i] = sorted(own + oth, key=md, reverse=True)
     for k, b in sh.items(): b['updated'] = TODAY; b['yr'] = b.get('yr', y); OUT['nnews.' + k] = b
     # college: every tracked prospect, plus football headlines that name them
