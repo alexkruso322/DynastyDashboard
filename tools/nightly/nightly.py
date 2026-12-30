@@ -317,14 +317,19 @@ def news():
         try: return i, get(f'{ES}/fantasy/v2/games/ffl/news/players?playerId={e}&limit=25', tries=2).get('feed', [])
         except urllib.error.HTTPError as e: return i, [] if e.code == 404 else None
         except Exception: return i, None
-    L = many(nf, sorted(i for i in ros if i.isdigit()), 4); need(sum(v is None for i, v in L) < .2 * len(L), 'ESPN refused too many news requests')
+    def nt(i):  # stories ESPN has tagged to him, the same source the prospects use
+        e = (X.get(i) or {}).get('espn') or (P.get(i) or {}).get('espn_id')
+        if not e: return i, []
+        try: return i, get(f'https://now.core.api.espn.com/v1/sports/news?athletes={e}&limit=30', tries=2).get('headlines', [])
+        except Exception: return i, []
+    tagged = dict(many(nt, sorted(i for i in ros if i.isdigit()), 4)); L = many(nf, sorted(i for i in ros if i.isdigit()), 4); need(sum(v is None for i, v in L) < .2 * len(L), 'ESPN refused too many news requests')
     for i, feed in L:
         b = sh['b' + i[-1]]; cur = b['players'].get(i, []); seen = {r[4] for r in cur if len(r) > 4}
-        for f in feed or []:
+        for f in (feed or []) + (tagged.get(i) or []):
             u = rel(((f.get('links') or {}).get('web') or {}).get('href')); 
-            if f.get('type') == 'Rotowire' or not u.startswith('/') or '/story/' not in u or not f.get('headline') or u in seen: continue
+            if f.get('type') in ('Rotowire', 'Media') or (f.get('published') or '')[:10] < CUT(183) or not u.startswith('/') or '/story/' not in u or not f.get('headline') or u in seen: continue
             me = ((P.get(i) or {}).get('last_name') or '~~').lower() in f['headline'].lower(); cur.append([f['published'][5:10], 0 if me else 1, f['headline'], '', u, f.get('byline') or '']); seen.add(u); n0[0] += 1
-        md = lambda r: ('0' if r[0] > TODAY[5:] else '1') + r[0]; b['players'][i] = sorted(cur, key=md, reverse=True)[:25]
+        md = lambda r: ('0' if r[0] > TODAY[5:] else '1') + r[0]; cur = sorted(cur, key=md, reverse=True); own = [r for r in cur if len(r) < 3 or not r[1]][:20]; oth = [r for r in cur if len(r) > 2 and r[1]][:max(10, 25 - len(own))]; b['players'][i] = sorted(own + oth, key=md, reverse=True)
     for k, b in sh.items(): b['updated'] = TODAY; b['yr'] = b.get('yr', y); OUT['nnews.' + k] = b
     # college: every tracked prospect, plus football headlines that name them
     M = before('cnews.main'); ids = {**M.get('ids', {}), **prospects()}; feed = get(f'{ES}/site/v2/sports/football/college-football/news?limit=100').get('articles', []) + get(f'{ES}/site/v2/sports/football/nfl/news?limit=100').get('articles', [])
