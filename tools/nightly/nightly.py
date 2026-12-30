@@ -116,7 +116,14 @@ def nfl():
         if q:
             tm = q.get('team') or ''; o['inj'] = (q.get('injury_status') or '') if tm else ''; o['num'] = q.get('number') if tm else None; o['team'] = {'LA': 'LAR', 'JAC': 'JAX'}.get(tm, tm)
         o = {x: y for x, y in o.items() if x in ('inj', 'num', 'team') or y}; o and ov.__setitem__(pid, o)
-    need(sum('g' in o for o in ov.values()) >= 350, 'too few game logs'); OUT['_nfl'] = {'through': done, 'full': thru, 'updated': TODAY, 'p': ov}; return f'through week {done}'
+    AL = collections.defaultdict(lambda: collections.defaultdict(float)); GP = collections.defaultdict(set); fx = lambda t: {'LA': 'LAR', 'JAC': 'JAX', 'WSH': 'WAS'}.get(t, t)  # fantasy points each team gives up a game, by position
+    for pid, g in W.items():
+        for w, tm, opp, fp, st_, pos in g:
+            q = 'DEF' if pid.isalpha() else 'RB' if pos == 'FB' else pos
+            if q not in ('QB', 'RB', 'WR', 'TE', 'K', 'DEF') or not opp: continue
+            AL[fx(opp)][q] += fp; GP[fx(opp)].add(w)
+    fpa = {t: {q: round(v / len(GP[t]), 1) for q, v in x.items()} for t, x in AL.items() if len(t) <= 3}; need(len(fpa) == 32, f'{len(fpa)} teams in points allowed')
+    need(sum('g' in o for o in ov.values()) >= 350, 'too few game logs'); OUT['_nfl'] = {'through': done, 'full': thru, 'updated': TODAY, 'p': ov, 'fpa': fpa}; return f'through week {done}'
 
 @part('advprof')  # the advanced numbers inside player profiles
 def advprof():
